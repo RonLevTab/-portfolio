@@ -186,8 +186,12 @@
   {% if p.footer.figure %}
   <div class="foot__figure" aria-hidden="true">
     <div class="foot__layer" data-foot-fig>
+      {% if p.footer.figure.single %}
+      <img class="foot__single" src="{{ a(p.footer.figure.single) }}" width="{{ p.footer.figure.width }}" height="{{ p.footer.figure.height }}" style="aspect-ratio: {{ p.footer.figure.width }} / {{ p.footer.figure.height }}" alt="{{ p.footer.figure.alt }}">
+      {% else %}
       {% if p.footer.figure.body %}<img class="foot__body" src="{{ a(p.footer.figure.body) }}" width="1536" height="1024" alt="">{% endif %}
       <img class="foot__helmet" src="{{ a(p.footer.figure.helmet) }}" width="1536" height="1024" alt="{{ p.footer.figure.alt }}">
+      {% endif %}
     </div>
   </div>
   {% endif %}

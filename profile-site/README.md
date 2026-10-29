@@ -44,6 +44,6 @@ images), rename it, edit the JSON, build. What the fields do:
 - `hero.idAbove` — puts the small id label above the name instead of beside it.
 - `timeline.entries` — rows alternate `centre` and `side` (`align` left or right). A centre row carries `lead` + `copy` (`width` is the copy column in design px). An entry with no `image` draws a labelled plate from `plate` and `plateSub`.
 - `paddock` — the news block: report, button, portrait (a cut-out, sized by its `aspect`), the meeting lines, four stat rows and five calendar `rounds` (`mark` is a short result, `live` or `ring`; the live one gets the bracket and pulse).
-- `footer` — heading, copyright, button, and an optional `figure` (helmet plate over a body plate).
+- `footer` — heading, copyright, button, and an optional `figure`: a helmet plate over a body plate (`helmet`, `body`), or one photographed plate (`single`, `width`, `height`) that fades into the panel at its edges.
 
 Text is real content only: every figure on a profile should be something the person can stand behind.

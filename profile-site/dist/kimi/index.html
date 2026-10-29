@@ -507,6 +507,12 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 /* a profile can set its id label above the name instead of beside it */
 @media (min-width: 1280px) { .ident--id-above .ident__id { position: static; margin-bottom: 1rem; } }
 
+/* one photographed plate instead of the helmet-over-suit pair: it stands on the foot and
+   fades out at its sides and top, so the contour field runs on around it */
+.foot__single { position: absolute; z-index: 10; left: 50%; bottom: -1.225%; height: 98%; width: auto; transform: translateX(-50%); object-fit: cover;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent), linear-gradient(to bottom, transparent, #000 14%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent), linear-gradient(to bottom, transparent, #000 14%); mask-composite: intersect; }
+
 </style>
 </head>
 <body>
@@ -678,8 +684,10 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
   
   <div class="foot__figure" aria-hidden="true">
     <div class="foot__layer" data-foot-fig>
+      
       <img class="foot__body" src="https://storage.getlayers.ai/assets/kimi-04a9449ab2/footer/body.webp" width="1536" height="1024" alt="">
       <img class="foot__helmet" src="https://storage.getlayers.ai/assets/kimi-04a9449ab2/footer/helmet.webp" width="1536" height="1024" alt="Kimi Antonelli's helmet">
+      
     </div>
   </div>
   

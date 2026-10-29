@@ -374,6 +374,12 @@
     "cta": {
       "label": "email me",
       "href": "mailto:ronlevtab@gmail.com"
+    },
+    "figure": {
+      "single": "footer-helmet.jpg",
+      "width": 1264,
+      "height": 848,
+      "alt": "An AI android helmet with cyan eyes"
     }
   }
 }
