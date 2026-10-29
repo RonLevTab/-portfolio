@@ -10,6 +10,7 @@ The template is the same for every profile; a profile only supplies content and
 images. See README.md for the fields.
 """
 
+import base64
 import json
 import shutil
 import sys
@@ -43,8 +44,18 @@ def build(name: str) -> Path:
     script = script.replace("/*@DATA@*/", read(TEMPLATE / "lib" / "data.js"))
     script = script.replace("/*@SCENE@*/", read(TEMPLATE / "lib" / "scene.js"))
 
+    # CSS masks are fetched in CORS mode, so a local mask would fail on a page opened
+    # from disk: local mask images go into the page as data URIs.
+    def inline(path: str) -> str:
+        local = profile_dir / "assets" / path
+        if not path.startswith(("http:", "https:", "data:")) and local.is_file():
+            kind = "image/svg+xml" if local.suffix == ".svg" else f"image/{local.suffix.lstrip('.')}"
+            return f"data:{kind};base64,{base64.b64encode(local.read_bytes()).decode()}"
+        return asset(path)
+
     env = Environment(loader=FileSystemLoader(TEMPLATE), autoescape=False, undefined=StrictUndefined)
     env.globals["a"] = asset
+    env.globals["inline"] = inline
     html = env.get_template("page.html.j2").render(
         p=_Profile(profile),
         head=read(TEMPLATE / "head.html"),

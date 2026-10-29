@@ -24,7 +24,7 @@
   <defs><clipPath id="plateClip" clipPathUnits="objectBoundingBox"><path id="plateClipPath" d=""/></clipPath></defs>
 </svg>
 
-<div class="veil" role="status" aria-label="{{ p.veil.label }}" data-veil style="--veil-mask: url('{{ a(p.veil.mask) }}')">
+<div class="veil" role="status" aria-label="{{ p.veil.label }}" data-veil style="--veil-mask: url('{{ inline(p.veil.mask) }}')">
   <div class="veil__content" data-veil-content>
     <div class="veil__helmet"><div class="veil__shell"></div><div class="veil__fill" data-veil-fill></div></div>
     <p class="veil__name" data-veil-name>{{ p.veil.name }}</p>
@@ -191,7 +191,7 @@
     </div>
   </div>
   {% endif %}
-  <div class="foot__logo" role="img" aria-label="{{ p.brand.footerLabel }}" data-foot-logo style="--logo-mask: url('{{ a(p.brand.footerMask) }}'){% if p.brand.footerLogoW %}; --logo-w-design: {{ p.brand.footerLogoW }}; --logo-h-design: {{ p.brand.footerLogoH }}{% endif %}"></div>
+  <div class="foot__logo" role="img" aria-label="{{ p.brand.footerLabel }}" data-foot-logo style="--logo-mask: url('{{ inline(p.brand.footerMask) }}'){% if p.brand.footerLogoW %}; --logo-w-design: {{ p.brand.footerLogoW }}; --logo-h-design: {{ p.brand.footerLogoH }}{% endif %}"></div>
   <h2 id="ft-h" data-heading="{{ p.footer.heading }}" data-stop="white"></h2>
   <nav class="foot__nav" aria-label="Footer">
     <ul>

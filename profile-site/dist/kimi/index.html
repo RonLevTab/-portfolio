@@ -495,6 +495,15 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .tl-row--side .tl-type { font-size: max(2.2222cqw, 24px); }
 .tl-type small { font-family: var(--font-sans); font-weight: 500; font-size: max(0.9722cqw, 13px); letter-spacing: 0.04em; color: var(--accent); }
 
+/* a heading longer than the frame's wraps on a phone */
+@media (max-width: 639px) { .timeline h2 { flex-wrap: wrap; right: var(--gutter); } }
+/* the chamfered buttons grow with their label; the frame's width is the minimum */
+.chamfer { display: inline-flex; width: auto; min-width: calc(var(--cta-h) * 4.34); padding-right: calc(var(--cta-h) * 24 / 50); }
+.chamfer--hollow { min-width: var(--cta-w, calc(var(--cta-h) * 5.5)); }
+.chamfer .cta__label { position: relative; left: auto; height: 100%; padding-left: calc(var(--cta-h) * 24 / 50); }
+/* on a phone the masthead sits in the flow, so a two-line one pushes the rows down */
+@media (max-width: 639px) { .timeline h2 { position: relative; top: auto; left: auto; right: auto; } .tl-wrap { padding-top: 4.5rem; } }
+
 </style>
 </head>
 <body>
