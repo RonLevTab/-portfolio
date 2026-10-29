@@ -53,7 +53,7 @@
           </header>
 
           <div class="hero__mid">
-            <div class="ident">
+            <div class="ident{% if p.hero.idAbove %} ident--id-above{% endif %}">
               <div class="ident__name">
                 <span class="ident__id" data-hero-id>{{ p.hero.id }}</span>
                 <h1 data-split="words" data-text="{{ p.hero.name }}"></h1>

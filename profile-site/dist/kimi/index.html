@@ -485,10 +485,10 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 
 /* ---------- profile options ---------- */
 /* a hero with no 3D scene: the cut-out stands on the contour field */
-.hero__subject { position: absolute; left: 50%; bottom: 0; height: 94%; width: auto; max-width: none; transform: translateX(-50%); user-select: none; }
-@media (max-width: 1279px) { .hero__subject { height: 66%; } }
-@media (max-width: 1023px) { .hero__subject { height: 62%; } }
-@media (max-width: 639px) { .hero__subject { height: 56%; } }
+.hero__subject { position: absolute; left: 50%; bottom: 0; height: 82%; width: auto; max-width: none; transform: translateX(-50%); user-select: none; }
+@media (max-width: 1279px) { .hero__subject { height: 60%; } }
+@media (max-width: 1023px) { .hero__subject { height: 56%; } }
+@media (max-width: 639px) { .hero__subject { height: 50%; } }
 /* a timeline entry with no photograph: the plate carries its own label */
 .tl-type { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 0.6em; padding: 6% 7%; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.9; color: rgb(255 255 255 / 0.16); font-size: max(3.3333cqw, 30px);
   background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.09) 1px, transparent 1.5px); background-size: 0.5417cqw 0.5347cqw; }
@@ -503,6 +503,9 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .chamfer .cta__label { position: relative; left: auto; height: 100%; padding-left: calc(var(--cta-h) * 24 / 50); }
 /* on a phone the masthead sits in the flow, so a two-line one pushes the rows down */
 @media (max-width: 639px) { .timeline h2 { position: relative; top: auto; left: auto; right: auto; } .tl-wrap { padding-top: 4.5rem; } }
+
+/* a profile can set its id label above the name instead of beside it */
+@media (min-width: 1280px) { .ident--id-above .ident__id { position: static; margin-bottom: 1rem; } }
 
 </style>
 </head>
@@ -3896,7 +3899,59 @@ const mixRgb = (a, b, t) => [
   Math.round(a[2] + (b[2] - a[2]) * t),
 ];
 
-function buildMap(svg) {
+/**
+ * The path the lap runs: the circuit, or a profile's own network of nodes
+ * (season.map = {type: "network", nodes: [{x, y, label, side, hub}]}, artboard units).
+ * A network is straight runs between nodes, densified to the circuit's 3-unit step, so
+ * the lap's corner braking slows the pulse at every node it passes.
+ */
+function routeFor(spec) {
+  if (!spec || spec.type !== "network") return { path: CIRCUIT_PATH, markers: CIRCUIT_MARKERS, network: null };
+  const nodes = spec.nodes;
+  const path = [[nodes[0].x, nodes[0].y]];
+  const markers = [];
+  let d = 0;
+  for (let i = 1; i < nodes.length; i += 1) {
+    const a = nodes[i - 1];
+    const b = nodes[i];
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    const steps = Math.max(1, Math.round(length / 3));
+    for (let k = 1; k <= steps; k += 1) path.push([a.x + ((b.x - a.x) * k) / steps, a.y + ((b.y - a.y) * k) / steps]);
+    d += length;
+    markers.push({ x: b.x, y: b.y, d });
+  }
+  return { path, markers, network: spec };
+}
+
+/** A network in the map's own units: the base line, its lap-masked accent copy, the nodes and labels. */
+function networkSvg(network) {
+  const pts = network.nodes.map((n) => artboardToMap(n.x, n.y));
+  const d = `M${pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L")}`;
+  let length = 0;
+  for (let i = 1; i < pts.length; i += 1) length += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  const OFFSET = { top: [0, -40], bottom: [0, 58], left: [-34, 8], right: [34, 8] };
+  const nodes = network.nodes.map((n, i) => {
+    const [x, y] = pts[i];
+    const size = n.hub ? 44 : 28;
+    const [ox, oy] = OFFSET[n.side || "top"];
+    const anchor = n.side === "left" ? "end" : n.side === "right" ? "start" : "middle";
+    return `<rect x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" style="fill:var(--surface-black);stroke:var(${n.hub ? "--accent" : "--foreground-on-dark"})" stroke-width="3"/>
+      ${n.hub ? `<rect x="${x - 8}" y="${y - 8}" width="16" height="16" style="fill:var(--accent)"/>` : ""}
+      <text x="${x + ox}" y="${y + oy}" text-anchor="${anchor}" style="fill:var(${n.hub ? "--accent" : "--foreground-on-dark-muted"});font-family:var(--font-sans);font-weight:500" font-size="24" letter-spacing="1.5">${n.label.toUpperCase()}</text>`;
+  }).join("");
+  return {
+    length,
+    mask: `<path data-lap d="${d}" fill="none" stroke="#fff" stroke-width="${LAP_MASK_WIDTH}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${length + 60}" stroke-dashoffset="${60 + length}"/>`,
+    body: `<g>
+      <path d="${d}" fill="none" style="stroke:var(--foreground-on-dark)" stroke-opacity="0.85" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" mask="url(#lapMask)"/>
+      ${nodes}
+    </g>`,
+  };
+}
+
+function buildMap(svg, route) {
+  const net = route.network ? networkSvg(route.network) : null;
   const grid = [];
   for (const x of GRID_AXES_X)
     grid.push(`<line x1="${x}" y1="-4000" x2="${x}" y2="${1440 + 4000}"/>`);
@@ -3915,7 +3970,7 @@ function buildMap(svg) {
         <rect x="${-FLAG_CUT.along / 2}" y="${-FLAG_CUT.across / 2}" width="${FLAG_CUT.along}" height="${FLAG_CUT.across}" fill="#000" transform="translate(${FLAG_CUT.x} ${FLAG_CUT.y}) rotate(${FLAG_CUT.angle})"/>
       </mask>
       <mask id="lapMask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="2760" height="1640">
-        <path data-lap d="${LAP_CENTRELINE}" fill="none" stroke="#fff" stroke-width="${LAP_MASK_WIDTH}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${LAP_LENGTH + 60}" stroke-dashoffset="${60 + LAP_LENGTH}"/>
+        ${net ? net.mask : `<path data-lap d="${LAP_CENTRELINE}" fill="none" stroke="#fff" stroke-width="${LAP_MASK_WIDTH}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${LAP_LENGTH + 60}" stroke-dashoffset="${60 + LAP_LENGTH}"/>`}
       </mask>
     </defs>
     <g id="grid">
@@ -3925,16 +3980,18 @@ function buildMap(svg) {
       ${marks}
       <circle cx="${HUB.x}" cy="${HUB.y}" r="${HUB.r}" style="fill:var(--map-mark)"/>
     </g>
-    <g mask="url(#flagCut)">
+    ${net ? net.body : `<g mask="url(#flagCut)">
       <path d="${TRACK_RIBBON}" style="fill:var(--foreground-on-dark)"/>
       <path d="${TRACK_RIBBON}" style="fill:var(--accent)" mask="url(#lapMask)"/>
     </g>
-    <g id="markers">${turns}<path d="${FLAG_DIAMONDS}" style="fill:var(--map-mark)"/></g>`;
-  return { grid: q("[data-grid]", svg), ping: q("[data-ping]", svg), lap: q("[data-lap]", svg) };
+    <g id="markers">${turns}<path d="${FLAG_DIAMONDS}" style="fill:var(--map-mark)"/></g>`}`;
+  return { grid: q("[data-grid]", svg), ping: q("[data-ping]", svg), lap: q("[data-lap]", svg), lapLength: net ? net.length : LAP_LENGTH };
 }
 
 /** The lap: one 6-second pass, paced by the path's own curvature. */
-function lapTrace(canvas, lapMaskPath) {
+function lapTrace(canvas, lapMaskPath, route, lapLength) {
+  const CIRCUIT = route.path;
+  const MARKERS = route.markers;
   const ratio = Math.min(devicePixelRatio || 1, COARSE ? 1 : 2);
   canvas.width = 1440 * ratio;
   canvas.height = 800 * ratio;
@@ -3952,19 +4009,19 @@ function lapTrace(canvas, lapMaskPath) {
   const CUT_ALONG = FLAG_CUT.along * CUT_SCALE;
   const CUT_ACROSS = FLAG_CUT.across * CUT_SCALE;
 
-  const CUMULATIVE = CIRCUIT_PATH.reduce((acc, point, index) => {
+  const CUMULATIVE = CIRCUIT.reduce((acc, point, index) => {
     if (index === 0) return [0];
-    const previous = CIRCUIT_PATH[index - 1];
+    const previous = CIRCUIT[index - 1];
     acc.push(acc[index - 1] + Math.hypot(point[0] - previous[0], point[1] - previous[1]));
     return acc;
   }, []);
   const TOTAL = CUMULATIVE[CUMULATIVE.length - 1];
 
   const TIME_AT = (() => {
-    const count = CIRCUIT_PATH.length;
+    const count = CIRCUIT.length;
     const turn = new Array(count).fill(0);
     for (let i = 1; i < count - 1; i += 1) {
-      const [ax, ay] = CIRCUIT_PATH[i - 1]; const [bx, by] = CIRCUIT_PATH[i]; const [cx, cy] = CIRCUIT_PATH[i + 1];
+      const [ax, ay] = CIRCUIT[i - 1]; const [bx, by] = CIRCUIT[i]; const [cx, cy] = CIRCUIT[i + 1];
       const ux = bx - ax, uy = by - ay, vx = cx - bx, vy = cy - by;
       const lengths = (Math.hypot(ux, uy) || 1) * (Math.hypot(vx, vy) || 1);
       turn[i] = Math.acos(Math.min(1, Math.max(-1, (ux * vx + uy * vy) / lengths)));
@@ -3997,9 +4054,9 @@ function lapTrace(canvas, lapMaskPath) {
   const rgba = ([r, g, b], alpha) => `rgb(${r} ${g} ${b} / ${alpha})`;
   const trailUpTo = (distance) => {
     const out = [];
-    for (let i = 0; i < CIRCUIT_PATH.length; i += 1) {
-      if (CUMULATIVE[i] <= distance) { out.push(CIRCUIT_PATH[i]); continue; }
-      const a = CIRCUIT_PATH[i - 1], b = CIRCUIT_PATH[i];
+    for (let i = 0; i < CIRCUIT.length; i += 1) {
+      if (CUMULATIVE[i] <= distance) { out.push(CIRCUIT[i]); continue; }
+      const a = CIRCUIT[i - 1], b = CIRCUIT[i];
       const r = (distance - CUMULATIVE[i - 1]) / (CUMULATIVE[i] - CUMULATIVE[i - 1]);
       out.push([a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r]);
       break;
@@ -4046,7 +4103,7 @@ function lapTrace(canvas, lapMaskPath) {
   const render = () => {
     const distance = distanceAtTime(lap);
     const points = trailUpTo(distance);
-    lapMaskPath.setAttribute("stroke-dashoffset", `${60 + (1 - distance / TOTAL) * LAP_LENGTH}`);
+    lapMaskPath.setAttribute("stroke-dashoffset", `${60 + (1 - distance / TOTAL) * lapLength}`);
     context.clearRect(0, 0, 1440, 800);
     if (points.length > 1) {
       drawTrail(points, 1, 0.6, true, heat);
@@ -4060,9 +4117,11 @@ function lapTrace(canvas, lapMaskPath) {
       context.restore();
     }
     // Punch the finish out of everything just drawn, so the glow stops at the flag like the ribbon.
-    context.save(); context.translate(CUT_CENTRE[0], CUT_CENTRE[1]); context.rotate((FLAG_CUT.angle * Math.PI) / 180);
-    context.clearRect(-CUT_ALONG / 2, -CUT_ACROSS / 2, CUT_ALONG, CUT_ACROSS); context.restore();
-    for (const marker of CIRCUIT_MARKERS) {
+    if (!route.network) {
+      context.save(); context.translate(CUT_CENTRE[0], CUT_CENTRE[1]); context.rotate((FLAG_CUT.angle * Math.PI) / 180);
+      context.clearRect(-CUT_ALONG / 2, -CUT_ACROSS / 2, CUT_ALONG, CUT_ACROSS); context.restore();
+    }
+    for (const marker of MARKERS) {
       if (distance < marker.d) continue;
       const age = Math.min(1, (distance - marker.d) / MARKER_POP_UNITS);
       const radius = 12 + (1 - age) * 14;
@@ -4325,14 +4384,15 @@ function season() {
   const section = q("[data-season]");
   const frameEl = q("[data-stage-frame]");
   const stage = q("[data-stage]");
-  const map = buildMap(q("[data-map]"));
+  const route = routeFor(PROFILE.season.map);
+  const map = buildMap(q("[data-map]"), route);
   const dots = halftone(q("[data-dots]"), section);
-  const trace = lapTrace(q("[data-trace]"), map.lap);
+  const trace = lapTrace(q("[data-trace]"), map.lap, route, map.lapLength);
 
   // Fit: cover from 1024; below it the track box fills the width.
   const TRACK_BOX = (() => {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const [x, y] of CIRCUIT_PATH) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    for (const [x, y] of route.path) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     return { x: x0 - 46, y: y0 - 46, width: x1 - x0 + 92, height: y1 - y0 + 92 };
   })();
   const fit = () => {

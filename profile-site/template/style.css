@@ -357,10 +357,10 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 
 /* ---------- profile options ---------- */
 /* a hero with no 3D scene: the cut-out stands on the contour field */
-.hero__subject { position: absolute; left: 50%; bottom: 0; height: 94%; width: auto; max-width: none; transform: translateX(-50%); user-select: none; }
-@media (max-width: 1279px) { .hero__subject { height: 66%; } }
-@media (max-width: 1023px) { .hero__subject { height: 62%; } }
-@media (max-width: 639px) { .hero__subject { height: 56%; } }
+.hero__subject { position: absolute; left: 50%; bottom: 0; height: 82%; width: auto; max-width: none; transform: translateX(-50%); user-select: none; }
+@media (max-width: 1279px) { .hero__subject { height: 60%; } }
+@media (max-width: 1023px) { .hero__subject { height: 56%; } }
+@media (max-width: 639px) { .hero__subject { height: 50%; } }
 /* a timeline entry with no photograph: the plate carries its own label */
 .tl-type { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 0.6em; padding: 6% 7%; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.9; color: rgb(255 255 255 / 0.16); font-size: max(3.3333cqw, 30px);
   background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.09) 1px, transparent 1.5px); background-size: 0.5417cqw 0.5347cqw; }
@@ -375,3 +375,6 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .chamfer .cta__label { position: relative; left: auto; height: 100%; padding-left: calc(var(--cta-h) * 24 / 50); }
 /* on a phone the masthead sits in the flow, so a two-line one pushes the rows down */
 @media (max-width: 639px) { .timeline h2 { position: relative; top: auto; left: auto; right: auto; } .tl-wrap { padding-top: 4.5rem; } }
+
+/* a profile can set its id label above the name instead of beside it */
+@media (min-width: 1280px) { .ident--id-above .ident__id { position: static; margin-bottom: 1rem; } }

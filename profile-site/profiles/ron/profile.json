@@ -12,35 +12,94 @@
     "footerMask": "ron-mark-wide.svg",
     "footerLabel": "Ron Lev Tabuchov"
   },
-  "veil": { "mask": "veil-mask.png", "name": "ron lev tabuchov", "label": "Loading Ron Lev Tabuchov" },
+  "veil": {
+    "mask": "veil-mask.png",
+    "name": "ron lev tabuchov",
+    "label": "Loading Ron Lev Tabuchov"
+  },
   "nav": [
-    { "label": "work", "href": "#work" },
-    { "label": "journey", "href": "#journey" },
-    { "label": "now", "href": "#now" },
-    { "label": "contact", "href": "#contact" },
-    { "label": "petaron.ai", "href": "https://petaron.ai" }
+    {
+      "label": "work",
+      "href": "#work"
+    },
+    {
+      "label": "journey",
+      "href": "#journey"
+    },
+    {
+      "label": "now",
+      "href": "#now"
+    },
+    {
+      "label": "contact",
+      "href": "#contact"
+    },
+    {
+      "label": "petaron.ai",
+      "href": "https://petaron.ai"
+    }
   ],
-  "navCta": { "label": "Email", "href": "mailto:ronlevtab@gmail.com" },
+  "navCta": {
+    "label": "Email",
+    "href": "mailto:ronlevtab@gmail.com"
+  },
   "socials": [
-    { "label": "linkedin", "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/" },
-    { "label": "inst", "href": "https://www.instagram.com/ronlevtab/" },
-    { "label": "email", "href": "mailto:ronlevtab@gmail.com" }
+    {
+      "label": "linkedin",
+      "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"
+    },
+    {
+      "label": "inst",
+      "href": "https://www.instagram.com/ronlevtab/"
+    },
+    {
+      "label": "email",
+      "href": "mailto:ronlevtab@gmail.com"
+    }
   ],
   "hero": {
     "scene": false,
-    "subject": { "src": "portrait-cutout.png", "width": 675, "height": 963, "alt": "Ron Lev Tabuchov" },
+    "subject": {
+      "src": "portrait-cutout.png",
+      "width": 675,
+      "height": 963,
+      "alt": "Ron Lev Tabuchov"
+    },
     "id": "data_science_ai",
     "name": "ron lev tabuchov",
     "meta": [
-      { "icon": "flag-nl.svg", "width": 18, "height": 12, "alt": "Netherlands", "label": "Breda, Netherlands" },
-      { "icon": "icon-rookie.svg", "width": 16, "height": 16, "alt": "", "label": "BSc data science & AI_2027" },
-      { "icon": "ron-mark.svg", "width": 14, "height": 14, "alt": "", "label": "Co-founder, Petaron.ai" }
+      {
+        "icon": "flag-nl.svg",
+        "width": 18,
+        "height": 12,
+        "alt": "Netherlands",
+        "label": "Breda, Netherlands"
+      },
+      {
+        "icon": "icon-rookie.svg",
+        "width": 16,
+        "height": 16,
+        "alt": "",
+        "label": "BSc data science & AI_2027"
+      },
+      {
+        "icon": "ron-mark.svg",
+        "width": 14,
+        "height": 14,
+        "alt": "",
+        "label": "Co-founder, Petaron.ai"
+      }
     ],
     "next": {
       "eyebrow": "now building",
       "title": "petaron.ai",
-      "lines": ["ai order entry agent"],
-      "date": { "datetime": "2025", "label": "2025 to present" },
+      "lines": [
+        "ai order entry agent"
+      ],
+      "date": {
+        "datetime": "2025",
+        "label": "2025 to present"
+      },
       "image": "work/petaron.jpg",
       "imageWidth": 1440,
       "imageHeight": 900,
@@ -50,9 +109,18 @@
     "stats": {
       "eyebrow": "Track record",
       "items": [
-        { "label": "Projects", "value": "9" },
-        { "label": "Awards", "value": "3" },
-        { "label": "BSc year", "value": "4" }
+        {
+          "label": "Projects",
+          "value": "9"
+        },
+        {
+          "label": "Awards",
+          "value": "3"
+        },
+        {
+          "label": "BSc year",
+          "value": "4"
+        }
       ]
     },
     "trailer": {
@@ -61,57 +129,251 @@
       "href": "https://www.canva.com/design/DAG-T61295M/Iu09SRgrISTz0gbiUPG_4A/watch",
       "icon": "play-button.svg"
     },
-    "cta": { "label": "get in touch", "href": "mailto:ronlevtab@gmail.com" }
+    "cta": {
+      "label": "get in touch",
+      "href": "mailto:ronlevtab@gmail.com"
+    },
+    "idAbove": true
   },
   "season": {
     "id": "work",
     "heading": "the work|so far",
-    "intro": "AI agents, computer vision and data work, shipped. Here's where it stands.",
-    "badge": ["AI", "/ 2026"],
+    "intro": "AI agents, computer vision and data work, shipped. This is the pipeline behind Petaron.ai.",
+    "badge": [
+      "AI",
+      "/ 2026"
+    ],
     "rows": [
-      { "figure": "9", "words": "projects shipped" },
-      { "figure": "3", "words": "awards" },
-      { "figure": "Y4", "words": "of the bsc." }
-    ]
+      {
+        "figure": "9",
+        "words": "projects shipped"
+      },
+      {
+        "figure": "3",
+        "words": "awards"
+      },
+      {
+        "figure": "Y4",
+        "words": "of the bsc."
+      }
+    ],
+    "map": {
+      "type": "network",
+      "nodes": [
+        {
+          "x": 300,
+          "y": 600,
+          "label": "mail in",
+          "side": "bottom"
+        },
+        {
+          "x": 420,
+          "y": 440,
+          "label": "read",
+          "side": "left"
+        },
+        {
+          "x": 560,
+          "y": 300,
+          "label": "classify",
+          "side": "top"
+        },
+        {
+          "x": 718,
+          "y": 389,
+          "label": "agent",
+          "side": "bottom",
+          "hub": true
+        },
+        {
+          "x": 880,
+          "y": 250,
+          "label": "lookups",
+          "side": "top"
+        },
+        {
+          "x": 1040,
+          "y": 330,
+          "label": "format",
+          "side": "right"
+        },
+        {
+          "x": 1000,
+          "y": 520,
+          "label": "review",
+          "side": "left"
+        },
+        {
+          "x": 1160,
+          "y": 580,
+          "label": "tms push",
+          "side": "bottom"
+        }
+      ]
+    }
   },
   "timeline": {
     "id": "journey",
     "heading": "from officer|to founder",
     "entries": [
-      { "year": "2014", "frame": "centre", "plate": "IDF", "plateSub": "combat officer, 2014 to 2018", "lead": "Leading from the front.", "copy": "Search and Rescue Combat Officer in the Israel Defense Forces: led platoons after Officers Course and trained soldiers and officers.", "width": 272, "alt": "Israel Defense Forces, 2014 to 2018" },
-      { "year": "2020", "frame": "side", "align": "right", "plate": "Breda", "plateSub": "head cashier, zara", "alt": "Breda, head cashier at Zara, 2020 to 2023" },
-      { "year": "2023", "frame": "centre", "image": "portrait.jpg", "position": "50% 22%", "lead": "Data, from Year 1.", "copy": "Started the BSc Data Science & AI at Breda University of Applied Sciences, and joined the Degree Programme Committee in the first year.", "width": 278, "alt": "Ron Lev Tabuchov" },
-      { "year": "2024", "frame": "side", "align": "left", "plate": "Top 6", "plateSub": "business ideas, buas", "alt": "Top 6 Business Ideas award, 2024" },
-      { "year": "2025", "frame": "centre", "image": "work/petaron.jpg", "position": "0% 0%", "lead": "Petaron.ai.", "copy": "Co-founded Petaron.ai: an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.", "width": 278, "alt": "The petaron.ai home page" },
-      { "year": "2026", "frame": "side", "align": "right", "image": "work/iris.jpg", "position": "0% 0%", "alt": "The irisonthemove.nl home page" },
-      { "year": "now", "frame": "centre", "plate": "Building", "plateSub": "petaron.ai, bsc class of 2027", "lead": "Agents that do real work.", "copy": "After an AI internship at TriGlobal, building Petaron.ai and finishing the BSc, class of 2027.", "width": 284, "alt": "Building Petaron.ai, BSc class of 2027" }
+      {
+        "year": "2014",
+        "frame": "centre",
+        "plate": "IDF",
+        "plateSub": "combat officer, 2014 to 2018",
+        "lead": "Leading from the front.",
+        "copy": "Search and Rescue Combat Officer in the Israel Defense Forces: led platoons after Officers Course and trained soldiers and officers.",
+        "width": 272,
+        "alt": "Israel Defense Forces, 2014 to 2018"
+      },
+      {
+        "year": "2020",
+        "frame": "side",
+        "align": "right",
+        "plate": "Breda",
+        "plateSub": "head cashier, zara",
+        "alt": "Breda, head cashier at Zara, 2020 to 2023"
+      },
+      {
+        "year": "2023",
+        "frame": "centre",
+        "image": "portrait.jpg",
+        "position": "50% 22%",
+        "lead": "Data, from Year 1.",
+        "copy": "Started the BSc Data Science & AI at Breda University of Applied Sciences, and joined the Degree Programme Committee in the first year.",
+        "width": 278,
+        "alt": "Ron Lev Tabuchov"
+      },
+      {
+        "year": "2024",
+        "frame": "side",
+        "align": "left",
+        "plate": "Top 6",
+        "plateSub": "business ideas, buas",
+        "alt": "Top 6 Business Ideas award, 2024"
+      },
+      {
+        "year": "2025",
+        "frame": "centre",
+        "image": "work/petaron.jpg",
+        "position": "0% 0%",
+        "lead": "Petaron.ai.",
+        "copy": "Co-founded Petaron.ai: an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.",
+        "width": 278,
+        "alt": "The petaron.ai home page"
+      },
+      {
+        "year": "2026",
+        "frame": "side",
+        "align": "right",
+        "image": "work/iris.jpg",
+        "position": "0% 0%",
+        "alt": "The irisonthemove.nl home page"
+      },
+      {
+        "year": "now",
+        "frame": "centre",
+        "plate": "Building",
+        "plateSub": "petaron.ai, bsc class of 2027",
+        "lead": "Agents that do real work.",
+        "copy": "After an AI internship at TriGlobal, building Petaron.ai and finishing the BSc, class of 2027.",
+        "width": 284,
+        "alt": "Building Petaron.ai, BSc class of 2027"
+      }
     ]
   },
   "paddock": {
     "id": "now",
     "heading": "right|now",
     "report": "Co-founding Petaron.ai, an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.",
-    "cta": { "label": "visit petaron.ai", "href": "https://petaron.ai" },
-    "portrait": { "src": "portrait-cutout.png", "width": 675, "height": 963, "aspect": 0.7009, "alt": "Ron Lev Tabuchov" },
-    "meet": ["petaron.ai", "co-founder", "2025 to present"],
+    "cta": {
+      "label": "visit petaron.ai",
+      "href": "https://petaron.ai"
+    },
+    "portrait": {
+      "src": "portrait-cutout.png",
+      "width": 675,
+      "height": 963,
+      "aspect": 0.7009,
+      "alt": "Ron Lev Tabuchov"
+    },
+    "meet": [
+      "petaron.ai",
+      "co-founder",
+      "2025 to present"
+    ],
     "stats": [
-      { "icon": "icon-flag.svg", "label": "co-founded", "value": "2025" },
-      { "icon": "icon-bars.svg", "label": "projects", "value": "9" },
-      { "icon": "icon-trophy.svg", "label": "awards", "value": "3" },
-      { "icon": "icon-gauge.svg", "label": "graduating", "value": "2027" }
+      {
+        "icon": "icon-flag.svg",
+        "label": "co-founded",
+        "value": "2025"
+      },
+      {
+        "icon": "icon-bars.svg",
+        "label": "projects",
+        "value": "9"
+      },
+      {
+        "icon": "icon-trophy.svg",
+        "label": "awards",
+        "value": "3"
+      },
+      {
+        "icon": "icon-gauge.svg",
+        "label": "graduating",
+        "value": "2027"
+      }
     ],
     "rounds": [
-      { "round": "apr 2024", "name": "top 6 idea", "date": "buas", "x": 347, "w": 100, "mark": "won" },
-      { "round": "feb 2026", "name": "move-intermodal", "date": "2 awards", "x": 511, "w": 100, "mark": "won" },
-      { "round": "jul 2026", "name": "triglobal", "date": "ai intern", "x": 675, "w": 100, "mark": "done" },
-      { "round": "now", "name": "petaron.ai", "date": "co-founder", "x": 839, "w": 114, "mark": "live" },
-      { "round": "jul 2027", "name": "bsc graduation", "date": "buas", "x": 1017, "w": 76, "mark": "ring" }
+      {
+        "round": "apr 2024",
+        "name": "top 6 idea",
+        "date": "buas",
+        "x": 347,
+        "w": 100,
+        "mark": "won"
+      },
+      {
+        "round": "feb 2026",
+        "name": "move-intermodal",
+        "date": "2 awards",
+        "x": 511,
+        "w": 100,
+        "mark": "won"
+      },
+      {
+        "round": "jul 2026",
+        "name": "triglobal",
+        "date": "ai intern",
+        "x": 675,
+        "w": 100,
+        "mark": "done"
+      },
+      {
+        "round": "now",
+        "name": "petaron.ai",
+        "date": "co-founder",
+        "x": 839,
+        "w": 114,
+        "mark": "live"
+      },
+      {
+        "round": "jul 2027",
+        "name": "bsc graduation",
+        "date": "buas",
+        "x": 1017,
+        "w": 76,
+        "mark": "ring"
+      }
     ]
   },
   "footer": {
     "id": "contact",
     "heading": "let's build|together",
     "copyright": "© 2026 Ron Lev Tabuchov. All rights reserved.",
-    "cta": { "label": "email me", "href": "mailto:ronlevtab@gmail.com" }
+    "cta": {
+      "label": "email me",
+      "href": "mailto:ronlevtab@gmail.com"
+    }
   }
 }

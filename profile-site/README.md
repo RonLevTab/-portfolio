@@ -40,7 +40,8 @@ images), rename it, edit the JSON, build. What the fields do:
 - `nav`, `navCta`, `socials` — links in the masthead, the menu sheet and the footer.
 - `hero.scene` — `true` runs the WebGL portrait and helmet (it needs the depth, normal and alpha maps and a helmet `.glb` under `hero/scene/`, see Kimi). `false` stands `hero.subject` (a transparent cut-out PNG) on the animated contour field.
 - `hero.next`, `hero.stats` — the two bracketed panels on the right.
-- `season` — heading (`|` splits the lines), intro, and the three rows of the plate.
+- `season` — heading (`|` splits the lines), intro, and the three rows of the plate. `map` is optional: leave it out for the race circuit, or give `{"type": "network", "nodes": [{"x", "y", "label", "side", "hub"}]}` (1440x800 artboard units) for a node-to-node trace the lap pulse runs along.
+- `hero.idAbove` — puts the small id label above the name instead of beside it.
 - `timeline.entries` — rows alternate `centre` and `side` (`align` left or right). A centre row carries `lead` + `copy` (`width` is the copy column in design px). An entry with no `image` draws a labelled plate from `plate` and `plateSub`.
 - `paddock` — the news block: report, button, portrait (a cut-out, sized by its `aspect`), the meeting lines, four stat rows and five calendar `rounds` (`mark` is a short result, `live` or `ring`; the live one gets the bracket and pulse).
 - `footer` — heading, copyright, button, and an optional `figure` (helmet plate over a body plate).
