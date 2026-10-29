@@ -1,0 +1,1515 @@
+import {
+  ACESFilmicToneMapping, Box3, BufferGeometry, Color, FrontSide, Group, LinearMipmapLinearFilter, Matrix4, Mesh,
+  MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShaderMaterial,
+  SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3, WebGLRenderer,
+} from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import Lenis from "lenis";
+
+window.__kimiReady = true;
+
+/* ============================================================
+   Constants every module below reads
+   ============================================================ */
+const ASSET_BASE_URL = PROFILE.assetBase;
+/** A profile path is relative to the profile's asset base unless it is already a URL. */
+const asset = (path) => (/^(https?:|data:|\.{0,2}\/)/.test(path) ? path : `${ASSET_BASE_URL}/${path}`);
+const DRACO_PATH = "https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/libs/draco/gltf/";
+/** Rejects with the URL itself, so a failed load can be named on the page. */
+const named = (url, promise) => promise.catch(() => { throw new Error(url); });
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const COARSE = matchMedia("(hover: none) and (pointer: coarse)").matches;
+const q = (sel, root = document) => root.querySelector(sel);
+const qa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const px = (v) => `${((v / 1440) * 100).toFixed(4)}cqw`;
+const easeInOutSine = (x) => -(Math.cos(Math.PI * x) - 1) / 2;
+const easeOutCubic = (x) => 1 - (1 - x) ** 3;
+const easeOutQuad = (x) => 1 - (1 - x) * (1 - x);
+
+/* ============================================================
+   A failed asset load is said on the page
+   ============================================================ */
+const failed = new Set();
+function banner(url) {
+  if (failed.has(url)) return;
+  failed.add(url);
+  let el = q(".banner");
+  if (!el) {
+    el = document.createElement("div");
+    el.className = "banner";
+    el.setAttribute("role", "alert");
+    el.innerHTML = "<strong>An asset failed to load</strong>";
+    document.body.append(el);
+  }
+  const code = document.createElement("code");
+  code.textContent = url;
+  el.append(code);
+}
+document.addEventListener("error", (event) => {
+  const t = event.target;
+  if (t instanceof HTMLImageElement) banner(t.currentSrc || t.src);
+}, true);
+for (const img of qa("img")) if (img.complete && img.naturalWidth === 0) banner(img.currentSrc || img.src);
+for (const path of [PROFILE.veil.mask, PROFILE.brand.footerMask]) {
+  const probe = new Image();
+  probe.onerror = () => banner(asset(path));
+  probe.src = asset(path);
+}
+
+/* ============================================================
+   Quoted modules: the season's vector data, the circuit, the dots,
+   the plate shape, the scene tier and the scene itself
+   ============================================================ */
+/*@DATA@*/
+
+/*@SCENE@*/
+
+/* ============================================================
+   The shared ticker — one rAF loop, reference counted
+   ============================================================ */
+const subscribers = new Set();
+let rafId = 0;
+const loop = (time) => {
+  for (const s of Array.from(subscribers)) {
+    if (!subscribers.has(s)) continue;
+    if (time - s.last > s.fr()) {
+      s.last = time;
+      s.cb(time);
+    }
+  }
+  rafId = subscribers.size ? requestAnimationFrame(loop) : 0;
+};
+function subscribe(cb, fr = () => 0) {
+  const s = { cb, fr, last: -Infinity };
+  subscribers.add(s);
+  if (!rafId) rafId = requestAnimationFrame(loop);
+  return () => subscribers.delete(s);
+}
+
+// Lenis runs from this loop, registered first, so every reader sees this frame's scrollY.
+let lenis = null;
+if (!REDUCED) {
+  lenis = new Lenis({ smoothWheel: true });
+  subscribe((time) => lenis.raf(time), () => 0);
+}
+
+/* ============================================================
+   The spring — react-spring's damped solver, 1ms substeps
+   ============================================================ */
+class Spring {
+  constructor(value = 0, config = { tension: 170, friction: 26 }, precision = 0.001) {
+    this.value = value;
+    this.target = value;
+    this.from = value;
+    this.velocity = 0;
+    this.config = config;
+    this.precision = precision;
+    this.listeners = new Set();
+    this.unsub = null;
+    this.timer = 0;
+  }
+  on(fn) { this.listeners.add(fn); fn(this.value); return this; }
+  emit() { for (const fn of this.listeners) fn(this.value); }
+  set(value) { this.value = this.target = value; this.velocity = 0; this.halt(); this.emit(); }
+  to(target, config, onRest) {
+    if (config) this.config = config;
+    this.onRest = onRest || null;
+    this.target = target;
+    this.from = this.value;
+    this.elapsed = 0;
+    if (!this.unsub) {
+      this.last = null;
+      this.unsub = subscribe((time) => this.tick(time));
+    }
+  }
+  halt() { if (this.unsub) { this.unsub(); this.unsub = null; } }
+  tick(time) {
+    const dt = this.last === null ? 1000 / 60 : Math.min(64, time - this.last);
+    this.last = time;
+    const c = this.config;
+    if (c.duration != null) {
+      this.elapsed += dt;
+      const u = Math.min(1, this.elapsed / Math.max(1, c.duration));
+      this.value = this.from + (this.target - this.from) * (c.easing ? c.easing(u) : u);
+      if (u >= 1) return this.rest();
+      return this.emit();
+    }
+    const steps = Math.max(1, Math.round(dt));
+    for (let i = 0; i < steps; i += 1) {
+      const spring = -c.tension * 0.000001 * (this.value - this.target);
+      const damping = -c.friction * 0.001 * this.velocity;
+      this.velocity += spring + damping; // mass 1, 1ms step
+      this.value += this.velocity;
+    }
+    if (Math.abs(this.velocity) < this.precision / 10 && Math.abs(this.target - this.value) < this.precision) return this.rest();
+    this.emit();
+  }
+  rest() {
+    this.value = this.target;
+    this.velocity = 0;
+    this.halt();
+    this.emit();
+    const done = this.onRest;
+    this.onRest = null;
+    done?.();
+  }
+}
+/** Runs `fn` after a delay, cancelling whatever was pending on the same spring. */
+const after = (spring, delay, fn) => {
+  clearTimeout(spring.timer);
+  if (delay > 0) spring.timer = setTimeout(fn, delay);
+  else fn();
+};
+
+const C = {
+  REVEAL: { tension: 90, friction: 26 }, ROW: { tension: 170, friction: 24 }, ITEM: { tension: 170, friction: 24 },
+  SHEET: { tension: 190, friction: 26 }, FIGURE: { tension: 200, friction: 24 }, TYPE: { tension: 210, friction: 24 },
+  YEAR: { tension: 190, friction: 24 }, COPY: { tension: 110, friction: 26 }, COPY_WORDS: { tension: 150, friction: 24 },
+  NAME: { tension: 190, friction: 24 }, VEIL: { tension: 70, friction: 24 }, CLEAR: { tension: 140, friction: 26 },
+  LABEL: { tension: 110, friction: 26 }, WAITING: { tension: 10, friction: 30 }, READY: { tension: 170, friction: 26 },
+  YEAR_SETTLE: { tension: 32, friction: 26 }, TRIGGER: { tension: 140, friction: 30 },
+};
+
+/** A 0→1 spring mapped onto an element; `play` goes in, `reset` goes back. */
+function motion(apply, config) {
+  const s = new Spring(0).on(apply);
+  return {
+    spring: s,
+    play(delay = 0, done) { after(s, delay, () => s.to(1, config, done)); },
+    reset() { clearTimeout(s.timer); s.to(0, config); },
+  };
+}
+const rise = (el, rem) => (p) => {
+  el.style.opacity = p;
+  el.style.transform = `translateY(${((1 - p) * rem).toFixed(4)}rem)`;
+};
+const fade = (el) => (p) => { el.style.opacity = p; };
+
+/* ============================================================
+   The text engine — words or letters, one spring per unit
+   ============================================================ */
+const mk = (tag, cls, text) => {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text != null) el.textContent = text;
+  return el;
+};
+function splitInto(box, text, by) {
+  const units = [];
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (by === "words") {
+      const u = mk("span", "u", word);
+      box.append(u);
+      units.push(u);
+    } else {
+      const w = mk("span", "w");
+      for (const ch of word) {
+        const u = mk("span", "u", ch);
+        w.append(u);
+        units.push(u);
+      }
+      box.append(w);
+    }
+  }
+  return units;
+}
+/** Replaces the element's content with a hidden plain copy and the animated units. */
+function split(el, gap) {
+  const text = el.dataset.text ?? el.textContent.trim();
+  const by = el.dataset.split || "words";
+  el.textContent = "";
+  const box = mk("span", "tx");
+  box.setAttribute("aria-hidden", "true");
+  if (gap != null) box.style.columnGap = gap;
+  const units = splitInto(box, text, by);
+  el.append(mk("span", "sr-only", text), box);
+  return { units, by };
+}
+/** One spring per unit; unit i starts at delay + i * stagger. */
+function unitMotion({ units, by }, stagger, config) {
+  const off = by === "words" ? 0.35 : 0.3;
+  const springs = units.map((u) => new Spring(0).on((p) => {
+    u.style.opacity = p;
+    u.style.transform = `translateY(${((1 - p) * off).toFixed(4)}em)`;
+  }));
+  return {
+    count: units.length,
+    play(delay = 0) { springs.forEach((s, i) => after(s, delay + i * stagger, () => s.to(1, config))); },
+    reset() { springs.forEach((s) => { clearTimeout(s.timer); s.to(0, config); }); },
+  };
+}
+/** A masthead: authored lines, each its own word reveal, then the full stop. */
+function heading(h2) {
+  const lines = h2.dataset.heading.split("|");
+  h2.textContent = "";
+  h2.append(mk("span", "sr-only", `${lines.join(" ")}.`));
+  const reveals = lines.map((line, i) => {
+    const row = mk("span", "hl");
+    row.setAttribute("aria-hidden", "true");
+    const box = mk("span", "tx");
+    row.append(box);
+    h2.append(row);
+    const reveal = unitMotion({ units: splitInto(box, line, "words"), by: "words" }, 110, C.REVEAL);
+    if (i === lines.length - 1) {
+      const stop = mk("span", `stop stop--${h2.dataset.stop}`, ".");
+      row.append(stop);
+      reveal.stop = motion(fade(stop), C.REVEAL);
+    }
+    return reveal;
+  });
+  const stop = reveals[reveals.length - 1].stop;
+  return {
+    play() { reveals.forEach((r, i) => r.play(i * 130)); stop.play(130 + 110); },
+    reset() { reveals.forEach((r) => r.reset()); stop.reset(); },
+  };
+}
+
+/* ============================================================
+   In-view gates, the "loop in view" rule and scroll triggers
+   ============================================================ */
+/** once: in for good. forward: in when on screen, held once it has left over the top. always: follows. */
+function gate(el, { mode = "forward", rootMargin = "0px" } = {}, onChange) {
+  let on = false;
+  const io = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      if (!on) { on = true; onChange(true); }
+      if (mode === "once") io.disconnect();
+    } else if (on && (mode === "always" || (mode === "forward" && entry.boundingClientRect.top > 0))) {
+      on = false;
+      onChange(false);
+    }
+  }, { rootMargin });
+  io.observe(el);
+}
+/** Runs `cb` on the ticker while `el` is in view, plus ten more frames after it leaves. */
+function inViewLoop(el, framerate, cb) {
+  let unsub = null;
+  let tail = 0;
+  let inView = false;
+  const run = (time) => {
+    if (!inView && (tail -= 1) < 0) { unsub?.(); unsub = null; return; }
+    cb(time);
+  };
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (inView) {
+      tail = 10;
+      if (!unsub) unsub = subscribe(run, () => framerate);
+    }
+  }).observe(el);
+}
+function progressOf(el, start, end) {
+  const bb = el.getBoundingClientRect();
+  const vh = innerHeight;
+  const poses = {
+    top_top: bb.top, center_top: bb.top + bb.height / 2, bottom_top: bb.bottom,
+    top_bottom: bb.top - vh, center_bottom: bb.top + bb.height / 2 - vh, bottom_bottom: bb.bottom - vh,
+    top_center: bb.top - vh / 2, center_center: bb.top + bb.height / 2 - vh / 2, bottom_center: bb.bottom - vh / 2,
+  };
+  const scrollStart = poses[start];
+  const scrollEnd = poses[end];
+  const length = Math.abs(scrollStart - scrollEnd) || 1;
+  return Math.min(Math.max(0, 1 - (scrollStart + length) / length), 1);
+}
+/** A scrub trigger: progress applied at once, or through a smoothing spring. */
+function scrub(el, start, end, onProgress, smooth) {
+  const s = start.replace(" ", "_");
+  const e = end.replace(" ", "_");
+  const spring = smooth ? new Spring(0, smooth).on(onProgress) : null;
+  let lastP = -1;
+  const update = () => {
+    const p = progressOf(el, s, e);
+    if (spring) {
+      if (Math.abs(p - spring.target) > 1e-5 || spring.unsub) spring.to(p, smooth);
+    } else if (p !== lastP) {
+      lastP = p;
+      onProgress(p);
+    }
+  };
+  inViewLoop(el, 10, update);
+  addEventListener("resize", () => { lastP = -1; update(); });
+  const p0 = progressOf(el, s, e);
+  if (spring) spring.set(p0); else { lastP = p0; onProgress(p0); }
+}
+
+/* ============================================================
+   Root font size above 1920
+   ============================================================ */
+const fitRoot = () => {
+  document.documentElement.style.fontSize = innerWidth > 1920 ? `${(16 * innerWidth) / 1920}px` : "";
+};
+fitRoot();
+addEventListener("resize", fitRoot);
+
+/* ============================================================
+   The sticky stack — the covered layer recedes
+   ============================================================ */
+(() => {
+  const RECEDE_SCALE = 0.9;
+  const RECEDE_SHADE = 0.55;
+  const phone = matchMedia("(max-width: 639px)");
+  const layers = qa("[data-stack] > .layer");
+  const pinned = qa("[data-pin]").map((layer) => ({
+    inner: q("[data-pin-inner]", layer),
+    shade: q("[data-pin-shade]", layer),
+    next: layers[layers.indexOf(layer) + 1],
+  }));
+  const apply = () => {
+    const view = window.innerHeight || 1;
+    const shrink = phone.matches ? 0 : 1 - RECEDE_SCALE;
+    for (const { inner, shade, next } of pinned) {
+      const p = Math.min(1, Math.max(0, 1 - next.getBoundingClientRect().top / view));
+      inner.style.transform = p > 0 && shrink > 0 ? `scale(${1 - shrink * p})` : "";
+      inner.style.willChange = p > 0 && shrink > 0 ? "transform" : "";
+      shade.style.opacity = `${RECEDE_SHADE * p}`;
+      inner.style.visibility = p >= 1 ? "hidden" : "visible";
+    }
+  };
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; apply(); });
+  };
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+  apply();
+})();
+
+/* ============================================================
+   The chequered dissolve
+   ============================================================ */
+function dissolve(host) {
+  const canvas = document.createElement("canvas");
+  canvas.className = `dissolve${host.hasAttribute("data-over") ? " dissolve--over" : ""}`;
+  canvas.setAttribute("aria-hidden", "true");
+  const carry = host.dataset.dissolve;
+  host.replaceWith(canvas);
+  const context = canvas.getContext("2d");
+  const surface = carry === "light" ? "#f7fafb" : "#090a0b";
+  const accent = "#02d2e3";
+  const SOLID_UNTIL = 0.16;
+  const LIFT = 2;
+  const ACCENT_SHARE = 0.06;
+  const noise = (x, y) => {
+    let h = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
+  let progress = 0;
+  const render = () => {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.round(width * ratio);
+    const h = Math.round(height * ratio);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, width, height);
+    const cell = parseFloat(getComputedStyle(canvas).getPropertyValue("--flag-cell")) || 24;
+    const columns = Math.ceil(width / cell);
+    const rows = Math.ceil(height / cell);
+    const lift = progress * LIFT;
+    for (let y = 0; y < rows; y += 1) {
+      const depth = y / Math.max(1, rows - 1) + lift;
+      if (depth > 1) break;
+      const solid = depth <= SOLID_UNTIL;
+      const fadeOut = clamp01(1 - (depth - SOLID_UNTIL) / (1 - SOLID_UNTIL));
+      if (!solid && fadeOut <= 0) break;
+      for (let x = 0; x < columns; x += 1) {
+        if (!solid) {
+          if ((x + y) % 2 !== 0) continue;
+          if (noise(x, y) > fadeOut) continue;
+        }
+        context.fillStyle = !solid && noise(x + 101, y + 57) < ACCENT_SHARE ? accent : surface;
+        context.fillRect(x * cell, y * cell, cell, cell);
+      }
+    }
+  };
+  new ResizeObserver(render).observe(canvas);
+  scrub(canvas, "top bottom", "top top", (p) => { progress = p; render(); }, C.TRIGGER);
+}
+
+/* ============================================================
+   Contour backdrop — the hero's field by marching squares
+   ============================================================ */
+function contours(canvas) {
+  const context = canvas.getContext("2d");
+  const colour = readToken(canvas.dataset.contours);
+  const LINE_SCALE = 3.8, LINE_COUNT = 2.5, WAVE_AMOUNT = 0.37, WAVE_SPEED = 1.66, LINE_OPACITY = 0.85;
+  const CELLS = 96;
+  const field = (x, y, t) => {
+    let f = Math.sin(x * 1.0 + t * 0.6) * 0.5;
+    f += Math.sin(y * 0.85 - t * 0.45) * 0.45;
+    f += Math.sin((x + y) * 0.65 + t * 0.35) * 0.35;
+    f += Math.sin((x - y) * 0.95 - t * 0.55) * 0.25;
+    return f * 0.5 + 0.5;
+  };
+  const start = performance.now();
+  let width = 0;
+  let height = 0;
+  const size = () => {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    draw(performance.now());
+  };
+  const draw = (now) => {
+    if (!width || !height) return;
+    const t = ((now - start) / 1000) * WAVE_SPEED;
+    context.clearRect(0, 0, width, height);
+    const cols = width >= height ? CELLS : Math.max(8, Math.round((CELLS * width) / height));
+    const rows = Math.max(8, Math.round((cols * height) / width));
+    const stepX = width / cols, stepY = height / rows, aspect = width / height;
+    const values = new Float32Array((cols + 1) * (rows + 1));
+    for (let j = 0; j <= rows; j += 1) for (let i = 0; i <= cols; i += 1) {
+      const nx = ((i / cols) * 2 - 1) * aspect * LINE_SCALE;
+      const ny = ((j / rows) * 2 - 1) * LINE_SCALE;
+      const qx = nx + Math.sin(ny * 0.8 + t * 0.7) * WAVE_AMOUNT;
+      const qy = ny + Math.cos(nx * 0.7 - t * 0.6) * WAVE_AMOUNT;
+      values[j * (cols + 1) + i] = field(qx, qy, t) * LINE_COUNT;
+    }
+    context.strokeStyle = colour;
+    context.lineWidth = 1;
+    context.globalAlpha = LINE_OPACITY;
+    context.beginPath();
+    const segment = (p, qq) => { context.moveTo(p[0], p[1]); context.lineTo(qq[0], qq[1]); };
+    for (let level = 0.5; level < LINE_COUNT; level += 1)
+      for (let j = 0; j < rows; j += 1) for (let i = 0; i < cols; i += 1) {
+        const a = values[j * (cols + 1) + i], b = values[j * (cols + 1) + i + 1];
+        const c = values[(j + 1) * (cols + 1) + i + 1], d = values[(j + 1) * (cols + 1) + i];
+        const index = (a > level ? 8 : 0) | (b > level ? 4 : 0) | (c > level ? 2 : 0) | (d > level ? 1 : 0);
+        if (index === 0 || index === 15) continue;
+        const x0 = i * stepX, y0 = j * stepY;
+        const top = [x0 + stepX * ((level - a) / (b - a)), y0];
+        const right = [x0 + stepX, y0 + stepY * ((level - b) / (c - b))];
+        const bottom = [x0 + stepX * ((level - d) / (c - d)), y0 + stepY];
+        const left = [x0, y0 + stepY * ((level - a) / (d - a))];
+        switch (index) {
+          case 1: case 14: segment(left, bottom); break;
+          case 2: case 13: segment(bottom, right); break;
+          case 3: case 12: segment(left, right); break;
+          case 4: case 11: segment(top, right); break;
+          case 6: case 9: segment(top, bottom); break;
+          case 7: case 8: segment(left, top); break;
+          case 5: segment(left, top); segment(bottom, right); break;
+          case 10: segment(left, bottom); segment(top, right); break;
+        }
+      }
+    context.stroke();
+    context.globalAlpha = 1;
+  };
+  new ResizeObserver(size).observe(canvas);
+  if (!REDUCED) inViewLoop(canvas, 24, draw);
+}
+
+/* ============================================================
+   Shared marks
+   ============================================================ */
+/** One corner path drawn four ways, each offset outward by --bracket-spread. */
+function brackets({ left, right, top, bottom, size, stretch = "0px", spread = "var(--bracket-spread, 0px)" }) {
+  const corner = (x, y, deg) =>
+    `<svg class="bk" viewBox="0 0 10.5 10.5" style="width:${size};height:${size};left:${x};top:${y};transform:rotate(${deg}deg)" aria-hidden="true"><path d="M0 0.5H10V10.5"/></svg>`;
+  const lo = `calc(${left} - ${spread})`;
+  const hi = `calc(${right} - ${size} + ${spread})`;
+  const tp = `calc(${top} - ${spread})`;
+  const bt = `calc(${bottom} - ${size} + ${spread} + ${stretch})`;
+  return corner(lo, tp, 270) + corner(hi, tp, 0) + corner(hi, bt, 90) + corner(lo, bt, 180);
+}
+
+/* ============================================================
+   1 — The hero: masthead, menu sheet, entrance, veil, scene
+   ============================================================ */
+function heroEntrance() {
+  const mast = motion(rise(q(".mast"), 1.25), C.REVEAL);
+  const id = motion(fade(q("[data-hero-id]")), C.REVEAL);
+  const name = unitMotion(split(q(".ident h1")), 110, C.REVEAL);
+  const meta = qa("[data-meta] li").map((li) => motion(rise(li, 0.75), C.REVEAL));
+  const panels = motion(rise(q("[data-hero-panels]"), 1.25), C.REVEAL);
+  const figures = qa("[data-hero-stats] dd").map((dd) => unitMotion(split(dd), 26, C.FIGURE));
+  const actions = motion(rise(q("[data-actions]"), 1.25), C.REVEAL);
+  return () => {
+    mast.play(0);
+    id.play(180);
+    name.play(180);
+    meta.forEach((m, i) => m.play(180 + 260 + i * 130));
+    panels.play(900);
+    figures.forEach((f, i) => f.play(900 + i * 90));
+    actions.play(1500);
+  };
+}
+
+function menuSheet() {
+  const burger = q("[data-burger]");
+  const wide = matchMedia("(min-width: 1280px)");
+  const links = [...PROFILE.nav, PROFILE.navCta].map((l) => [l.label, l.href]);
+  let sheet = null;
+  let fadeIn = null;
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  const open = () => {
+    if (sheet) return;
+    sheet = mk("div", "sheet");
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-label", "Menu");
+    sheet.innerHTML = `<div class="sheet__top"><a href="${PROFILE.brand.href || "/"}" aria-label="${PROFILE.brand.label}" data-close><img src="${asset(PROFILE.brand.logo)}" alt=""></a><button class="sheet__close" type="button" aria-label="Close menu" data-close><i></i><i></i></button></div>
+      <nav aria-label="Menu"><ul>${links.map(([label, href]) => `<li><a class="link" href="${href}">${label}</a></li>`).join("")}</ul></nav>`;
+    qa("nav a", sheet).forEach((a) => a.addEventListener("click", close));
+    document.body.append(sheet);
+    fadeIn = motion(fade(sheet), C.SHEET);
+    fadeIn.play(0);
+    qa("li", sheet).forEach((li, i) => {
+      const item = new Spring(0).on((p) => { li.style.opacity = p; li.style.transform = `translateY(${(1 - p) * 0.75}rem)`; });
+      after(item, 120 + i * 55, () => item.to(1, C.ITEM));
+    });
+    qa("[data-close]", sheet).forEach((el) => el.addEventListener("click", close));
+    lenis?.stop();
+    document.documentElement.classList.add("is-locked");
+    addEventListener("keydown", onKey);
+    q(".sheet__close", sheet).focus();
+    burger.setAttribute("aria-expanded", "true");
+  };
+  const close = () => {
+    if (!sheet) return;
+    const leaving = sheet;
+    sheet = null;
+    removeEventListener("keydown", onKey);
+    fadeIn.spring.to(0, C.SHEET, () => leaving.remove());
+    document.documentElement.classList.remove("is-locked");
+    lenis?.start();
+    burger.setAttribute("aria-expanded", "false");
+    burger.focus();
+  };
+  burger.addEventListener("click", open);
+  wide.addEventListener("change", (e) => { if (e.matches) close(); });
+}
+
+function veil(onHandover) {
+  const el = q("[data-veil]");
+  const content = q("[data-veil-content]");
+  const meter = q("[data-veil-meter]");
+  const fill = q("[data-veil-fill]");
+  const bar = q("[data-veil-bar]");
+  // Progress is not measured: it creeps to 0.7 and completes on ready.
+  const progress = new Spring(0, C.WAITING).on((p) => {
+    fill.style.transform = `scaleY(${p})`;
+    bar.style.transform = `scaleX(${p})`;
+  });
+  progress.to(0.7, C.WAITING);
+  const n = q("[data-veil-name]");
+  const name = new Spring(0).on((p) => {
+    n.style.opacity = p;
+    n.style.transform = `translateY(${(1 - p) * 0.6}rem)`;
+  });
+  after(name, 260, () => name.to(1, C.LABEL));
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    progress.to(1, C.READY);
+    el.style.pointerEvents = "none";
+    el.setAttribute("aria-label", "Loaded");
+    new Spring(0).on((c) => {
+      content.style.opacity = 1 - c;
+      content.style.transform = `translateY(${-0.75 * c}rem)`;
+      meter.style.opacity = 1 - c;
+    }).to(1, C.CLEAR);
+    setTimeout(() => {
+      new Spring(0).on((l) => { el.style.opacity = 1 - l; }).to(1, C.VEIL);
+      onHandover();
+      // Removed on its rendered opacity, never on a timer — the timer is only the backstop.
+      const remove = () => { stop(); clearTimeout(backstop); el.remove(); };
+      const stop = subscribe(() => { if (parseFloat(getComputedStyle(el).opacity) <= 0.004) remove(); });
+      const backstop = setTimeout(remove, 3000);
+    }, 430 + 240);
+  };
+}
+
+function heroScene(ready) {
+  const section = q("[data-hero]");
+  const container = q("[data-scene]");
+  const canvas = q("canvas", container);
+  const box = q("[data-fit]");
+
+  const fallback = () => {
+    const f = PROFILE.hero.fallback || {};
+    container.innerHTML = `<div class="hero__fallback" style="background-image:url('${asset(f.backdrop || "hero/ui/backdrop-lines.svg")}')"><img src="${asset(f.portrait || "hero/scene/person-diffuse.webp")}" alt="" crossorigin="anonymous"></div>`;
+    ready();
+    return { beginRise() {} };
+  };
+
+  // A profile without a 3D scene: the cut-out stands on the hero's own contour field.
+  if (!PROFILE.hero.scene) {
+    const subject = PROFILE.hero.subject;
+    container.innerHTML = `<canvas class="contours" data-contours="--surface-soft" aria-hidden="true"></canvas>
+      <img class="hero__subject" src="${asset(subject.src)}" width="${subject.width}" height="${subject.height}" alt="${subject.alt}">`;
+    contours(q("canvas", container));
+    const img = q("img", container);
+    const lift = new Spring(0).on((u) => { img.style.translate = `0 ${((1 - u) * 200).toFixed(2)}px`; });
+    const show = () => ready();
+    if (img.complete && img.naturalWidth) show();
+    else { img.addEventListener("load", show, { once: true }); img.addEventListener("error", show, { once: true }); }
+    return { beginRise: () => lift.to(1, { duration: REDUCED ? 1 : 2000, easing: easeOutQuad }) };
+  }
+
+  let scene;
+  try {
+    scene = new HeroScene(canvas);
+  } catch (error) {
+    console.warn("WebGL unavailable, drawing the static hero", error);
+    return fallback();
+  }
+  let dead = false;
+  scene.onError = (error) => {
+    banner(error.message || String(error));
+    dead = true;
+    scene.dispose();
+    fallback();
+  };
+  scene.onReady = () => ready();
+
+  const applyFit = () => {
+    const s = section.getBoundingClientRect();
+    const fitted = box.offsetParent !== null;
+    const b = box.getBoundingClientRect();
+    scene.setParams({
+      ...DEFAULT_PARAMS,
+      ...(fitted ? fitSubjectToBox(DEFAULT_PARAMS, { top: b.top - s.top, height: b.height }, container.clientHeight) : null),
+      ...(matchMedia("(max-width: 1023px)").matches ? { bgRevealOpacity: 0 } : null),
+      ...(matchMedia("(hover: none)").matches ? { autoSweepAmount: 0.76 } : null),
+      ...(matchMedia("(max-width: 639px)").matches ? { sweepRadius: 0.95, sweepWarp: 0.18, autoSweepAmount: 0.55 } : null),
+      ...(scene.tier.reveal ? null : { autoSweepAmount: 0 }),
+    });
+  };
+
+  const onMove = (e) => scene.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+  let bound = false;
+  const bindPointer = (on) => {
+    if (on && !bound) addEventListener("pointermove", onMove, { passive: true });
+    if (!on && bound) removeEventListener("pointermove", onMove);
+    bound = on;
+  };
+  bindPointer(scene.tier.pointerEnabled);
+
+  let lastWidth = -1;
+  const coarseQuery = matchMedia("(hover: none) and (pointer: coarse)");
+  const resize = (force = false) => {
+    if (dead) return;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    // The iOS URL bar only changes the height: ignored on a coarse pointer.
+    if (!force && w === lastWidth && scene.tier.coarsePointer) return;
+    if (lastWidth !== -1 && (w !== lastWidth || force)) bindPointer(scene.retune().pointerEnabled);
+    lastWidth = w;
+    scene.resize(w, h);
+    applyFit();
+  };
+  let queued = false;
+  new ResizeObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; resize(); });
+  }).observe(container);
+  coarseQuery.addEventListener("change", () => resize(true));
+  resize(true);
+
+  let tail = 0;
+  subscribe((time) => {
+    if (dead || !scene.ready) return;
+    const on = !document.hidden && scrollY <= innerHeight * 1.15;
+    if (on) tail = 10;
+    else if ((tail -= 1) < 0) return;
+    scene.update(time);
+  }, () => scene.tier.frameInterval);
+
+  return { beginRise: () => scene.beginRise() };
+}
+
+/* ============================================================
+   2 — The season so far
+   ============================================================ */
+const ACCENT_RGB = [2, 210, 227];
+const WHITE_RGB = [255, 255, 255];
+const BRIGHT_RGB = [141, 243, 250];
+const DOT_RGB = [122, 122, 122];
+const mixRgb = (a, b, t) => [
+  Math.round(a[0] + (b[0] - a[0]) * t),
+  Math.round(a[1] + (b[1] - a[1]) * t),
+  Math.round(a[2] + (b[2] - a[2]) * t),
+];
+
+function buildMap(svg) {
+  const grid = [];
+  for (const x of GRID_AXES_X)
+    grid.push(`<line x1="${x}" y1="-4000" x2="${x}" y2="${1440 + 4000}"/>`);
+  grid.push(`<line x1="-4000" y1="${GRID_AXIS_Y}" x2="${2560 + 4000}" y2="${GRID_AXIS_Y}"/>`);
+  const rings = RINGS.map((r) =>
+    `<circle cx="${HUB.x}" cy="${HUB.y}" r="${r.r}" style="fill:none;stroke:var(${r.ghost ? "--map-grid-ghost" : "--map-grid"})" stroke-width="${r.width}"/>`).join("");
+  const marks = CORNER_MARKS.map(([x, y]) =>
+    `<rect x="${x - CORNER_MARK_SIZE / 2}" y="${y - CORNER_MARK_SIZE / 2}" width="${CORNER_MARK_SIZE}" height="${CORNER_MARK_SIZE}" style="fill:var(--map-mark)"/>`).join("");
+  const turns = TURNS.map((t) =>
+    `<polygon points="${TURN_POINTS}" transform="translate(${t.x} ${t.y}) rotate(${t.angle})" style="fill:var(--accent)"/>`).join("");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = `
+    <defs>
+      <mask id="flagCut" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="12560" height="11440">
+        <rect x="-5000" y="-5000" width="12560" height="11440" fill="#fff"/>
+        <rect x="${-FLAG_CUT.along / 2}" y="${-FLAG_CUT.across / 2}" width="${FLAG_CUT.along}" height="${FLAG_CUT.across}" fill="#000" transform="translate(${FLAG_CUT.x} ${FLAG_CUT.y}) rotate(${FLAG_CUT.angle})"/>
+      </mask>
+      <mask id="lapMask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="2760" height="1640">
+        <path data-lap d="${LAP_CENTRELINE}" fill="none" stroke="#fff" stroke-width="${LAP_MASK_WIDTH}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${LAP_LENGTH + 60}" stroke-dashoffset="${60 + LAP_LENGTH}"/>
+      </mask>
+    </defs>
+    <g id="grid">
+      <g data-grid style="stroke:var(--map-grid)" stroke-width="${GRID_STROKE}" stroke-dasharray="${GRID_DASH}">${grid.join("")}</g>
+      ${rings}
+      <circle data-ping cx="${HUB.x}" cy="${HUB.y}" r="${HUB.r}" style="fill:none;stroke:var(--accent)" stroke-width="2.13" opacity="0"/>
+      ${marks}
+      <circle cx="${HUB.x}" cy="${HUB.y}" r="${HUB.r}" style="fill:var(--map-mark)"/>
+    </g>
+    <g mask="url(#flagCut)">
+      <path d="${TRACK_RIBBON}" style="fill:var(--foreground-on-dark)"/>
+      <path d="${TRACK_RIBBON}" style="fill:var(--accent)" mask="url(#lapMask)"/>
+    </g>
+    <g id="markers">${turns}<path d="${FLAG_DIAMONDS}" style="fill:var(--map-mark)"/></g>`;
+  return { grid: q("[data-grid]", svg), ping: q("[data-ping]", svg), lap: q("[data-lap]", svg) };
+}
+
+/** The lap: one 6-second pass, paced by the path's own curvature. */
+function lapTrace(canvas, lapMaskPath) {
+  const ratio = Math.min(devicePixelRatio || 1, COARSE ? 1 : 2);
+  canvas.width = 1440 * ratio;
+  canvas.height = 800 * ratio;
+  const context = canvas.getContext("2d");
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const palette = { accent: ACCENT_RGB, white: WHITE_RGB, bright: BRIGHT_RGB };
+
+  const LINE_WIDTH = 5.9;
+  const GLOW_WIDTH = 15;
+  const HEAD_UNITS = 210;
+  const MARKER_POP_UNITS = 90;
+  const CORNER_BRAKE = 9;
+  const CUT_CENTRE = mapToArtboard(FLAG_CUT.x, FLAG_CUT.y);
+  const CUT_SCALE = 1438.43 / 2560;
+  const CUT_ALONG = FLAG_CUT.along * CUT_SCALE;
+  const CUT_ACROSS = FLAG_CUT.across * CUT_SCALE;
+
+  const CUMULATIVE = CIRCUIT_PATH.reduce((acc, point, index) => {
+    if (index === 0) return [0];
+    const previous = CIRCUIT_PATH[index - 1];
+    acc.push(acc[index - 1] + Math.hypot(point[0] - previous[0], point[1] - previous[1]));
+    return acc;
+  }, []);
+  const TOTAL = CUMULATIVE[CUMULATIVE.length - 1];
+
+  const TIME_AT = (() => {
+    const count = CIRCUIT_PATH.length;
+    const turn = new Array(count).fill(0);
+    for (let i = 1; i < count - 1; i += 1) {
+      const [ax, ay] = CIRCUIT_PATH[i - 1]; const [bx, by] = CIRCUIT_PATH[i]; const [cx, cy] = CIRCUIT_PATH[i + 1];
+      const ux = bx - ax, uy = by - ay, vx = cx - bx, vy = cy - by;
+      const lengths = (Math.hypot(ux, uy) || 1) * (Math.hypot(vx, vy) || 1);
+      turn[i] = Math.acos(Math.min(1, Math.max(-1, (ux * vx + uy * vy) / lengths)));
+    }
+    const span = 6;
+    const smoothed = turn.map((_, i) => {
+      let sum = 0, n = 0;
+      for (let j = Math.max(0, i - span); j <= Math.min(count - 1, i + span); j += 1) { sum += turn[j]; n += 1; }
+      return sum / n;
+    });
+    const accumulated = [0];
+    for (let i = 1; i < count; i += 1) {
+      const length = CUMULATIVE[i] - CUMULATIVE[i - 1];
+      const speed = 1 / (1 + CORNER_BRAKE * smoothed[i]);
+      accumulated.push(accumulated[i - 1] + length / speed);
+    }
+    const total = accumulated[count - 1] || 1;
+    return accumulated.map((value) => value / total);
+  })();
+
+  const distanceAtTime = (time) => {
+    if (time <= 0) return 0;
+    if (time >= 1) return TOTAL;
+    let low = 0, high = TIME_AT.length - 1;
+    while (low < high - 1) { const mid = (low + high) >> 1; if (TIME_AT[mid] <= time) low = mid; else high = mid; }
+    const span = TIME_AT[high] - TIME_AT[low] || 1;
+    const ratioT = (time - TIME_AT[low]) / span;
+    return CUMULATIVE[low] + (CUMULATIVE[high] - CUMULATIVE[low]) * ratioT;
+  };
+  const rgba = ([r, g, b], alpha) => `rgb(${r} ${g} ${b} / ${alpha})`;
+  const trailUpTo = (distance) => {
+    const out = [];
+    for (let i = 0; i < CIRCUIT_PATH.length; i += 1) {
+      if (CUMULATIVE[i] <= distance) { out.push(CIRCUIT_PATH[i]); continue; }
+      const a = CIRCUIT_PATH[i - 1], b = CIRCUIT_PATH[i];
+      const r = (distance - CUMULATIVE[i - 1]) / (CUMULATIVE[i] - CUMULATIVE[i - 1]);
+      out.push([a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r]);
+      break;
+    }
+    return out;
+  };
+  const stroke = (points, scale, from = 0) => {
+    context.beginPath();
+    context.moveTo(points[from][0] * scale, points[from][1] * scale);
+    for (let i = from + 1; i < points.length; i += 1) context.lineTo(points[i][0] * scale, points[i][1] * scale);
+    context.stroke();
+  };
+  const drawTrail = (points, scale, minWidth, glow, heat) => {
+    if (points.length < 2) return;
+    const width = Math.max(minWidth, LINE_WIDTH * scale);
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    if (glow) {
+      context.save();
+      context.globalCompositeOperation = "lighter";
+      context.strokeStyle = rgba(palette.accent, 0.05); context.lineWidth = GLOW_WIDTH * scale; stroke(points, scale);
+      context.strokeStyle = rgba(palette.accent, 0.1); context.lineWidth = GLOW_WIDTH * 0.45 * scale; stroke(points, scale);
+      context.restore();
+    }
+    const head = Math.max(2, Math.round(HEAD_UNITS / CIRCUIT_STEP));
+    const from = Math.max(0, points.length - head);
+    const tip = points[points.length - 1];
+    const hot = context.createLinearGradient(points[from][0] * scale, points[from][1] * scale, tip[0] * scale, tip[1] * scale);
+    hot.addColorStop(0, rgba(palette.accent, 0));
+    hot.addColorStop(0.45, rgba(palette.accent, 0.9));
+    hot.addColorStop(1, rgba(mixRgb(palette.accent, palette.bright, heat), 1));
+    context.strokeStyle = hot; context.lineWidth = width; stroke(points, scale, from);
+    const coreFrom = Math.max(0, points.length - Math.round(head * 0.42));
+    if (points.length - coreFrom > 1) {
+      const core = context.createLinearGradient(points[coreFrom][0] * scale, points[coreFrom][1] * scale, tip[0] * scale, tip[1] * scale);
+      core.addColorStop(0, rgba(palette.bright, 0));
+      core.addColorStop(1, rgba(palette.white, 0.95 * heat));
+      context.strokeStyle = core; context.lineWidth = Math.max(minWidth * 0.6, width * 0.38); stroke(points, scale, coreFrom);
+    }
+  };
+
+  let heat = 1;
+  let lap = 0;
+  const render = () => {
+    const distance = distanceAtTime(lap);
+    const points = trailUpTo(distance);
+    lapMaskPath.setAttribute("stroke-dashoffset", `${60 + (1 - distance / TOTAL) * LAP_LENGTH}`);
+    context.clearRect(0, 0, 1440, 800);
+    if (points.length > 1) {
+      drawTrail(points, 1, 0.6, true, heat);
+      const [tx, ty] = points[points.length - 1];
+      context.save(); context.globalCompositeOperation = "lighter";
+      const spark = context.createRadialGradient(tx, ty, 0, tx, ty, LINE_WIDTH * 2.6);
+      spark.addColorStop(0, rgba(palette.white, 0.85 * heat));
+      spark.addColorStop(0.35, rgba(palette.bright, 0.4 * heat));
+      spark.addColorStop(1, rgba(palette.accent, 0));
+      context.fillStyle = spark; context.beginPath(); context.arc(tx, ty, LINE_WIDTH * 2.6, 0, Math.PI * 2); context.fill();
+      context.restore();
+    }
+    // Punch the finish out of everything just drawn, so the glow stops at the flag like the ribbon.
+    context.save(); context.translate(CUT_CENTRE[0], CUT_CENTRE[1]); context.rotate((FLAG_CUT.angle * Math.PI) / 180);
+    context.clearRect(-CUT_ALONG / 2, -CUT_ACROSS / 2, CUT_ALONG, CUT_ACROSS); context.restore();
+    for (const marker of CIRCUIT_MARKERS) {
+      if (distance < marker.d) continue;
+      const age = Math.min(1, (distance - marker.d) / MARKER_POP_UNITS);
+      const radius = 12 + (1 - age) * 14;
+      const glow = context.createRadialGradient(marker.x, marker.y, 0, marker.x, marker.y, radius);
+      glow.addColorStop(0, rgba(palette.bright, 0.5 + 0.45 * (1 - age)));
+      glow.addColorStop(0.45, rgba(palette.accent, 0.32));
+      glow.addColorStop(1, rgba(palette.accent, 0));
+      context.save(); context.globalCompositeOperation = "lighter"; context.fillStyle = glow;
+      context.beginPath(); context.arc(marker.x, marker.y, radius, 0, Math.PI * 2); context.fill(); context.restore();
+      if (age < 1) {
+        context.strokeStyle = rgba(palette.bright, (1 - age) * 0.6); context.lineWidth = 1;
+        context.beginPath(); context.arc(marker.x, marker.y, 9 + age * 20, 0, Math.PI * 2); context.stroke();
+      }
+    }
+  };
+  render();
+  return {
+    setLap(v) { lap = v; render(); },
+    setHeat(v) { heat = v; render(); },
+  };
+}
+
+/** The halftone: 8,004 dots baked once, the lit ones squared up into a chequer. */
+function halftone(canvas, section) {
+  const MAX_RATIO = COARSE ? 1 : 2;
+  const MIN_LEVEL = 0.02;
+  const WAVE_ANGLE = (-20 * Math.PI) / 180;
+  const POINTER_HEAT = 0.95;
+  const RETICLE_OPEN = 420;
+  const RETICLE_SETTLE = 900;
+  const SPREAD_OPEN = 0.38;
+  const SPREAD_SHUT = 0.09;
+  const RETICLE_ARM = 0.82;
+  const RETICLE_CORE = 54;
+  const POINTER_TRAIL = 0.07;
+  const POINTER_RISE = 0.14;
+  const POINTER_FALL = 0.3;
+  const CHEQUER_FILL = 1;
+  const CHEQUER_SEED = 0.7;
+  const approach = (from, to, dt, tau) => from + (to - from) * (1 - Math.exp(-dt / Math.max(1e-4, tau)));
+  const falloff = (t) => { if (t >= 1) return 0; const u = 1 - t; return u * u; };
+  const css = ([r, g, b]) => `rgb(${r} ${g} ${b})`;
+
+  const params = { threshold: 0.34, radius: 170, waveSpeed: 0.16, fade: 0.9, source: "none" };
+  const level = new Float32Array(DOTS.count);
+  const active = new Int32Array(DOTS.count);
+  const inList = new Uint8Array(DOTS.count);
+  let activeCount = 0;
+  let dirty = true;
+  let baked = null;
+  let last = 0;
+  let spread = 0;
+  let phase = 0;
+  let armed = false;
+  const pointer = { x: 0, y: 0, heat: 0 };
+  const target = { x: 0, y: 0, on: false };
+
+  const index = (() => {
+    const { columns, rows, points, count } = DOTS;
+    let minI = Infinity, maxI = -Infinity, minJ = Infinity, maxJ = -Infinity;
+    for (let i = 0; i < count; i += 1) {
+      if (columns[i] < minI) minI = columns[i];
+      if (columns[i] > maxI) maxI = columns[i];
+      if (rows[i] < minJ) minJ = rows[i];
+      if (rows[i] > maxJ) maxJ = rows[i];
+    }
+    const w = maxI - minI + 1;
+    const h = maxJ - minJ + 1;
+    const cell = new Int32Array(w * h).fill(-1);
+    for (let i = 0; i < count; i += 1) cell[(rows[i] - minJ) * w + (columns[i] - minI)] = i;
+    const dx = Math.cos(WAVE_ANGLE);
+    const dy = Math.sin(WAVE_ANGLE);
+    const projection = new Float32Array(count);
+    for (let i = 0; i < count; i += 1) projection[i] = points[i * 2] * dx + points[i * 2 + 1] * dy;
+    const order = Array.from({ length: count }, (_, i) => i).sort((a, b) => projection[a] - projection[b]);
+    const sortedProjection = Float32Array.from(order, (i) => projection[i]);
+    return { cell, w, h, minI, minJ, sorted: new Int32Array(order), sortedProjection, projectionMin: sortedProjection[0], projectionMax: sortedProjection[count - 1] };
+  })();
+
+  const draw = () => {
+    if (!baked || !canvas.width) return;
+    const context = canvas.getContext("2d");
+    const scale = canvas.width / MAP_VIEW.width;
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.clearRect(0, 0, MAP_VIEW.width, MAP_VIEW.height);
+    context.drawImage(baked, 0, 0, MAP_VIEW.width, MAP_VIEW.height);
+    const { points, columns, rows } = DOTS;
+    const box = DOT_RADIUS * 2 + 1;
+    const span = 1 - params.threshold || 1;
+    let drew = 0;
+    for (let k = 0; k < activeCount; k += 1) {
+      const idx = active[k];
+      if (level[idx] < params.threshold) continue;
+      context.clearRect(points[idx * 2] - DOT_RADIUS - 0.5, points[idx * 2 + 1] - DOT_RADIUS - 0.5, box, box);
+      drew += 1;
+    }
+    if (!drew) return;
+    for (let k = 0; k < activeCount; k += 1) {
+      const idx = active[k];
+      const value = level[idx];
+      if (value < params.threshold) continue;
+      if ((columns[idx] + rows[idx]) & 1) continue;
+      const t = Math.min(1, (value - params.threshold) / span);
+      const side = DOT_LATTICE.pitchX * (CHEQUER_SEED + (CHEQUER_FILL - CHEQUER_SEED) * t);
+      context.fillStyle = css(value > 0.8 ? WHITE_RGB : value > 0.5 ? BRIGHT_RGB : mixRgb(ACCENT_RGB, BRIGHT_RGB, value));
+      context.fillRect(points[idx * 2] - side / 2, points[idx * 2 + 1] - side / 2, side, side);
+    }
+  };
+
+  const bake = () => {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = Math.min(devicePixelRatio || 1, MAX_RATIO);
+    const w = Math.round(width * ratio);
+    const h = Math.round(height * ratio);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    baked = baked ?? document.createElement("canvas");
+    baked.width = w;
+    baked.height = h;
+    const context = baked.getContext("2d");
+    const scale = w / MAP_VIEW.width;
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    context.clearRect(0, 0, MAP_VIEW.width, MAP_VIEW.height);
+    const { points, count } = DOTS;
+    context.fillStyle = css(DOT_RGB);
+    context.beginPath();
+    for (let i = 0; i < count; i += 1) {
+      const x = points[i * 2];
+      const y = points[i * 2 + 1];
+      context.moveTo(x + DOT_RADIUS, y);
+      context.arc(x, y, DOT_RADIUS, 0, Math.PI * 2);
+    }
+    context.fill();
+    dirty = true;
+    draw();
+  };
+
+  const light = (dt) => {
+    const { points } = DOTS;
+    const radius = Math.max(1, params.radius);
+    const add = (i, value) => {
+      if (value <= MIN_LEVEL) return;
+      if (value > level[i]) level[i] = value;
+      if (!inList[i]) { inList[i] = 1; active[activeCount] = i; activeCount += 1; }
+    };
+    const addPoint = (source, reach) => {
+      if (source.heat <= 0.01) return;
+      const { cell, w, h, minI, minJ } = index;
+      const i0 = Math.floor((source.x - reach - DOT_LATTICE.originX) / DOT_LATTICE.pitchX);
+      const i1 = Math.ceil((source.x + reach - DOT_LATTICE.originX) / DOT_LATTICE.pitchX);
+      const j0 = Math.floor((source.y - reach - DOT_LATTICE.originY) / DOT_LATTICE.pitchY);
+      const j1 = Math.ceil((source.y + reach - DOT_LATTICE.originY) / DOT_LATTICE.pitchY);
+      for (let j = Math.max(minJ, j0); j <= Math.min(minJ + h - 1, j1); j += 1) {
+        const row = (j - minJ) * w;
+        for (let i = Math.max(minI, i0); i <= Math.min(minI + w - 1, i1); i += 1) {
+          const idx = cell[row + (i - minI)];
+          if (idx < 0) continue;
+          const d = Math.hypot(points[idx * 2] - source.x, points[idx * 2 + 1] - source.y);
+          add(idx, falloff(d / reach) * source.heat);
+        }
+      }
+    };
+    const addReticle = (source) => {
+      if (source.heat <= 0.01) return;
+      const { cell, w, h, minI, minJ } = index;
+      const ci = Math.round((source.x - DOT_LATTICE.originX) / DOT_LATTICE.pitchX);
+      const cj = Math.round((source.y - DOT_LATTICE.originY) / DOT_LATTICE.pitchY);
+      const arm = RETICLE_ARM * source.heat;
+      const reach = RETICLE_OPEN * spread;
+      if (reach > 1 && cj >= minJ && cj < minJ + h) {
+        const row = (cj - minJ) * w;
+        const s = Math.ceil(reach / DOT_LATTICE.pitchX);
+        for (let i = Math.max(minI, ci - s); i <= Math.min(minI + w - 1, ci + s); i += 1) {
+          const idx = cell[row + (i - minI)];
+          if (idx < 0) continue;
+          add(idx, (1 - Math.abs(points[idx * 2] - source.x) / reach) * arm);
+        }
+      }
+      if (reach > 1 && ci >= minI && ci < minI + w) {
+        const s = Math.ceil(reach / DOT_LATTICE.pitchY);
+        for (let j = Math.max(minJ, cj - s); j <= Math.min(minJ + h - 1, cj + s); j += 1) {
+          const idx = cell[(j - minJ) * w + (ci - minI)];
+          if (idx < 0) continue;
+          add(idx, (1 - Math.abs(points[idx * 2 + 1] - source.y) / reach) * arm);
+        }
+      }
+      addPoint(source, RETICLE_CORE);
+    };
+    addReticle(pointer);
+    if (params.source === "none") return;
+    // (The shipped source is "none"; the wave is kept for parity.)
+    phase = (phase + dt * params.waveSpeed) % 1;
+    const { sorted, sortedProjection, projectionMin, projectionMax } = index;
+    const span = projectionMax - projectionMin + radius * 2;
+    const centre = projectionMin - radius + phase * span;
+    const lo = centre - radius;
+    const hi = centre + radius;
+    let a = 0, b = sortedProjection.length;
+    while (a < b) { const m = (a + b) >> 1; if (sortedProjection[m] < lo) a = m + 1; else b = m; }
+    for (let k = a; k < sortedProjection.length; k += 1) {
+      if (sortedProjection[k] > hi) break;
+      add(sorted[k], falloff(Math.abs(sortedProjection[k] - centre) / radius));
+    }
+  };
+
+  const frame = () => {
+    const now = performance.now();
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    last = now;
+    const wanted = target.on ? POINTER_HEAT : 0;
+    if (pointer.heat <= 0.001 && wanted > 0) {
+      pointer.x = target.x;
+      pointer.y = target.y;
+    } else if (dt > 0) {
+      const px0 = pointer.x;
+      const py0 = pointer.y;
+      pointer.x = approach(px0, target.x, dt, POINTER_TRAIL);
+      pointer.y = approach(py0, target.y, dt, POINTER_TRAIL);
+      const speed = Math.hypot(pointer.x - px0, pointer.y - py0) / dt;
+      const wantedSpread = Math.max(0, 1 - speed / RETICLE_SETTLE);
+      spread = approach(spread, wantedSpread, dt, wantedSpread > spread ? SPREAD_OPEN : SPREAD_SHUT);
+    }
+    pointer.heat = approach(pointer.heat, wanted, dt, wanted > pointer.heat ? POINTER_RISE : POINTER_FALL);
+    if (pointer.heat < 0.005) { pointer.heat = 0; spread = 0; }
+
+    const decay = Math.exp(-dt / Math.max(0.05, params.fade / 3));
+    let write = 0;
+    for (let k = 0; k < activeCount; k += 1) {
+      const idx = active[k];
+      const value = level[idx] * decay;
+      if (value > MIN_LEVEL) { level[idx] = value; active[write] = idx; write += 1; }
+      else { level[idx] = 0; inList[idx] = 0; }
+    }
+    const before = activeCount;
+    activeCount = write;
+    light(dt);
+    if (activeCount === 0 && before === 0 && !dirty) return;
+    dirty = false;
+    draw();
+  };
+
+  new ResizeObserver(bake).observe(canvas);
+  if (!REDUCED && !matchMedia("(hover: none)").matches) {
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || !armed) { target.on = false; return; }
+      const s = section.getBoundingClientRect();
+      const r = canvas.getBoundingClientRect();
+      target.x = ((e.clientX - r.left) / r.width) * MAP_VIEW.width;
+      target.y = ((e.clientY - r.top) / r.height) * MAP_VIEW.height;
+      target.on = e.clientX >= s.left && e.clientX <= s.right && e.clientY >= s.top && e.clientY <= s.bottom;
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { target.on = false; });
+    addEventListener("blur", () => { target.on = false; });
+  }
+  return { frame, arm() { armed = true; } };
+}
+
+function season() {
+  const section = q("[data-season]");
+  const frameEl = q("[data-stage-frame]");
+  const stage = q("[data-stage]");
+  const map = buildMap(q("[data-map]"));
+  const dots = halftone(q("[data-dots]"), section);
+  const trace = lapTrace(q("[data-trace]"), map.lap);
+
+  // Fit: cover from 1024; below it the track box fills the width.
+  const TRACK_BOX = (() => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of CIRCUIT_PATH) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    return { x: x0 - 46, y: y0 - 46, width: x1 - x0 + 92, height: y1 - y0 + 92 };
+  })();
+  const fit = () => {
+    const w = frameEl.clientWidth;
+    const h = frameEl.clientHeight;
+    let s, tx, ty;
+    if (matchMedia("(min-width: 1024px)").matches) {
+      s = Math.max(w / 1440, h / 800);
+      tx = (w - 1440 * s) / 2;
+      ty = (h - 800 * s) / 2;
+    } else {
+      s = w / TRACK_BOX.width;
+      tx = w / 2 - (TRACK_BOX.x + TRACK_BOX.width / 2) * s;
+      ty = h / 2 - (TRACK_BOX.y + TRACK_BOX.height / 2) * s;
+    }
+    stage.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+  };
+  new ResizeObserver(fit).observe(frameEl);
+
+  // The lap, once, when the block arrives — never re-run, never reversed.
+  const lap = new Spring(0).on((v) => trace.setLap(v));
+  const heat = new Spring(1).on((v) => trace.setHeat(v));
+  const lapIo = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    lapIo.disconnect();
+    lap.to(1, { duration: 6000, easing: easeInOutSine }, () =>
+      heat.to(0, { duration: 800, easing: easeOutCubic }, () => dots.arm()));
+  }, { threshold: 0.35 });
+  lapIo.observe(frameEl);
+
+  // The map's own loops, paused off screen: the crawling grid, the ping, the globe.
+  const meridian = q("[data-meridian]");
+  let clock = 0;
+  let prev = 0;
+  inViewLoop(section, 0, (time) => {
+    const dt = prev ? Math.min(100, time - prev) : 0;
+    prev = time;
+    if (!REDUCED) clock += dt;
+    map.grid.setAttribute("stroke-dashoffset", `${((clock % 7000) / 7000) * 20.5}`);
+    const v = easeOutQuad((clock % 4200) / 4200);
+    map.ping.setAttribute("r", `${HUB.r + v * 86}`);
+    map.ping.setAttribute("opacity", `${0.4 * (1 - v) ** 2}`);
+    const turn = ((clock % 10000) / 10000) * Math.PI * 2;
+    meridian.setAttribute("rx", `${Math.max(0.5, Math.abs(Math.cos(turn)) * 18)}`);
+    dots.frame();
+  });
+  setInterval(() => { prev = 0; }, 1000); // a resumed loop never jumps a whole absence
+
+  // The copy.
+  const h2 = heading(q("h2", section));
+  const rule = motion((p) => {
+    const el = q("[data-season-rule]");
+    el.style.opacity = p;
+    el.style.transform = `scaleX(${p})`;
+  }, C.REVEAL);
+  const intro = unitMotion(split(q(".season__intro"), "0.22em"), 34, C.COPY_WORDS);
+  gate(q(".season__copy > div"), { mode: "forward" }, (on) => {
+    if (on) { h2.play(); rule.play(2 * 130); intro.play(2 * 130 + 90); }
+    else { h2.reset(); rule.reset(); intro.reset(); }
+  });
+
+  const plateEl = q("[data-splate]");
+  const plate = motion(rise(plateEl, 0.75), C.REVEAL);
+  const word = qa(".splate__word [data-split]", plateEl).map((el) => unitMotion(split(el), 22, C.TYPE));
+  const rows = qa(".splate__stats > div", plateEl).map((row) => ({
+    figure: unitMotion(split(q("dt", row)), 22, C.TYPE),
+    words: unitMotion(split(q("dd", row), "0.25em"), 22, C.TYPE),
+  }));
+  gate(plateEl, { mode: "forward" }, (on) => {
+    if (on) {
+      plate.play(260);
+      word[0].play(430);
+      word[1].play(490);
+      rows.forEach((r, i) => { r.figure.play(430 + i * 110); r.words.play(430 + i * 110 + 70); });
+    } else {
+      plate.reset();
+      word.forEach((w) => w.reset());
+      rows.forEach((r) => { r.figure.reset(); r.words.reset(); });
+    }
+  });
+}
+
+/* ============================================================
+   3 — From karts to F1
+   ============================================================ */
+const ENTRIES = PROFILE.timeline.entries;
+const PARALLAX = { plate: { side: 60, centre: 20 }, copy: 110 };
+
+function timeline() {
+  const section = q("[data-timeline]");
+  q("#plateClipPath").setAttribute("d", PLATE_CLIP);
+  const rowsEl = q("[data-rows]");
+  rowsEl.innerHTML = ENTRIES.map((e) => `
+    <div class="tl-row tl-row--${e.frame}${e.align ? ` tl-row--${e.align}` : ""}">
+      <div class="tl-layer" data-par="plate">
+        <div class="tl-plate">
+          <div class="tl-fill">${e.image
+            ? `<div class="tl-slot"><img src="${asset(e.image)}" width="1420" height="1016" alt="${e.alt}" style="object-position:${e.position || "50% 50%"}"></div>`
+            : `<div class="tl-type" role="img" aria-label="${e.alt}"><span>${e.plate}</span>${e.plateSub ? `<small>${e.plateSub}</small>` : ""}</div>`}</div>
+          <svg class="tl-outline" viewBox="0 0 ${PLATE_VIEW.width} ${PLATE_VIEW.height}" preserveAspectRatio="none" aria-hidden="true"><path d="${PLATE_OUTLINE}" style="fill:none;stroke:var(--timeline-outline)" vector-effect="non-scaling-stroke"/></svg>
+        </div>
+      </div>
+      <div class="tl-layer tl-layer--year" data-par="plate"><p class="tl-year" data-split="letters" data-text="${e.year}"></p></div>
+      ${e.copy ? `<div class="tl-layer" data-par="copy"><p class="tl-copy" style="--cw:${px(e.width)}"><b>${e.lead}</b> ${e.copy}</p></div>` : ""}
+    </div>`).join("");
+
+  qa(".tl-row", rowsEl).forEach((row, index) => {
+    const entry = ENTRIES[index];
+    const plateTravel = PARALLAX.plate[entry.frame];
+    const layers = qa("[data-par]", row).map((el) => ({ el, travel: el.dataset.par === "copy" ? PARALLAX.copy : plateTravel }));
+    // Centred on the design position: +travel at the start, -travel at the end.
+    scrub(row, "top bottom", "bottom top", (p) => {
+      for (const { el, travel } of layers) el.style.setProperty("--py", px(travel * (1 - 2 * p)));
+    });
+    const plate = q(".tl-plate", row);
+    const slot = q(".tl-slot", row);
+    if (slot) scrub(plate, "top bottom", "top center", (p) => slot.style.setProperty("--slot", `${(-10 + 10 * p).toFixed(3)}%`));
+
+    const yearEl = q(".tl-year", row);
+    const year = unitMotion(split(yearEl), 26, C.YEAR);
+    const settle = new Spring(1).on((v) => { yearEl.style.opacity = v; });
+    const copyEl = q(".tl-copy", row);
+    const copy = copyEl ? motion(rise(copyEl, 0.75), C.COPY) : null;
+    gate(row, { mode: "once", rootMargin: "0% 0% -25% 0%" }, () => {
+      year.play(0);
+      copy?.play(220);
+      if (entry.frame === "centre") setTimeout(() => settle.to(0.4, C.YEAR_SETTLE), (year.count - 1) * 26 + 500 + 2200);
+    });
+  });
+
+  const h2 = heading(q("h2", section));
+  gate(q("h2", section), { mode: "forward" }, (on) => (on ? h2.play() : h2.reset()));
+
+  // The rail: a white thread and a square marker that turns five times on its way to the last entry.
+  const rail = q("[data-rail]");
+  let run = null;
+  let mark = null;
+  let rest = 2387;
+  const drawRail = () => {
+    const unit = section.clientWidth / 1440 || 1;
+    const viewH = rail.clientHeight / unit || 1;
+    const narrow = innerWidth < 1024;
+    // The thread rests on the last entry: its middle, 50 above, measured from the rail's own top.
+    const heights = ENTRIES.map((e) => (e.frame === "centre" ? 462 : 217));
+    const restAt = 169 + heights.slice(0, -1).reduce((t, h) => t + h, 0) + heights[heights.length - 1] / 2 - 50;
+    rest = narrow ? restAt - 169 : restAt;
+    const size = narrow ? 20 : 9;
+    rail.innerHTML = `<svg viewBox="0 0 16 ${viewH.toFixed(2)}" preserveAspectRatio="xMidYMin meet">
+      <line x1="8" y1="0" x2="8" y2="98" style="stroke:var(--timeline-rail)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <line x1="8" y1="102" x2="8" y2="${rest}" style="stroke:var(--timeline-rail)" stroke-width="1" stroke-dasharray="6 6"/>
+      <rect data-run x="7.5" y="0" width="1" height="0" style="fill:var(--foreground-on-dark)"/>
+      <rect data-mark x="${-size / 2}" y="${-size / 2}" width="${size}" height="${size}" style="fill:var(--foreground-on-dark)"/>
+    </svg>`;
+    run = q("[data-run]", rail);
+    mark = q("[data-mark]", rail);
+  };
+  let lastP = 0;
+  const paint = (p) => {
+    lastP = p;
+    if (!run) return;
+    const r = p * rest;
+    run.setAttribute("height", `${r}`);
+    mark.setAttribute("transform", `translate(8 ${r}) rotate(${(r / rest) * 1800})`);
+  };
+  new ResizeObserver(() => { drawRail(); paint(lastP); }).observe(section);
+  drawRail();
+  scrub(rail, "top center", "bottom bottom", paint, C.TRIGGER);
+}
+
+/* ============================================================
+   4 — From the paddock
+   ============================================================ */
+const ROUNDS = PROFILE.paddock.rounds;
+const LINKS = [{ x: 416, w: 126 }, { x: 580, w: 128 }, { x: 743, w: 136 }, { x: 914, w: 124 }];
+const STAT_ROWS = PROFILE.paddock.stats;
+
+function paddock() {
+  const section = q("[data-paddock]");
+  const U = (n) => `calc(var(--U) * ${n})`;
+
+  // The portrait drifts up only, 48 design px over the crossing.
+  const fig = q("[data-paddock-fig]");
+  scrub(section, "top bottom", "bottom top", (p) => fig.style.setProperty("--py", `${(-3.3333 * p).toFixed(4)}cqw`));
+
+  const h2el = q("h2", section);
+  const h2 = heading(h2el);
+  gate(h2el, { mode: "forward" }, (on) => (on ? h2.play() : h2.reset()));
+  const report = unitMotion(split(q(".paddock__report"), "0.22em"), 30, C.COPY_WORDS);
+  const cta = motion(rise(q("[data-paddock-cta]"), 0.75), C.REVEAL);
+  gate(q(".paddock__intro"), { mode: "forward" }, (on) => {
+    if (on) { report.play(2 * 130 + 90); cta.play(2 * 130 + 260); }
+    else { report.reset(); cta.reset(); }
+  });
+
+  // The two right-hand panels, framed in black brackets.
+  const panel = q("[data-ppanel]");
+  const FRAME_RIGHT = "calc(100% - 2.2222cqw)";
+  const FRAME_LEFT = `calc(100% - 2.2222cqw - ${U(193)} - ${U(25)})`;
+  panel.innerHTML = `
+    <div class="bkset" data-meet-frame>${brackets({ left: `var(--meet-frame-left, ${FRAME_LEFT})`, right: `var(--meet-frame-right, ${FRAME_RIGHT})`, top: `var(--meet-frame-top, ${U(32)})`, bottom: `var(--meet-frame-bottom, ${U(105)})`, size: U(10) })}</div>
+    <div class="meet" data-meet><b>${PROFILE.paddock.meet[0]}</b>${PROFILE.paddock.meet.slice(1).map((m) => `<span>${m}</span>`).join("")}</div>
+    <div class="bkset" data-stats-frame>${brackets({ left: `var(--stats-frame-left, ${FRAME_LEFT})`, right: `var(--stats-frame-right, ${FRAME_RIGHT})`, top: `calc(${U(137)} + var(--stats-drop, 0px) + var(--stats-frame-drop, 0px))`, bottom: `calc(${U(535)} + var(--stats-drop, 0px))`, size: U(10), stretch: "var(--stats-stretch, 0px)" })}</div>
+    <div class="pstats">${STAT_ROWS.map((r, i) => `${i ? '<div class="prule"></div>' : ""}<div class="prow"><img src="${asset(r.icon)}" alt=""><span><small>${r.label}</small><strong data-split="letters" data-text="${r.value}"></strong></span></div>`).join("")}</div>`;
+  const meetFrame = motion(fade(q("[data-meet-frame]", panel)), C.REVEAL);
+  const meet = motion(rise(q("[data-meet]", panel), 0.75), C.REVEAL);
+  const statsFrame = motion(fade(q("[data-stats-frame]", panel)), C.REVEAL);
+  const rules = qa(".prule", panel).map((el) => motion((p) => { el.style.transform = `scaleX(${p})`; }, C.ROW));
+  const rows = qa(".prow", panel).map((el) => ({ row: motion(rise(el, 0.75), C.ROW), figure: unitMotion(split(q("strong", el)), 24, C.FIGURE) }));
+  gate(section, { mode: "forward", rootMargin: "0% 0% -20% 0%" }, (on) => {
+    if (on) {
+      meetFrame.play(320);
+      meet.play(410);
+      statsFrame.play(460);
+      rows.forEach((r, i) => {
+        const at = 460 + i * 90;
+        if (i) rules[i - 1].play(at);
+        r.row.play(at + 40);
+        r.figure.play(at + 120);
+      });
+    } else {
+      [meetFrame, meet, statsFrame, ...rules].forEach((m) => m.reset());
+      rows.forEach((r) => { r.row.reset(); r.figure.reset(); });
+    }
+  });
+
+  // The calendar strip.
+  const cal = q("[data-cal]");
+  const spread = (x) => `calc(50% + ${px(x - 720)} * var(--cal-spread, 1))`;
+  const live = ROUNDS.findIndex((r) => r.mark === "live");
+  const marker = (r) => r.mark === "live"
+    ? `<svg viewBox="0 0 11 11" aria-hidden="true"><circle data-pulse cx="5.5" cy="5.5" r="5.5" style="fill:none;stroke:var(--accent)" vector-effect="non-scaling-stroke" opacity="0"/><circle cx="5.5" cy="5.5" r="5.5" style="fill:var(--accent)"/></svg><span class="sr-only">live</span>`
+    : r.mark === "ring"
+      ? `<svg viewBox="0 0 11 11" aria-hidden="true"><circle cx="5.5" cy="5.5" r="5" style="fill:none;stroke:var(--foreground-on-dark)" vector-effect="non-scaling-stroke"/></svg>`
+      : `<b>${r.mark}</b>`;
+  cal.innerHTML = `
+    ${LINKS.map((l) => `<span class="cal__link" style="left:${spread(l.x)};width:calc(${px(l.w)} * var(--cal-spread, 1))"></span>`).join("")}
+    ${ROUNDS.map((r, i) => `<div class="cal__card${i === live ? " cal__card--live" : ""}${i < 2 ? " cal__card--early" : ""}" style="left:calc(${spread(r.x + r.w / 2)} - ${px(r.w / 2)});width:var(--cal-card-w, ${px(r.w)})">
+        <span class="cal__round">${r.round}</span><span class="cal__name">${r.name}</span><span class="cal__date">${r.date}</span></div>`).join("")}
+    ${ROUNDS.map((r) => `<span class="cal__mark" style="left:${spread(r.x + r.w / 2)}">${marker(r)}</span>`).join("")}
+    <div class="cal__live" data-live>${brackets({ left: spread(ROUNDS[live].x - 6), right: spread(ROUNDS[live].x + ROUNDS[live].w + 6), top: `calc(${px(32)} + var(--bracket-drop, 0px))`, bottom: `calc(${px(113)} + var(--bracket-drop, 0px) + var(--bracket-stretch, 0px))`, size: px(10) })}</div>`;
+  const links = qa(".cal__link", cal);
+  const cards = qa(".cal__card", cal);
+  const marks = qa(".cal__mark", cal);
+  const pulse = q("[data-pulse]", cal);
+  cards[live].addEventListener("pointerenter", () => cal.classList.add("cal--open"));
+  cards[live].addEventListener("pointerleave", () => cal.classList.remove("cal--open"));
+  cards[live].style.pointerEvents = "auto";
+
+  const linkIn = links.map((el) => motion((p) => { el.style.transform = `scaleX(${p})`; }, C.ROW));
+  const cardIn = cards.map((el) => motion(rise(el, 0.5), C.ROW));
+  const nameIn = cards.map((el) => {
+    const n = q(".cal__name", el);
+    return motion((p) => { n.style.opacity = p; n.style.transform = `translateY(${(1 - p) * 0.3}em)`; }, C.NAME);
+  });
+  const markIn = marks.map((el) => motion((p) => { el.style.opacity = p; }, C.ROW));
+  const liveIn = motion(fade(q("[data-live]", cal)), C.ROW);
+  gate(cal, { mode: "once", rootMargin: "0% 0% -20% 0%" }, () => {
+    linkIn.forEach((m, i) => m.play(560 + i * 90));
+    cardIn.forEach((m, i) => m.play(560 + i * 90));
+    nameIn.forEach((m, i) => m.play(560 + i * 90 + 110));
+    markIn.forEach((m, i) => m.play(560 + i * 90 + 60));
+    liveIn.play(560 + 5 * 90);
+  });
+
+  // The connectors crawl toward the live round; the live marker pulses.
+  let clock = 0;
+  let prev = 0;
+  const dashPeriod = 11.45 / 14.4; // px(11.45) in cqw
+  inViewLoop(cal, 0, (time) => {
+    const dt = prev ? Math.min(100, time - prev) : 0;
+    prev = time;
+    if (REDUCED) return;
+    clock += dt;
+    const c = (clock % 5200) / 5200;
+    links.forEach((el, i) => {
+      const dir = i < live ? 1 : -1;
+      el.style.backgroundPositionX = `${(dir * c * dashPeriod).toFixed(4)}cqw`;
+    });
+    const v = easeOutQuad((clock % 3200) / 3200);
+    pulse.setAttribute("r", `${5.5 + v * 5.5 * 3.4}`);
+    pulse.setAttribute("opacity", `${0.5 * (1 - v) ** 2}`);
+  });
+  setInterval(() => { prev = 0; }, 1000);
+}
+
+/* ============================================================
+   5 — Keep pushing forward
+   ============================================================ */
+function footer() {
+  const section = q("[data-foot]");
+  // Rides back into place as the page bottoms out: the resting frame is exact.
+  const fig = q("[data-foot-fig]");
+  if (fig) scrub(section, "top bottom", "bottom bottom", (p) => fig.style.setProperty("--py", px(60 * (1 - p))));
+
+  const logo = motion(fade(q("[data-foot-logo]")), C.REVEAL);
+  const h2 = heading(q("h2", section));
+  const nav = qa(".foot__nav [data-split]").map((el) => unitMotion(split(el, "0.2em"), 22, C.ROW));
+  const row = qa("[data-foot-row]", section).map((el) => motion(rise(el, 0.75), C.REVEAL));
+  gate(section, { mode: "forward", rootMargin: "0% 0% -20% 0%" }, (on) => {
+    if (on) {
+      logo.play(120);
+      h2.play();
+      nav.forEach((n, i) => n.play(260 + i * 80));
+      row.forEach((r, i) => r.play(640 + i * 80));
+    } else {
+      logo.reset(); h2.reset();
+      nav.forEach((n) => n.reset());
+      row.forEach((r) => r.reset());
+    }
+  });
+}
+
+/* ============================================================
+   Boot
+   ============================================================ */
+qa("[data-dissolve]").forEach(dissolve);
+qa("[data-contours]").forEach(contours);
+menuSheet();
+const entrance = heroEntrance();
+let sceneHandle = null;
+const ready = veil(() => {
+  entrance();
+  sceneHandle?.beginRise();
+});
+sceneHandle = heroScene(ready);
+season();
+timeline();
+paddock();
+footer();

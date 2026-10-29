@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ p.title }}</title>
+<meta name="description" content="{{ p.description }}">
+<script>history.scrollRestoration = "manual"; window.scrollTo(0, 0);</script>
+{{ head }}
+<style>
+{{ tokens }}
+{% if p.tokens %}:root { {% for k, v in p.tokens.items() %}{{ k }}: {{ v }}; {% endfor %}}{% endif %}
+{{ style }}
+</style>
+</head>
+<body>
+{%- macro corners() -%}
+{% for c in ["tr", "tl", "bl", "br"] %}<svg class="bp__c bp__c--{{ c }}" viewBox="0 0 10.5 10.5" fill="none" aria-hidden="true"><path d="M0 0.5H10V10.5" stroke="currentColor"/></svg>{% endfor %}
+{%- endmacro -%}
+{%- macro arrow(path="M0 5.35H13M8 10.35L13 5.35L8 0.35") -%}
+<svg class="cta__arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="{{ path }}"/></svg>
+{%- endmacro %}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><clipPath id="plateClip" clipPathUnits="objectBoundingBox"><path id="plateClipPath" d=""/></clipPath></defs>
+</svg>
+
+<div class="veil" role="status" aria-label="{{ p.veil.label }}" data-veil style="--veil-mask: url('{{ a(p.veil.mask) }}')">
+  <div class="veil__content" data-veil-content>
+    <div class="veil__helmet"><div class="veil__shell"></div><div class="veil__fill" data-veil-fill></div></div>
+    <p class="veil__name" data-veil-name>{{ p.veil.name }}</p>
+  </div>
+  <div class="veil__meter" data-veil-meter><i data-veil-bar></i></div>
+</div>
+
+<main>
+<div class="stack" data-stack>
+
+  <!-- 1 · hero -->
+  <div class="layer" style="z-index:0" data-pin>
+    <div class="layer__inner" data-pin-inner>
+      <section class="hero" id="top" data-hero aria-label="{{ p.hero.name }}">
+        <div class="hero__scene" data-scene><canvas aria-hidden="true"></canvas></div>
+        <div class="hero__figure" aria-hidden="true"><div class="hero__fit" data-fit></div><div class="hero__fit-ramp"></div></div>
+        <div class="hero__ramp" aria-hidden="true"></div>
+        <div class="hero__col">
+          <header class="mast">
+            <a class="mast__logo" href="{{ p.brand.href or '/' }}" aria-label="{{ p.brand.label }}"><img src="{{ a(p.brand.logo) }}" width="{{ p.brand.logoWidth }}" height="{{ p.brand.logoHeight }}" alt="">{% if p.brand.wordmark %}<span class="mast__word">{{ p.brand.wordmark }}</span>{% endif %}</a>
+            <nav class="mast__nav" aria-label="Primary">
+              <ul>{% for l in p.nav %}<li><a class="link" href="{{ l.href }}">{{ l.label }}</a></li>{% endfor %}</ul>
+            </nav>
+            <a class="mast__garage link" href="{{ p.navCta.href }}"><span aria-hidden="true">[ </span>{{ p.navCta.label }}<span aria-hidden="true"> → ]</span></a>
+            <button class="burger" type="button" aria-label="Open menu" aria-haspopup="dialog" data-burger><i></i><i></i></button>
+          </header>
+
+          <div class="hero__mid">
+            <div class="ident">
+              <div class="ident__name">
+                <span class="ident__id" data-hero-id>{{ p.hero.id }}</span>
+                <h1 data-split="words" data-text="{{ p.hero.name }}"></h1>
+              </div>
+              <ul class="meta" data-meta>
+                {% for m in p.hero.meta %}<li><img src="{{ a(m.icon) }}" width="{{ m.width }}" height="{{ m.height }}" style="width:{{ m.width / 16 }}rem;height:{{ m.height / 16 }}rem" alt="{{ m.alt }}"><span>{{ m.label }}</span></li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <div class="panels" data-hero-panels>
+              <div class="bp">
+                {{ corners() }}
+                <p class="eyebrow">{{ p.hero.next.eyebrow }}</p>
+                <div class="np__body">
+                  <dl class="np__list">
+                    <dt>{{ p.hero.next.title }}</dt>
+                    {% for line in p.hero.next.lines %}<dd>{{ line }}</dd>{% endfor %}
+                    <dd><time datetime="{{ p.hero.next.date.datetime }}">{{ p.hero.next.date.label }}</time></dd>
+                  </dl>
+                  <img class="np__map{% if p.hero.next.cover %} np__map--cover{% endif %}" data-hero-map src="{{ a(p.hero.next.image) }}" width="{{ p.hero.next.imageWidth }}" height="{{ p.hero.next.imageHeight }}" alt="{{ p.hero.next.imageAlt }}">
+                </div>
+              </div>
+              <div class="bp">
+                {{ corners() }}
+                <p class="eyebrow">{{ p.hero.stats.eyebrow }}</p>
+                <dl class="stats" data-hero-stats>
+                  {% for s in p.hero.stats["items"] %}<div><dt>{{ s.label }}</dt><dd data-split="letters" data-text="{{ s.value }}"></dd></div>{% endfor %}
+                </dl>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions" data-actions>
+            <a class="trailer" href="{{ p.hero.trailer.href }}"><img src="{{ a(p.hero.trailer.icon) }}" width="32" height="32" alt=""><span><b>{{ p.hero.trailer.label }}</b><em>{{ p.hero.trailer.sub }}</em></span></a>
+            <a class="cta" href="{{ p.hero.cta.href }}">
+              <svg class="cta__frame" viewBox="0 0 220 50" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M220 42L212.932 50H0V0H220V42Z" fill="#0E0F14"/>
+                <path class="flood" d="M220 42L212.932 50H0V0H220V42Z" style="fill:var(--accent)"/>
+                <path d="M220 42L212.932 50H0V0H220V42Z" fill="none" style="stroke:var(--accent)" stroke-opacity="0.25" vector-effect="non-scaling-stroke"/>
+                <path d="M205 49.5H213L219.5 42V36M212 0.5H219.5V7M8 0.5H0.5V7M7.5 49.5H0.5V42.5" fill="none" style="stroke:var(--accent)" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <span class="cta__label">{{ p.hero.cta.label }}</span>
+              {{ arrow("M0 5.35355H13M8 10.3536L13 5.35355L8 0.353553") }}
+            </a>
+            <ul class="socials">{% for s in p.socials %}<li><a class="link" href="{{ s.href }}">{{ s.label }}</a></li>{% endfor %}</ul>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="layer__shade" data-pin-shade></div>
+  </div>
+
+  <!-- 2 · the season block -->
+  <div class="layer" style="z-index:10" data-pin>
+    <div class="layer__inner" data-pin-inner>
+      <section class="season" id="{{ p.season.id or 'season' }}" data-season aria-labelledby="season-h">
+        <div class="season__frame" data-stage-frame aria-hidden="true">
+          <div class="stage" data-stage>
+            <div class="map"><canvas data-dots></canvas><svg data-map viewBox="0 0 2560 1440"></svg></div>
+            <canvas class="trace" data-trace></canvas>
+          </div>
+        </div>
+        <div data-dissolve="light"></div>
+        <div class="season__copy">
+          <div>
+            <h2 id="season-h" data-heading="{{ p.season.heading }}" data-stop="white"></h2>
+            <div class="season__rule" data-season-rule></div>
+            <p class="season__intro" data-split="words" data-text="{{ p.season.intro }}"></p>
+          </div>
+          <div class="splate" data-splate>
+            <svg class="splate__frame" viewBox="0 0 277 78" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0.5 0.5H276.5V69L268 77.5H0.5Z" style="fill:var(--surface-black);stroke:var(--accent)" vector-effect="non-scaling-stroke"/>
+              <path d="M83 0.5V77.5" style="stroke:var(--accent)" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <div class="splate__badge">
+              <svg class="splate__globe" viewBox="0 0 37 23" fill="none" style="stroke:var(--accent)" aria-hidden="true">
+                <ellipse cx="18.5" cy="11.5" rx="18" ry="11"/><path d="M0.5 11.5H36.5"/><ellipse data-meridian cx="18.5" cy="11.5" rx="18" ry="11"/>
+              </svg>
+              <p class="splate__word"><span data-split="letters" data-text="{{ p.season.badge[0] }}"></span><span style="color:var(--accent)" data-split="letters" data-text="{{ p.season.badge[1] }}"></span></p>
+            </div>
+            <dl class="splate__stats">
+              {% for r in p.season.rows %}<div><dt data-split="letters" data-text="{{ r.figure }}"></dt><dd data-split="letters" data-text="{{ r.words }}"></dd></div>{% endfor %}
+            </dl>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="layer__shade" data-pin-shade></div>
+  </div>
+
+  <!-- 3 · the timeline -->
+  <div class="layer layer--last">
+    <section class="timeline" id="{{ p.timeline.id or 'timeline' }}" data-timeline aria-labelledby="tl-h">
+      <div data-dissolve="light" data-over></div>
+      <div class="tl-wrap">
+        <h2 id="tl-h" data-heading="{{ p.timeline.heading }}" data-stop="white"></h2>
+        <div class="rail" data-rail aria-hidden="true"></div>
+        <div class="tl-rows" data-rows></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 4 · the paddock block -->
+<section class="paddock" id="{{ p.paddock.id or 'paddock' }}" data-paddock aria-labelledby="pd-h">
+  <canvas class="contours" data-contours="--paddock-contour" aria-hidden="true"></canvas>
+  <div class="paddock__band"></div>
+  <div class="paddock__fig" data-paddock-fig><img src="{{ a(p.paddock.portrait.src) }}" width="{{ p.paddock.portrait.width }}" height="{{ p.paddock.portrait.height }}" style="aspect-ratio: {{ p.paddock.portrait.aspect }}" alt="{{ p.paddock.portrait.alt }}"></div>
+  <div class="paddock__melt"></div>
+  <div data-dissolve="dark" data-over></div>
+  <h2 id="pd-h" data-heading="{{ p.paddock.heading }}" data-stop="accent"></h2>
+  <div class="paddock__intro">
+    <p class="paddock__report" data-split="words" data-text="{{ p.paddock.report }}"></p>
+    <a class="chamfer" href="{{ p.paddock.cta.href }}" data-paddock-cta style="opacity:0">
+      <svg class="chamfer__frame" viewBox="0 0 217 50" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0.5 0.5H216.5V42L209 49.5H0.5Z" style="fill:var(--surface-black);stroke:var(--accent)" vector-effect="non-scaling-stroke"/>
+        <path class="flood" d="M0.5 0.5H216.5V42L209 49.5H0.5Z" style="fill:var(--accent)"/>
+      </svg>
+      <span class="cta__label">{{ p.paddock.cta.label }} {{ arrow() }}</span>
+    </a>
+  </div>
+  <div class="ppanel" data-ppanel></div>
+  <div class="cal" data-cal></div>
+</section>
+
+<!-- 5 · the sign-off -->
+<section class="foot" id="{{ p.footer.id or 'footer' }}" data-foot aria-labelledby="ft-h">
+  <div class="foot__panel"><canvas class="contours" data-contours="--footer-contour" aria-hidden="true"></canvas></div>
+  {% if p.footer.figure %}
+  <div class="foot__figure" aria-hidden="true">
+    <div class="foot__layer" data-foot-fig>
+      {% if p.footer.figure.body %}<img class="foot__body" src="{{ a(p.footer.figure.body) }}" width="1536" height="1024" alt="">{% endif %}
+      <img class="foot__helmet" src="{{ a(p.footer.figure.helmet) }}" width="1536" height="1024" alt="{{ p.footer.figure.alt }}">
+    </div>
+  </div>
+  {% endif %}
+  <div class="foot__logo" role="img" aria-label="{{ p.brand.footerLabel }}" data-foot-logo style="--logo-mask: url('{{ a(p.brand.footerMask) }}'){% if p.brand.footerLogoW %}; --logo-w-design: {{ p.brand.footerLogoW }}; --logo-h-design: {{ p.brand.footerLogoH }}{% endif %}"></div>
+  <h2 id="ft-h" data-heading="{{ p.footer.heading }}" data-stop="white"></h2>
+  <nav class="foot__nav" aria-label="Footer">
+    <ul>
+      {% for l in p.nav %}<li><a class="link" href="{{ l.href }}"><span data-split="letters" data-text="{{ l.label }}"></span><svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  <p class="foot__copy" data-foot-row>{{ p.footer.copyright }}</p>
+  <a class="foot__cta chamfer chamfer--hollow" href="{{ p.footer.cta.href }}" data-foot-row>
+    <svg class="chamfer__frame" viewBox="0 0 275 50" preserveAspectRatio="none" aria-hidden="true">
+      <path class="flood" d="M0.5 0.5H274.5V41.165L266.165 49.5H0.5Z" style="fill:var(--accent)"/>
+      <path d="M0.5 0.5H274.5V41.165L266.165 49.5H0.5Z" fill="none" style="stroke:var(--accent)" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <span class="cta__label">{{ p.footer.cta.label }} {{ arrow() }}</span>
+  </a>
+  <ul class="foot__social" data-foot-row>{% for s in p.socials %}<li><a class="link" href="{{ s.href }}">{{ s.label }}</a></li>{% endfor %}</ul>
+</section>
+</main>
+
+<script>
+(function () {
+  function fail(what) {
+    if (window.__kimiReady && what !== "module") return;
+    var v = document.querySelector("[data-veil]"); if (v) v.remove();
+    if (document.querySelector(".banner")) return;
+    var b = document.createElement("div"); b.className = "banner"; b.setAttribute("role", "alert");
+    b.innerHTML = "<strong>The page script failed to load</strong><code>three.js and Lenis from cdn.jsdelivr.net</code>";
+    document.body.appendChild(b);
+  }
+  window.__kimiFail = function () { fail("module"); };
+  setTimeout(function () { if (!window.__kimiReady) fail("timeout"); }, 12000);
+})();
+</script>
+<script type="module" onerror="window.__kimiFail && window.__kimiFail()">
+const PROFILE = {{ profile_json }};
+{{ script }}
+</script>
+</body>
+</html>

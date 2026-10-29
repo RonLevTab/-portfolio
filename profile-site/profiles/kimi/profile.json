@@ -1,0 +1,110 @@
+{
+  "title": "Kimi Antonelli · GRIDO1 Racing Systems",
+  "description": "Kimi Antonelli, driver_012 of GRIDO1 Racing Systems, in his rookie Mercedes-AMG F1 season.",
+  "assetBase": "https://storage.getlayers.ai/assets/kimi-04a9449ab2",
+  "brand": {
+    "label": "Grido1 Racing Systems",
+    "href": "/",
+    "logo": "hero/ui/grido1-logo.webp",
+    "logoWidth": 424,
+    "logoHeight": 97,
+    "footerMask": "footer/logo-mask.png",
+    "footerLabel": "GRID01 Racing Systems"
+  },
+  "veil": { "mask": "hero/ui/helmet-mask.png", "name": "kimi antonelli", "label": "Loading Grido1 Racing Systems" },
+  "nav": [
+    { "label": "Driver", "href": "/driver" },
+    { "label": "SEASON", "href": "/season" },
+    { "label": "journal", "href": "/journal" },
+    { "label": "next race", "href": "/next-race" },
+    { "label": "store", "href": "/store" }
+  ],
+  "navCta": { "label": "Garage", "href": "/garage" },
+  "socials": [
+    { "label": "inst", "href": "https://instagram.com" },
+    { "label": "x", "href": "https://x.com" },
+    { "label": "youtube", "href": "https://youtube.com" }
+  ],
+  "hero": {
+    "scene": true,
+    "id": "driver_012",
+    "name": "kimi antonelli",
+    "meta": [
+      { "icon": "hero/ui/flag-italy.webp", "width": 18, "height": 12, "alt": "Italy", "label": "Italy" },
+      { "icon": "hero/ui/icon-rookie.svg", "width": 16, "height": 16, "alt": "", "label": "rookie season_2026" },
+      { "icon": "hero/ui/mercedes-logo.webp", "width": 14, "height": 14, "alt": "", "label": "Mercedes-AMG F1 Team" }
+    ],
+    "next": {
+      "eyebrow": "next race",
+      "title": "belgian gp",
+      "lines": ["spa-francorchamps"],
+      "date": { "datetime": "2026-07-27", "label": "27 jul 2026" },
+      "image": "hero/ui/circuit-spa.webp",
+      "imageWidth": 312,
+      "imageHeight": 199,
+      "imageAlt": "Spa-Francorchamps circuit layout"
+    },
+    "stats": {
+      "eyebrow": "Season stats",
+      "items": [
+        { "label": "Races", "value": "12" },
+        { "label": "Podiums", "value": "3" },
+        { "label": "Points", "value": "118" }
+      ]
+    },
+    "trailer": { "label": "watch trailer", "sub": "01:26", "href": "/trailer", "icon": "hero/ui/play-button.svg" },
+    "cta": { "label": "view profile", "href": "/driver/kimi-antonelli" }
+  },
+  "season": {
+    "id": "season",
+    "heading": "the season|so far",
+    "intro": "Every race is a step forward. Here's how the season is shaping up.",
+    "badge": ["F1", "/ 2026"],
+    "rows": [
+      { "figure": "P1", "words": "in the championship" },
+      { "figure": "6", "words": "wins" },
+      { "figure": "9", "words": "podiums." }
+    ]
+  },
+  "timeline": {
+    "id": "timeline",
+    "heading": "from karts|to f1",
+    "entries": [
+      { "year": "2012", "frame": "centre", "image": "timeline/2012.webp", "lead": "The first kart.", "copy": "At six, Kimi discovered karting — turning a childhood curiosity into something of his own.", "width": 228, "alt": "Kimi in kart overalls in the paddock, aged six" },
+      { "year": "2015", "frame": "side", "align": "right", "image": "timeline/2015.webp", "alt": "Kimi holding a karting trophy at sunset" },
+      { "year": "2019", "frame": "centre", "image": "timeline/2019.webp", "lead": "Finding his people.", "copy": "Kimi joined the Mercedes Junior Programme, marking his first major step into professional motorsport.", "width": 272, "alt": "Kimi signing with the Mercedes junior team" },
+      { "year": "2021", "frame": "side", "align": "left", "image": "timeline/2021.webp", "alt": "Kimi beside a single-seater in the garage" },
+      { "year": "2024", "frame": "centre", "image": "timeline/2024.webp", "lead": "The year everything changed.", "copy": "Formula 2 brought Kimi closer to F1, while Mercedes confirmed him as their future race driver.", "width": 278, "alt": "Kimi walking the pit lane in Mercedes kit" },
+      { "year": "2025", "frame": "side", "align": "right", "image": "timeline/2025.webp", "alt": "Kimi in the Mercedes garage" },
+      { "year": "2026", "frame": "centre", "image": "timeline/2026.webp", "lead": "From karts to f1.", "copy": "Kimi is now racing at the highest level, with Bologna still his anchor — family, home and life beyond racing.", "width": 284, "alt": "The Mercedes-AMG F1 car on track" }
+    ]
+  },
+  "paddock": {
+    "id": "paddock",
+    "heading": "from the|paddock",
+    "report": "A composed drive through a difficult weekend secured another podium — and kept Kimi at the top of the championship.",
+    "cta": { "label": "read story", "href": "/stories/hungarian-gp" },
+    "portrait": { "src": "paddock/portrait.webp", "width": 1350, "height": 1165, "aspect": 1.15881, "alt": "Kimi Antonelli in the paddock" },
+    "meet": ["hungarian gp", "silverstone", "july 12, 2026"],
+    "stats": [
+      { "icon": "paddock/icon-flag.svg", "label": "last result", "value": "P4" },
+      { "icon": "paddock/icon-bars.svg", "label": "points gained", "value": "+12" },
+      { "icon": "paddock/icon-trophy.svg", "label": "championship", "value": "P1" },
+      { "icon": "paddock/icon-gauge.svg", "label": "points", "value": "118" }
+    ],
+    "rounds": [
+      { "round": "round 11", "name": "austrian gp", "date": "29 jun", "x": 347, "w": 100, "mark": "p6" },
+      { "round": "round 12", "name": "british gp", "date": "12 jul", "x": 511, "w": 100, "mark": "p4" },
+      { "round": "round 13", "name": "belgian gp", "date": "27 jul", "x": 675, "w": 100, "mark": "live" },
+      { "round": "round 14", "name": "hungarian gp", "date": "03 aug", "x": 839, "w": 114, "mark": "ring" },
+      { "round": "round 15", "name": "dutch gp", "date": "31 aug", "x": 1017, "w": 76, "mark": "ring" }
+    ]
+  },
+  "footer": {
+    "id": "footer",
+    "heading": "keep pushing|forward",
+    "copyright": "© 2026 GRID01 Racing Systems. All rights reserved.",
+    "cta": { "label": "legal documents", "href": "/legal" },
+    "figure": { "body": "footer/body.webp", "helmet": "footer/helmet.webp", "alt": "Kimi Antonelli's helmet" }
+  }
+}
