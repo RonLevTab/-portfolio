@@ -635,27 +635,28 @@ function veil(onHandover) {
 }
 
 /**
- * The 2D helmet for a hero without a 3D scene: a cut-out helmet plate over the portrait.
- * It covers the face while the figure rises, burns away from the top with an accent edge,
- * then comes back only around the cursor (on touch, around a slow sweep over the head).
- * Visibility is a coarse field, ragged by moving value noise, scaled up as a mask.
+ * The cursor glitch for a hero without a 3D scene: around the cursor the cut-out drops
+ * into a pixelated, accent-tinted copy of itself (shifted rows, scanlines, a glowing
+ * blocky edge) that heals as the cursor moves on. On load the whole figure starts as
+ * that copy and resolves from the top; on touch screens a slow sweep stands in for the
+ * cursor. Everything is drawn on a canvas one cell per block, scaled up unsmoothed, and
+ * only by compositing, so a page opened from disk (a tainted canvas) works the same.
  */
-function helmetSweep(section, canvas, spec) {
+function glitchSweep(section, canvas, subject) {
+  const GW = 72;
+  const GH = Math.round((GW * subject.height) / subject.width);
+  canvas.width = GW;
+  canvas.height = GH;
   const context = canvas.getContext("2d");
-  const plate = new Image();
-  plate.src = asset(spec.src);
-  const GW = 80;
-  const GH = Math.round((GW * spec.height) / spec.width);
+  const plate = Object.assign(document.createElement("canvas"), { width: GW, height: GH });
+  const edge = Object.assign(document.createElement("canvas"), { width: GW, height: GH });
   const mask = Object.assign(document.createElement("canvas"), { width: GW, height: GH });
-  const glow = Object.assign(document.createElement("canvas"), { width: GW, height: GH });
-  const work = document.createElement("canvas");
   const maskData = mask.getContext("2d").createImageData(GW, GH);
-  const glowData = glow.getContext("2d").createImageData(GW, GH);
+  const edgeData = edge.getContext("2d").createImageData(GW, GH);
   const trail = new Float32Array(GW * GH);
-  const [ar, ag, ab] = (readToken("--accent").match(/\d+/g) || [2, 210, 227]).map(Number);
-  // Where the burn runs, as fractions of the plate's height (the helmet's own top and chin).
-  const TOP = spec.top ?? 0.04, BOTTOM = spec.bottom ?? 0.44;
-  const RADIUS = 0.23 * GW, HOLD = 1900, BURN = 2200, FADE = 0.5;
+  const accent = readToken("--accent");
+  const [ar, ag, ab] = (accent.match(/\d+/g) || [2, 210, 227]).map(Number);
+  const RADIUS = 0.16 * GW, HOLD = 1500, RESOLVE = 1700, FADE = 0.9;
 
   const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
   const noise = (x, y) => {
@@ -665,18 +666,37 @@ function helmetSweep(section, canvas, spec) {
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
   };
 
+  // The tinted copy: the portrait averaged down to one pixel per block, greyed, coloured
+  // with the accent's hue at the portrait's own lightness, and cut back to its silhouette.
+  let ready = false;
+  const source = new Image();
+  source.onload = () => {
+    const p = plate.getContext("2d");
+    p.filter = "grayscale(1) contrast(1.35) brightness(1.05)";
+    p.drawImage(source, 0, 0, GW, GH);
+    p.filter = "none";
+    p.globalCompositeOperation = "color";
+    p.fillStyle = accent;
+    p.fillRect(0, 0, GW, GH);
+    // Lift the blacks to a deep teal, so a dark shirt still reads as glitched.
+    p.globalCompositeOperation = "screen";
+    p.fillStyle = "rgb(0 72 84)";
+    p.fillRect(0, 0, GW, GH);
+    p.globalCompositeOperation = "source-over";
+    p.fillStyle = "rgb(0 0 0 / 0.22)";
+    for (let j = 0; j < GH; j += 2) p.fillRect(0, j, GW, 1);
+    p.globalCompositeOperation = "destination-in";
+    p.drawImage(source, 0, 0, GW, GH);
+    ready = true;
+  };
+  source.src = asset(subject.src);
+
   let started = null;
   let pointer = null;
   let last = 0;
   let blank = false;
-  let W = 0, H = 0;
-  const size = () => {
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    W = work.width = canvas.width = Math.round(canvas.clientWidth * ratio);
-    H = work.height = canvas.height = Math.round(canvas.clientHeight * ratio);
-    blank = false;
-  };
-  new ResizeObserver(size).observe(canvas);
+  let shifts = new Int8Array(GH);
+  let shiftedAt = 0;
   section.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
     const r = canvas.getBoundingClientRect();
@@ -685,64 +705,66 @@ function helmetSweep(section, canvas, spec) {
   section.addEventListener("pointerleave", () => { pointer = null; });
 
   const frame = (now) => {
-    if (!W || !H || !plate.complete || !plate.naturalWidth) return;
+    if (!ready) return;
     const dt = Math.min(0.1, (now - (last || now)) / 1000);
     last = now;
     const t = now / 1000;
-    // Before the rise the plate is whole; then the burn line runs from the crown to the chin.
     const since = started === null ? 0 : now - started - HOLD;
-    const burnt = since >= BURN;
-    const edge = since <= 0 ? -1 : TOP - 0.06 + (BOTTOM - TOP + 0.12) * easeInOutSine(Math.min(1, since / BURN));
+    const resolved = since >= RESOLVE;
+    const line = since <= 0 ? -1 : -0.08 + 1.16 * easeInOutSine(Math.min(1, since / RESOLVE));
     let spot = pointer;
-    if (COARSE && burnt) spot = [GW * (0.5 + 0.17 * Math.sin(t * 0.7)), GH * (TOP + (BOTTOM - TOP) * (0.45 + 0.25 * Math.sin(t * 1.1)))];
+    if (COARSE && resolved) spot = [GW * (0.5 + 0.28 * Math.sin(t * 0.55)), GH * (0.42 + 0.3 * Math.sin(t * 0.83))];
 
     const keep = Math.exp(-dt / FADE);
-    let any = !burnt;
+    let any = !resolved;
     for (let j = 0; j < GH; j += 1) {
       for (let i = 0; i < GW; i += 1) {
         const k = j * GW + i;
         let tr = trail[k] * keep;
         if (spot) {
-          const d = Math.hypot(i - spot[0], j - spot[1]) / RADIUS;
-          if (d < 1) tr = Math.max(tr, (1 - d * d) ** 1.5 * 1.6);
+          const d = Math.hypot(i - spot[0], (j - spot[1]) * 1.1) / RADIUS;
+          if (d < 1) tr = Math.max(tr, (1 - d * d) * 1.4);
         }
         trail[k] = tr;
-        if (tr > 0.004) any = true;
-        const n = noise(i * 0.3, j * 0.3 - t * 0.8) - 0.5;
-        const burn = burnt ? 0 : clamp01((j / GH + n * 0.07 - edge) / 0.04 + 0.5);
-        const e = Math.max(burn, tr) + n * 0.4 * Math.min(1, tr * 2);
-        const m = clamp01((e - 0.5) / 0.06 + 0.5);
-        const g = clamp01(1 - Math.abs(e - 0.5) / 0.12) * (edge > -1 || tr > 0.02 ? 1 : 0);
+        if (tr > 0.01) any = true;
+        const n = noise(i * 0.45, j * 0.45 - t * 1.6) - 0.5;
+        const intro = resolved ? 0 : clamp01((j / GH + n * 0.08 - line) / 0.03 + 0.5);
+        const e = Math.max(intro, tr) + n * 0.5 * Math.min(1, tr * 2);
         const p = k * 4;
-        maskData.data[p] = maskData.data[p + 1] = maskData.data[p + 2] = 255;
-        maskData.data[p + 3] = m * 255;
-        glowData.data[p] = ar; glowData.data[p + 1] = ag; glowData.data[p + 2] = ab;
-        glowData.data[p + 3] = g * g * 255;
+        maskData.data[p + 3] = e > 0.5 ? 255 : 0;
+        edgeData.data[p] = ar; edgeData.data[p + 1] = ag; edgeData.data[p + 2] = ab;
+        edgeData.data[p + 3] = e > 0.02 && Math.abs(e - 0.5) < 0.07 ? 255 : 0;
       }
     }
     if (!any) {
-      if (!blank) { context.clearRect(0, 0, W, H); blank = true; }
+      if (!blank) { context.clearRect(0, 0, GW, GH); blank = true; }
       return;
     }
     blank = false;
+    // A few bands of rows slip sideways, re-rolled ten times a second.
+    if (now - shiftedAt > 100) {
+      shiftedAt = now;
+      shifts = new Int8Array(GH);
+      for (let b = 0; b < 3; b += 1) {
+        const y = Math.floor(Math.random() * GH), h = 1 + Math.floor(Math.random() * 3);
+        const dx = Math.round((Math.random() - 0.5) * 6);
+        for (let j = y; j < Math.min(GH, y + h); j += 1) shifts[j] = dx;
+      }
+    }
     mask.getContext("2d").putImageData(maskData, 0, 0);
-    glow.getContext("2d").putImageData(glowData, 0, 0);
+    const ec = edge.getContext("2d");
+    ec.globalCompositeOperation = "source-over";
+    ec.putImageData(edgeData, 0, 0);
+    ec.globalCompositeOperation = "destination-in";
+    ec.drawImage(plate, 0, 0);
 
     context.globalCompositeOperation = "source-over";
-    context.clearRect(0, 0, W, H);
-    context.drawImage(plate, 0, 0, W, H);
+    context.clearRect(0, 0, GW, GH);
+    for (let j = 0; j < GH; j += 1) context.drawImage(plate, 0, j, GW, 1, shifts[j], j, GW, 1);
     context.globalCompositeOperation = "destination-in";
-    context.drawImage(mask, 0, 0, W, H);
-    // The edge glows on the helmet's own shape only.
-    const w = work.getContext("2d");
-    w.globalCompositeOperation = "source-over";
-    w.clearRect(0, 0, W, H);
-    w.drawImage(glow, 0, 0, W, H);
-    w.globalCompositeOperation = "destination-in";
-    w.drawImage(plate, 0, 0, W, H);
-    context.globalCompositeOperation = "lighter";
-    context.drawImage(work, 0, 0, W, H);
+    context.drawImage(mask, 0, 0);
     context.globalCompositeOperation = "source-over";
+    context.drawImage(edge, 0, 0);
   };
   inViewLoop(section, 0, frame);
   return { start: () => { if (started === null) started = performance.now(); } };
@@ -764,16 +786,16 @@ function heroScene(ready) {
   // A profile without a 3D scene: the cut-out stands on the hero's own contour field.
   if (!PROFILE.hero.scene) {
     const subject = PROFILE.hero.subject;
-    const helmet = REDUCED ? null : PROFILE.hero.helmet;
+    const glitch = !REDUCED && PROFILE.hero.glitch;
     container.innerHTML = `<canvas class="contours" data-contours="--surface-soft" aria-hidden="true"></canvas>
-      <div class="hero__cutout"${helmet ? ` style="--helmet-tall:${helmet.height / subject.height}"` : ""}>
+      <div class="hero__cutout">
         <img class="hero__subject" src="${asset(subject.src)}" width="${subject.width}" height="${subject.height}" alt="${subject.alt}">
-        ${helmet ? `<canvas class="hero__helmet" aria-hidden="true"></canvas>` : ""}
+        ${glitch ? `<canvas class="hero__glitch" aria-hidden="true"></canvas>` : ""}
       </div>`;
     contours(q("canvas", container));
     const figure = q(".hero__cutout", container);
     const img = q("img", container);
-    const fx = helmet ? helmetSweep(section, q(".hero__helmet", container), helmet) : null;
+    const fx = glitch ? glitchSweep(section, q(".hero__glitch", container), subject) : null;
     const lift = new Spring(0).on((u) => { figure.style.translate = `0 ${((1 - u) * 200).toFixed(2)}px`; });
     const show = () => ready();
     if (img.complete && img.naturalWidth) show();

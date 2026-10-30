@@ -134,13 +134,7 @@
       "href": "mailto:ronlevtab@gmail.com"
     },
     "idAbove": true,
-    "helmet": {
-      "src": "helmet-overlay.png",
-      "width": 675,
-      "height": 1023,
-      "top": 0.046,
-      "bottom": 0.426
-    }
+    "glitch": true
   },
   "season": {
     "id": "work",

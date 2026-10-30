@@ -490,8 +490,8 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 @media (max-width: 1023px) { .hero__cutout { height: 56%; } }
 @media (max-width: 639px) { .hero__cutout { height: 50%; } }
 .hero__subject { display: block; height: 100%; width: auto; max-width: none; }
-/* the helmet plate is taller than the portrait (its fins rise above the head), so it is bottom-aligned */
-.hero__helmet { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(100% * var(--helmet-tall)); pointer-events: none; }
+/* the cursor glitch: one canvas pixel per block, scaled up unsmoothed */
+.hero__glitch { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 /* a timeline entry with no photograph: the plate carries its own label */
 .tl-type { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 0.6em; padding: 6% 7%; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.9; color: rgb(255 255 255 / 0.16); font-size: max(3.3333cqw, 30px);
   background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.09) 1px, transparent 1.5px); background-size: 0.5417cqw 0.5347cqw; }
@@ -732,7 +732,7 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 })();
 </script>
 <script type="module" onerror="window.__kimiFail && window.__kimiFail()">
-const PROFILE = {"title": "Ron Lev Tabuchov · Data Science & AI", "description": "Ron Lev Tabuchov: co-founder of Petaron.ai and BSc Data Science & AI student at Breda University of Applied Sciences.", "assetBase": "./assets", "brand": {"label": "Ron Lev Tabuchov", "href": "#top", "logo": "ron-mark.svg", "logoWidth": 24, "logoHeight": 24, "wordmark": "Ron Lev Tabuchov", "footerMask": "ron-mark-wide.svg", "footerLabel": "Ron Lev Tabuchov"}, "veil": {"mask": "veil-mask.png", "name": "ron lev tabuchov", "label": "Loading Ron Lev Tabuchov"}, "nav": [{"label": "work", "href": "#work"}, {"label": "journey", "href": "#journey"}, {"label": "now", "href": "#now"}, {"label": "contact", "href": "#contact"}, {"label": "petaron.ai", "href": "https://petaron.ai"}], "navCta": {"label": "Email", "href": "mailto:ronlevtab@gmail.com"}, "socials": [{"label": "linkedin", "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"}, {"label": "inst", "href": "https://www.instagram.com/ronlevtab/"}, {"label": "email", "href": "mailto:ronlevtab@gmail.com"}], "hero": {"scene": false, "subject": {"src": "portrait-cutout.png", "width": 675, "height": 963, "alt": "Ron Lev Tabuchov"}, "id": "data_science_ai", "name": "ron lev tabuchov", "meta": [{"icon": "flag-nl.svg", "width": 18, "height": 12, "alt": "Netherlands", "label": "Breda, Netherlands"}, {"icon": "icon-rookie.svg", "width": 16, "height": 16, "alt": "", "label": "BSc data science & AI_2027"}, {"icon": "ron-mark.svg", "width": 14, "height": 14, "alt": "", "label": "Co-founder, Petaron.ai"}], "next": {"eyebrow": "now building", "title": "petaron.ai", "lines": ["ai order entry agent"], "date": {"datetime": "2025", "label": "2025 to present"}, "image": "work/petaron.jpg", "imageWidth": 1440, "imageHeight": 900, "imageAlt": "The petaron.ai home page", "cover": true}, "stats": {"eyebrow": "Track record", "items": [{"label": "Projects", "value": "9"}, {"label": "Awards", "value": "3"}, {"label": "BSc year", "value": "4"}]}, "trailer": {"label": "watch the pitch", "sub": "agentic order entry", "href": "https://www.canva.com/design/DAG-T61295M/Iu09SRgrISTz0gbiUPG_4A/watch", "icon": "play-button.svg"}, "cta": {"label": "get in touch", "href": "mailto:ronlevtab@gmail.com"}, "idAbove": true, "helmet": {"src": "helmet-overlay.png", "width": 675, "height": 1023, "top": 0.046, "bottom": 0.426}}, "season": {"id": "work", "heading": "the work|so far", "intro": "AI agents, computer vision and data work, shipped. This is the pipeline behind Petaron.ai.", "badge": ["AI", "/ 2026"], "rows": [{"figure": "9", "words": "projects shipped"}, {"figure": "3", "words": "awards"}, {"figure": "Y4", "words": "of the bsc."}], "map": {"type": "network", "nodes": [{"x": 300, "y": 600, "label": "mail in", "side": "bottom"}, {"x": 420, "y": 440, "label": "read", "side": "left"}, {"x": 560, "y": 300, "label": "classify", "side": "top"}, {"x": 718, "y": 389, "label": "agent", "side": "bottom", "hub": true}, {"x": 880, "y": 250, "label": "lookups", "side": "top"}, {"x": 1040, "y": 330, "label": "format", "side": "right"}, {"x": 1000, "y": 520, "label": "review", "side": "left"}, {"x": 1160, "y": 580, "label": "tms push", "side": "bottom"}]}}, "timeline": {"id": "journey", "heading": "from officer|to founder", "entries": [{"year": "2014", "frame": "centre", "plate": "IDF", "plateSub": "combat officer, 2014 to 2018", "lead": "Leading from the front.", "copy": "Search and Rescue Combat Officer in the Israel Defense Forces: led platoons after Officers Course and trained soldiers and officers.", "width": 272, "alt": "Israel Defense Forces, 2014 to 2018"}, {"year": "2020", "frame": "side", "align": "right", "plate": "Breda", "plateSub": "head cashier, zara", "alt": "Breda, head cashier at Zara, 2020 to 2023"}, {"year": "2023", "frame": "centre", "image": "portrait.jpg", "position": "50% 22%", "lead": "Data, from Year 1.", "copy": "Started the BSc Data Science & AI at Breda University of Applied Sciences, and joined the Degree Programme Committee in the first year.", "width": 278, "alt": "Ron Lev Tabuchov"}, {"year": "2024", "frame": "side", "align": "left", "plate": "Top 6", "plateSub": "business ideas, buas", "alt": "Top 6 Business Ideas award, 2024"}, {"year": "2025", "frame": "centre", "image": "work/petaron.jpg", "position": "0% 0%", "lead": "Petaron.ai.", "copy": "Co-founded Petaron.ai: an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.", "width": 278, "alt": "The petaron.ai home page"}, {"year": "2026", "frame": "side", "align": "right", "image": "work/iris.jpg", "position": "0% 0%", "alt": "The irisonthemove.nl home page"}, {"year": "now", "frame": "centre", "plate": "Building", "plateSub": "petaron.ai, bsc class of 2027", "lead": "Agents that do real work.", "copy": "After an AI internship at TriGlobal, building Petaron.ai and finishing the BSc, class of 2027.", "width": 284, "alt": "Building Petaron.ai, BSc class of 2027"}]}, "paddock": {"id": "now", "heading": "right|now", "report": "Co-founding Petaron.ai, an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.", "cta": {"label": "visit petaron.ai", "href": "https://petaron.ai"}, "portrait": {"src": "portrait-cutout.png", "width": 675, "height": 963, "aspect": 0.7009, "alt": "Ron Lev Tabuchov"}, "meet": ["petaron.ai", "co-founder", "2025 to present"], "stats": [{"icon": "icon-flag.svg", "label": "co-founded", "value": "2025"}, {"icon": "icon-bars.svg", "label": "projects", "value": "9"}, {"icon": "icon-trophy.svg", "label": "awards", "value": "3"}, {"icon": "icon-gauge.svg", "label": "graduating", "value": "2027"}], "rounds": [{"round": "apr 2024", "name": "top 6 idea", "date": "buas", "x": 347, "w": 100, "mark": "won"}, {"round": "feb 2026", "name": "move-intermodal", "date": "2 awards", "x": 511, "w": 100, "mark": "won"}, {"round": "jul 2026", "name": "triglobal", "date": "ai intern", "x": 675, "w": 100, "mark": "done"}, {"round": "now", "name": "petaron.ai", "date": "co-founder", "x": 839, "w": 114, "mark": "live"}, {"round": "jul 2027", "name": "bsc graduation", "date": "buas", "x": 1017, "w": 76, "mark": "ring"}]}, "footer": {"id": "contact", "heading": "let's build|together", "copyright": "© 2026 Ron Lev Tabuchov. All rights reserved.", "cta": {"label": "email me", "href": "mailto:ronlevtab@gmail.com"}, "figure": {"single": "footer-helmet.jpg", "width": 1264, "height": 848, "alt": "An AI android helmet with cyan eyes"}}};
+const PROFILE = {"title": "Ron Lev Tabuchov · Data Science & AI", "description": "Ron Lev Tabuchov: co-founder of Petaron.ai and BSc Data Science & AI student at Breda University of Applied Sciences.", "assetBase": "./assets", "brand": {"label": "Ron Lev Tabuchov", "href": "#top", "logo": "ron-mark.svg", "logoWidth": 24, "logoHeight": 24, "wordmark": "Ron Lev Tabuchov", "footerMask": "ron-mark-wide.svg", "footerLabel": "Ron Lev Tabuchov"}, "veil": {"mask": "veil-mask.png", "name": "ron lev tabuchov", "label": "Loading Ron Lev Tabuchov"}, "nav": [{"label": "work", "href": "#work"}, {"label": "journey", "href": "#journey"}, {"label": "now", "href": "#now"}, {"label": "contact", "href": "#contact"}, {"label": "petaron.ai", "href": "https://petaron.ai"}], "navCta": {"label": "Email", "href": "mailto:ronlevtab@gmail.com"}, "socials": [{"label": "linkedin", "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"}, {"label": "inst", "href": "https://www.instagram.com/ronlevtab/"}, {"label": "email", "href": "mailto:ronlevtab@gmail.com"}], "hero": {"scene": false, "subject": {"src": "portrait-cutout.png", "width": 675, "height": 963, "alt": "Ron Lev Tabuchov"}, "id": "data_science_ai", "name": "ron lev tabuchov", "meta": [{"icon": "flag-nl.svg", "width": 18, "height": 12, "alt": "Netherlands", "label": "Breda, Netherlands"}, {"icon": "icon-rookie.svg", "width": 16, "height": 16, "alt": "", "label": "BSc data science & AI_2027"}, {"icon": "ron-mark.svg", "width": 14, "height": 14, "alt": "", "label": "Co-founder, Petaron.ai"}], "next": {"eyebrow": "now building", "title": "petaron.ai", "lines": ["ai order entry agent"], "date": {"datetime": "2025", "label": "2025 to present"}, "image": "work/petaron.jpg", "imageWidth": 1440, "imageHeight": 900, "imageAlt": "The petaron.ai home page", "cover": true}, "stats": {"eyebrow": "Track record", "items": [{"label": "Projects", "value": "9"}, {"label": "Awards", "value": "3"}, {"label": "BSc year", "value": "4"}]}, "trailer": {"label": "watch the pitch", "sub": "agentic order entry", "href": "https://www.canva.com/design/DAG-T61295M/Iu09SRgrISTz0gbiUPG_4A/watch", "icon": "play-button.svg"}, "cta": {"label": "get in touch", "href": "mailto:ronlevtab@gmail.com"}, "idAbove": true, "glitch": true}, "season": {"id": "work", "heading": "the work|so far", "intro": "AI agents, computer vision and data work, shipped. This is the pipeline behind Petaron.ai.", "badge": ["AI", "/ 2026"], "rows": [{"figure": "9", "words": "projects shipped"}, {"figure": "3", "words": "awards"}, {"figure": "Y4", "words": "of the bsc."}], "map": {"type": "network", "nodes": [{"x": 300, "y": 600, "label": "mail in", "side": "bottom"}, {"x": 420, "y": 440, "label": "read", "side": "left"}, {"x": 560, "y": 300, "label": "classify", "side": "top"}, {"x": 718, "y": 389, "label": "agent", "side": "bottom", "hub": true}, {"x": 880, "y": 250, "label": "lookups", "side": "top"}, {"x": 1040, "y": 330, "label": "format", "side": "right"}, {"x": 1000, "y": 520, "label": "review", "side": "left"}, {"x": 1160, "y": 580, "label": "tms push", "side": "bottom"}]}}, "timeline": {"id": "journey", "heading": "from officer|to founder", "entries": [{"year": "2014", "frame": "centre", "plate": "IDF", "plateSub": "combat officer, 2014 to 2018", "lead": "Leading from the front.", "copy": "Search and Rescue Combat Officer in the Israel Defense Forces: led platoons after Officers Course and trained soldiers and officers.", "width": 272, "alt": "Israel Defense Forces, 2014 to 2018"}, {"year": "2020", "frame": "side", "align": "right", "plate": "Breda", "plateSub": "head cashier, zara", "alt": "Breda, head cashier at Zara, 2020 to 2023"}, {"year": "2023", "frame": "centre", "image": "portrait.jpg", "position": "50% 22%", "lead": "Data, from Year 1.", "copy": "Started the BSc Data Science & AI at Breda University of Applied Sciences, and joined the Degree Programme Committee in the first year.", "width": 278, "alt": "Ron Lev Tabuchov"}, {"year": "2024", "frame": "side", "align": "left", "plate": "Top 6", "plateSub": "business ideas, buas", "alt": "Top 6 Business Ideas award, 2024"}, {"year": "2025", "frame": "centre", "image": "work/petaron.jpg", "position": "0% 0%", "lead": "Petaron.ai.", "copy": "Co-founded Petaron.ai: an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.", "width": 278, "alt": "The petaron.ai home page"}, {"year": "2026", "frame": "side", "align": "right", "image": "work/iris.jpg", "position": "0% 0%", "alt": "The irisonthemove.nl home page"}, {"year": "now", "frame": "centre", "plate": "Building", "plateSub": "petaron.ai, bsc class of 2027", "lead": "Agents that do real work.", "copy": "After an AI internship at TriGlobal, building Petaron.ai and finishing the BSc, class of 2027.", "width": 284, "alt": "Building Petaron.ai, BSc class of 2027"}]}, "paddock": {"id": "now", "heading": "right|now", "report": "Co-founding Petaron.ai, an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.", "cta": {"label": "visit petaron.ai", "href": "https://petaron.ai"}, "portrait": {"src": "portrait-cutout.png", "width": 675, "height": 963, "aspect": 0.7009, "alt": "Ron Lev Tabuchov"}, "meet": ["petaron.ai", "co-founder", "2025 to present"], "stats": [{"icon": "icon-flag.svg", "label": "co-founded", "value": "2025"}, {"icon": "icon-bars.svg", "label": "projects", "value": "9"}, {"icon": "icon-trophy.svg", "label": "awards", "value": "3"}, {"icon": "icon-gauge.svg", "label": "graduating", "value": "2027"}], "rounds": [{"round": "apr 2024", "name": "top 6 idea", "date": "buas", "x": 347, "w": 100, "mark": "won"}, {"round": "feb 2026", "name": "move-intermodal", "date": "2 awards", "x": 511, "w": 100, "mark": "won"}, {"round": "jul 2026", "name": "triglobal", "date": "ai intern", "x": 675, "w": 100, "mark": "done"}, {"round": "now", "name": "petaron.ai", "date": "co-founder", "x": 839, "w": 114, "mark": "live"}, {"round": "jul 2027", "name": "bsc graduation", "date": "buas", "x": 1017, "w": 76, "mark": "ring"}]}, "footer": {"id": "contact", "heading": "let's build|together", "copyright": "© 2026 Ron Lev Tabuchov. All rights reserved.", "cta": {"label": "email me", "href": "mailto:ronlevtab@gmail.com"}, "figure": {"single": "footer-helmet.jpg", "width": 1264, "height": 848, "alt": "An AI android helmet with cyan eyes"}}};
 import {
   ACESFilmicToneMapping, Box3, BufferGeometry, Color, FrontSide, Group, LinearMipmapLinearFilter, Matrix4, Mesh,
   MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShaderMaterial,
@@ -3797,27 +3797,28 @@ function veil(onHandover) {
 }
 
 /**
- * The 2D helmet for a hero without a 3D scene: a cut-out helmet plate over the portrait.
- * It covers the face while the figure rises, burns away from the top with an accent edge,
- * then comes back only around the cursor (on touch, around a slow sweep over the head).
- * Visibility is a coarse field, ragged by moving value noise, scaled up as a mask.
+ * The cursor glitch for a hero without a 3D scene: around the cursor the cut-out drops
+ * into a pixelated, accent-tinted copy of itself (shifted rows, scanlines, a glowing
+ * blocky edge) that heals as the cursor moves on. On load the whole figure starts as
+ * that copy and resolves from the top; on touch screens a slow sweep stands in for the
+ * cursor. Everything is drawn on a canvas one cell per block, scaled up unsmoothed, and
+ * only by compositing, so a page opened from disk (a tainted canvas) works the same.
  */
-function helmetSweep(section, canvas, spec) {
+function glitchSweep(section, canvas, subject) {
+  const GW = 72;
+  const GH = Math.round((GW * subject.height) / subject.width);
+  canvas.width = GW;
+  canvas.height = GH;
   const context = canvas.getContext("2d");
-  const plate = new Image();
-  plate.src = asset(spec.src);
-  const GW = 80;
-  const GH = Math.round((GW * spec.height) / spec.width);
+  const plate = Object.assign(document.createElement("canvas"), { width: GW, height: GH });
+  const edge = Object.assign(document.createElement("canvas"), { width: GW, height: GH });
   const mask = Object.assign(document.createElement("canvas"), { width: GW, height: GH });
-  const glow = Object.assign(document.createElement("canvas"), { width: GW, height: GH });
-  const work = document.createElement("canvas");
   const maskData = mask.getContext("2d").createImageData(GW, GH);
-  const glowData = glow.getContext("2d").createImageData(GW, GH);
+  const edgeData = edge.getContext("2d").createImageData(GW, GH);
   const trail = new Float32Array(GW * GH);
-  const [ar, ag, ab] = (readToken("--accent").match(/\d+/g) || [2, 210, 227]).map(Number);
-  // Where the burn runs, as fractions of the plate's height (the helmet's own top and chin).
-  const TOP = spec.top ?? 0.04, BOTTOM = spec.bottom ?? 0.44;
-  const RADIUS = 0.23 * GW, HOLD = 1900, BURN = 2200, FADE = 0.5;
+  const accent = readToken("--accent");
+  const [ar, ag, ab] = (accent.match(/\d+/g) || [2, 210, 227]).map(Number);
+  const RADIUS = 0.16 * GW, HOLD = 1500, RESOLVE = 1700, FADE = 0.9;
 
   const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
   const noise = (x, y) => {
@@ -3827,18 +3828,37 @@ function helmetSweep(section, canvas, spec) {
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
   };
 
+  // The tinted copy: the portrait averaged down to one pixel per block, greyed, coloured
+  // with the accent's hue at the portrait's own lightness, and cut back to its silhouette.
+  let ready = false;
+  const source = new Image();
+  source.onload = () => {
+    const p = plate.getContext("2d");
+    p.filter = "grayscale(1) contrast(1.35) brightness(1.05)";
+    p.drawImage(source, 0, 0, GW, GH);
+    p.filter = "none";
+    p.globalCompositeOperation = "color";
+    p.fillStyle = accent;
+    p.fillRect(0, 0, GW, GH);
+    // Lift the blacks to a deep teal, so a dark shirt still reads as glitched.
+    p.globalCompositeOperation = "screen";
+    p.fillStyle = "rgb(0 72 84)";
+    p.fillRect(0, 0, GW, GH);
+    p.globalCompositeOperation = "source-over";
+    p.fillStyle = "rgb(0 0 0 / 0.22)";
+    for (let j = 0; j < GH; j += 2) p.fillRect(0, j, GW, 1);
+    p.globalCompositeOperation = "destination-in";
+    p.drawImage(source, 0, 0, GW, GH);
+    ready = true;
+  };
+  source.src = asset(subject.src);
+
   let started = null;
   let pointer = null;
   let last = 0;
   let blank = false;
-  let W = 0, H = 0;
-  const size = () => {
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    W = work.width = canvas.width = Math.round(canvas.clientWidth * ratio);
-    H = work.height = canvas.height = Math.round(canvas.clientHeight * ratio);
-    blank = false;
-  };
-  new ResizeObserver(size).observe(canvas);
+  let shifts = new Int8Array(GH);
+  let shiftedAt = 0;
   section.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
     const r = canvas.getBoundingClientRect();
@@ -3847,64 +3867,66 @@ function helmetSweep(section, canvas, spec) {
   section.addEventListener("pointerleave", () => { pointer = null; });
 
   const frame = (now) => {
-    if (!W || !H || !plate.complete || !plate.naturalWidth) return;
+    if (!ready) return;
     const dt = Math.min(0.1, (now - (last || now)) / 1000);
     last = now;
     const t = now / 1000;
-    // Before the rise the plate is whole; then the burn line runs from the crown to the chin.
     const since = started === null ? 0 : now - started - HOLD;
-    const burnt = since >= BURN;
-    const edge = since <= 0 ? -1 : TOP - 0.06 + (BOTTOM - TOP + 0.12) * easeInOutSine(Math.min(1, since / BURN));
+    const resolved = since >= RESOLVE;
+    const line = since <= 0 ? -1 : -0.08 + 1.16 * easeInOutSine(Math.min(1, since / RESOLVE));
     let spot = pointer;
-    if (COARSE && burnt) spot = [GW * (0.5 + 0.17 * Math.sin(t * 0.7)), GH * (TOP + (BOTTOM - TOP) * (0.45 + 0.25 * Math.sin(t * 1.1)))];
+    if (COARSE && resolved) spot = [GW * (0.5 + 0.28 * Math.sin(t * 0.55)), GH * (0.42 + 0.3 * Math.sin(t * 0.83))];
 
     const keep = Math.exp(-dt / FADE);
-    let any = !burnt;
+    let any = !resolved;
     for (let j = 0; j < GH; j += 1) {
       for (let i = 0; i < GW; i += 1) {
         const k = j * GW + i;
         let tr = trail[k] * keep;
         if (spot) {
-          const d = Math.hypot(i - spot[0], j - spot[1]) / RADIUS;
-          if (d < 1) tr = Math.max(tr, (1 - d * d) ** 1.5 * 1.6);
+          const d = Math.hypot(i - spot[0], (j - spot[1]) * 1.1) / RADIUS;
+          if (d < 1) tr = Math.max(tr, (1 - d * d) * 1.4);
         }
         trail[k] = tr;
-        if (tr > 0.004) any = true;
-        const n = noise(i * 0.3, j * 0.3 - t * 0.8) - 0.5;
-        const burn = burnt ? 0 : clamp01((j / GH + n * 0.07 - edge) / 0.04 + 0.5);
-        const e = Math.max(burn, tr) + n * 0.4 * Math.min(1, tr * 2);
-        const m = clamp01((e - 0.5) / 0.06 + 0.5);
-        const g = clamp01(1 - Math.abs(e - 0.5) / 0.12) * (edge > -1 || tr > 0.02 ? 1 : 0);
+        if (tr > 0.01) any = true;
+        const n = noise(i * 0.45, j * 0.45 - t * 1.6) - 0.5;
+        const intro = resolved ? 0 : clamp01((j / GH + n * 0.08 - line) / 0.03 + 0.5);
+        const e = Math.max(intro, tr) + n * 0.5 * Math.min(1, tr * 2);
         const p = k * 4;
-        maskData.data[p] = maskData.data[p + 1] = maskData.data[p + 2] = 255;
-        maskData.data[p + 3] = m * 255;
-        glowData.data[p] = ar; glowData.data[p + 1] = ag; glowData.data[p + 2] = ab;
-        glowData.data[p + 3] = g * g * 255;
+        maskData.data[p + 3] = e > 0.5 ? 255 : 0;
+        edgeData.data[p] = ar; edgeData.data[p + 1] = ag; edgeData.data[p + 2] = ab;
+        edgeData.data[p + 3] = e > 0.02 && Math.abs(e - 0.5) < 0.07 ? 255 : 0;
       }
     }
     if (!any) {
-      if (!blank) { context.clearRect(0, 0, W, H); blank = true; }
+      if (!blank) { context.clearRect(0, 0, GW, GH); blank = true; }
       return;
     }
     blank = false;
+    // A few bands of rows slip sideways, re-rolled ten times a second.
+    if (now - shiftedAt > 100) {
+      shiftedAt = now;
+      shifts = new Int8Array(GH);
+      for (let b = 0; b < 3; b += 1) {
+        const y = Math.floor(Math.random() * GH), h = 1 + Math.floor(Math.random() * 3);
+        const dx = Math.round((Math.random() - 0.5) * 6);
+        for (let j = y; j < Math.min(GH, y + h); j += 1) shifts[j] = dx;
+      }
+    }
     mask.getContext("2d").putImageData(maskData, 0, 0);
-    glow.getContext("2d").putImageData(glowData, 0, 0);
+    const ec = edge.getContext("2d");
+    ec.globalCompositeOperation = "source-over";
+    ec.putImageData(edgeData, 0, 0);
+    ec.globalCompositeOperation = "destination-in";
+    ec.drawImage(plate, 0, 0);
 
     context.globalCompositeOperation = "source-over";
-    context.clearRect(0, 0, W, H);
-    context.drawImage(plate, 0, 0, W, H);
+    context.clearRect(0, 0, GW, GH);
+    for (let j = 0; j < GH; j += 1) context.drawImage(plate, 0, j, GW, 1, shifts[j], j, GW, 1);
     context.globalCompositeOperation = "destination-in";
-    context.drawImage(mask, 0, 0, W, H);
-    // The edge glows on the helmet's own shape only.
-    const w = work.getContext("2d");
-    w.globalCompositeOperation = "source-over";
-    w.clearRect(0, 0, W, H);
-    w.drawImage(glow, 0, 0, W, H);
-    w.globalCompositeOperation = "destination-in";
-    w.drawImage(plate, 0, 0, W, H);
-    context.globalCompositeOperation = "lighter";
-    context.drawImage(work, 0, 0, W, H);
+    context.drawImage(mask, 0, 0);
     context.globalCompositeOperation = "source-over";
+    context.drawImage(edge, 0, 0);
   };
   inViewLoop(section, 0, frame);
   return { start: () => { if (started === null) started = performance.now(); } };
@@ -3926,16 +3948,16 @@ function heroScene(ready) {
   // A profile without a 3D scene: the cut-out stands on the hero's own contour field.
   if (!PROFILE.hero.scene) {
     const subject = PROFILE.hero.subject;
-    const helmet = REDUCED ? null : PROFILE.hero.helmet;
+    const glitch = !REDUCED && PROFILE.hero.glitch;
     container.innerHTML = `<canvas class="contours" data-contours="--surface-soft" aria-hidden="true"></canvas>
-      <div class="hero__cutout"${helmet ? ` style="--helmet-tall:${helmet.height / subject.height}"` : ""}>
+      <div class="hero__cutout">
         <img class="hero__subject" src="${asset(subject.src)}" width="${subject.width}" height="${subject.height}" alt="${subject.alt}">
-        ${helmet ? `<canvas class="hero__helmet" aria-hidden="true"></canvas>` : ""}
+        ${glitch ? `<canvas class="hero__glitch" aria-hidden="true"></canvas>` : ""}
       </div>`;
     contours(q("canvas", container));
     const figure = q(".hero__cutout", container);
     const img = q("img", container);
-    const fx = helmet ? helmetSweep(section, q(".hero__helmet", container), helmet) : null;
+    const fx = glitch ? glitchSweep(section, q(".hero__glitch", container), subject) : null;
     const lift = new Spring(0).on((u) => { figure.style.translate = `0 ${((1 - u) * 200).toFixed(2)}px`; });
     const show = () => ready();
     if (img.complete && img.naturalWidth) show();
