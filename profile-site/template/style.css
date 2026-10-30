@@ -357,10 +357,13 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 
 /* ---------- profile options ---------- */
 /* a hero with no 3D scene: the cut-out stands on the contour field */
-.hero__subject { position: absolute; left: 50%; bottom: 0; height: 82%; width: auto; max-width: none; transform: translateX(-50%); user-select: none; }
-@media (max-width: 1279px) { .hero__subject { height: 60%; } }
-@media (max-width: 1023px) { .hero__subject { height: 56%; } }
-@media (max-width: 639px) { .hero__subject { height: 50%; } }
+.hero__cutout { position: absolute; left: 50%; bottom: 0; height: 82%; transform: translateX(-50%); user-select: none; }
+@media (max-width: 1279px) { .hero__cutout { height: 60%; } }
+@media (max-width: 1023px) { .hero__cutout { height: 56%; } }
+@media (max-width: 639px) { .hero__cutout { height: 50%; } }
+.hero__subject { display: block; height: 100%; width: auto; max-width: none; }
+/* the helmet plate is taller than the portrait (its fins rise above the head), so it is bottom-aligned */
+.hero__helmet { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(100% * var(--helmet-tall)); pointer-events: none; }
 /* a timeline entry with no photograph: the plate carries its own label */
 .tl-type { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 0.6em; padding: 6% 7%; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.9; color: rgb(255 255 255 / 0.16); font-size: max(3.3333cqw, 30px);
   background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.09) 1px, transparent 1.5px); background-size: 0.5417cqw 0.5347cqw; }
