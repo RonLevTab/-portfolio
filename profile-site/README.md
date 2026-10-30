@@ -26,7 +26,6 @@ from their CDNs, so it needs a connection.
 | `profiles/<name>/profile.json` | one person's content |
 | `profiles/<name>/assets/` | that person's images (optional; a profile may point at a URL instead) |
 | `dist/<name>/` | the built page, committed so a finished version is always on hand |
-| `HELMET_PROMPTS.md` | the image prompts for an AI head-helmet, to replace Kimi's racing helmet in a 3D hero |
 
 ## Adding a profile
 
