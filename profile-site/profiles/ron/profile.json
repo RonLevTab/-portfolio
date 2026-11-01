@@ -140,7 +140,7 @@
   "season": {
     "id": "work",
     "heading": "the work|so far",
-    "intro": "AI agents, computer vision and data work, shipped. This is the pipeline behind Petaron.ai.",
+    "intro": "From Python and data analysis to reinforcement learning, each step built on the last.",
     "badge": [
       "AI",
       "/ live"
@@ -148,55 +148,17 @@
     "map": {
       "type": "network",
       "nodes": [
-        {
-          "x": 300,
-          "y": 600,
-          "label": "mail in",
-          "side": "bottom"
-        },
-        {
-          "x": 420,
-          "y": 440,
-          "label": "read",
-          "side": "left"
-        },
-        {
-          "x": 560,
-          "y": 300,
-          "label": "classify",
-          "side": "top"
-        },
-        {
-          "x": 718,
-          "y": 389,
-          "label": "agent",
-          "side": "bottom",
-          "hub": true
-        },
-        {
-          "x": 880,
-          "y": 250,
-          "label": "lookups",
-          "side": "top"
-        },
-        {
-          "x": 1040,
-          "y": 330,
-          "label": "format",
-          "side": "right"
-        },
-        {
-          "x": 1000,
-          "y": 520,
-          "label": "review",
-          "side": "left"
-        },
-        {
-          "x": 1160,
-          "y": 580,
-          "label": "tms push",
-          "side": "bottom"
-        }
+        {"x": 270, "y": 720, "label": "python", "side": "bottom"},
+        {"x": 355, "y": 600, "label": "data analysis", "side": "top"},
+        {"x": 440, "y": 650, "label": "dashboarding", "side": "bottom"},
+        {"x": 525, "y": 530, "label": "data storytelling", "side": "top"},
+        {"x": 610, "y": 580, "label": "nlp research", "side": "bottom"},
+        {"x": 695, "y": 460, "label": "machine learning", "side": "top"},
+        {"x": 780, "y": 510, "label": "neural networks", "side": "bottom"},
+        {"x": 865, "y": 390, "label": "computer vision", "side": "top"},
+        {"x": 950, "y": 440, "label": "ai agents", "side": "bottom", "hub": true},
+        {"x": 1035, "y": 320, "label": "robotics ai", "side": "left"},
+        {"x": 1120, "y": 200, "label": "reinforcement learning", "side": "left"}
       ],
       "dots": "field"
     },
