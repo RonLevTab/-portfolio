@@ -236,7 +236,7 @@
         "image": "work/loops/core.jpg",
         "video": "work/loops/core.mp4",
         "lead": "CORE, Move Intermodal.",
-        "copy": "Team project: an agentic pipeline from order email to Snowflake. Two awards.",
+        "copy": "Award-winning team project: an agentic pipeline from order email to Snowflake.",
         "width": 272,
         "alt": "Slides from the CORE project deck",
         "link": {
@@ -271,7 +271,7 @@
         "image": "work/loops/volume.jpg",
         "video": "work/loops/volume.mp4",
         "lead": "Volume from one photo.",
-        "copy": "TriGlobal: four vision models find, segment and measure the furniture in a room photo.",
+        "copy": "TriGlobal: chained vision models find, segment and measure the furniture in a room photo, so a move can be quoted from a picture.",
         "width": 278,
         "alt": "Furniture detected, segmented and measured in an office photo"
       },
@@ -281,7 +281,7 @@
         "image": "work/loops/quote-review.jpg",
         "video": "work/loops/quote-review.mp4",
         "lead": "Quote review agent.",
-        "copy": "TriGlobal: checks every uploaded moving quote, 499 in production.",
+        "copy": "TriGlobal: checks every moving quote a customer uploads, live in production.",
         "width": 272,
         "alt": "499 quotes reviewed by the agent"
       },
@@ -290,7 +290,7 @@
         "image": "work/loops/quote-compare.jpg",
         "video": "work/loops/quote-compare.mp4",
         "lead": "Quote comparison agent.",
-        "copy": "TriGlobal: lays up to five moving quotes side by side, including what each one leaves out.",
+        "copy": "TriGlobal: lays moving quotes side by side, including what each one leaves out.",
         "width": 278,
         "alt": "A real quote comparison report"
       },
@@ -300,7 +300,7 @@
         "image": "work/loops/proof-move.jpg",
         "video": "work/loops/proof-move.mp4",
         "lead": "Proof of move agent.",
-        "copy": "TriGlobal: does this photo prove the move happened? 96% recall on 53 labelled photos.",
+        "copy": "TriGlobal: checks whether a review photo really proves the move happened.",
         "width": 272,
         "alt": "The proof of move agent's confusion matrix"
       },
@@ -309,7 +309,7 @@
         "image": "work/loops/call-summary.jpg",
         "video": "work/loops/call-summary.mp4",
         "lead": "Call summary agent.",
-        "copy": "TriGlobal: turns a sales call transcript into a short note, for about €0.0015 a call.",
+        "copy": "TriGlobal: turns a sales call transcript into a short note, so nobody writes call notes by hand.",
         "width": 278,
         "alt": "A call transcript turned into a summary"
       },
@@ -328,7 +328,7 @@
         "image": "work/loops/region.jpg",
         "video": "work/loops/region.mp4",
         "lead": "Region resolver.",
-        "copy": "TriGlobal: replayed on 4,000 failed leads, it recovers 22 to 26% and agrees with the human fix 98% of the time.",
+        "copy": "TriGlobal: improved auto-matching by resolving the region on leads that used to fail, the way a person would.",
         "width": 278,
         "alt": "Leads recovered and agreement with human corrections"
       },
