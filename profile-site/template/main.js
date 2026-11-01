@@ -1139,8 +1139,28 @@ function lapTrace(canvas, lapMaskPath, route, lapLength) {
   };
 }
 
+/** A dot field that depicts nothing: every lattice cell in a wide ellipse, kept by a hash that thins toward the rim. */
+function fieldDots() {
+  const xs = [], cols = [], rws = [];
+  const hash = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const columns = Math.floor((MAP_VIEW.width - DOT_LATTICE.originX) / DOT_LATTICE.pitchX);
+  const rows = Math.floor((MAP_VIEW.height - DOT_LATTICE.originY) / DOT_LATTICE.pitchY);
+  for (let j = 0; j < rows; j += 1) {
+    for (let i = 0; i < columns; i += 1) {
+      const x = DOT_LATTICE.originX + i * DOT_LATTICE.pitchX;
+      const y = DOT_LATTICE.originY + j * DOT_LATTICE.pitchY;
+      const d = Math.hypot((x - MAP_VIEW.width / 2) / (MAP_VIEW.width * 0.42), (y - MAP_VIEW.height / 2) / (MAP_VIEW.height * 0.44));
+      const keep = 0.62 * (1 - easeInOutSine(Math.min(1, Math.max(0, (d - 0.35) / 0.65))));
+      if (hash(i, j) < keep) { xs.push(x, y); cols.push(i); rws.push(j); }
+    }
+  }
+  return { points: Float32Array.from(xs), columns: Int16Array.from(cols), rows: Int16Array.from(rws), count: cols.length };
+}
+
 /** The halftone: 8,004 dots baked once, the lit ones squared up into a chequer. */
 function halftone(canvas, section) {
+  // season.map.dots "field": the same lattice, but an abstract field that thins out to the edges
+  const D = PROFILE.season.map?.dots === "field" ? fieldDots() : DOTS;
   const MAX_RATIO = COARSE ? 1 : 2;
   const MIN_LEVEL = 0.02;
   const WAVE_ANGLE = (-20 * Math.PI) / 180;
@@ -1161,9 +1181,9 @@ function halftone(canvas, section) {
   const css = ([r, g, b]) => `rgb(${r} ${g} ${b})`;
 
   const params = { threshold: 0.34, radius: 170, waveSpeed: 0.16, fade: 0.9, source: "none" };
-  const level = new Float32Array(DOTS.count);
-  const active = new Int32Array(DOTS.count);
-  const inList = new Uint8Array(DOTS.count);
+  const level = new Float32Array(D.count);
+  const active = new Int32Array(D.count);
+  const inList = new Uint8Array(D.count);
   let activeCount = 0;
   let dirty = true;
   let baked = null;
@@ -1175,7 +1195,7 @@ function halftone(canvas, section) {
   const target = { x: 0, y: 0, on: false };
 
   const index = (() => {
-    const { columns, rows, points, count } = DOTS;
+    const { columns, rows, points, count } = D;
     let minI = Infinity, maxI = -Infinity, minJ = Infinity, maxJ = -Infinity;
     for (let i = 0; i < count; i += 1) {
       if (columns[i] < minI) minI = columns[i];
@@ -1203,7 +1223,7 @@ function halftone(canvas, section) {
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.clearRect(0, 0, MAP_VIEW.width, MAP_VIEW.height);
     context.drawImage(baked, 0, 0, MAP_VIEW.width, MAP_VIEW.height);
-    const { points, columns, rows } = DOTS;
+    const { points, columns, rows } = D;
     const box = DOT_RADIUS * 2 + 1;
     const span = 1 - params.threshold || 1;
     let drew = 0;
@@ -1241,7 +1261,7 @@ function halftone(canvas, section) {
     const scale = w / MAP_VIEW.width;
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.clearRect(0, 0, MAP_VIEW.width, MAP_VIEW.height);
-    const { points, count } = DOTS;
+    const { points, count } = D;
     context.fillStyle = css(DOT_RGB);
     context.beginPath();
     for (let i = 0; i < count; i += 1) {
@@ -1256,7 +1276,7 @@ function halftone(canvas, section) {
   };
 
   const light = (dt) => {
-    const { points } = DOTS;
+    const { points } = D;
     const radius = Math.max(1, params.radius);
     const add = (i, value) => {
       if (value <= MIN_LEVEL) return;
@@ -1456,16 +1476,20 @@ function season() {
     figure: unitMotion(split(q("dt", row)), 22, C.TYPE),
     words: unitMotion(split(q("dd", row), "0.25em"), 22, C.TYPE),
   }));
+  const lineEl = q(".splate__line", plateEl);
+  const line = lineEl ? unitMotion(split(lineEl, "0.25em"), 40, C.TYPE) : null;
   gate(plateEl, { mode: "forward" }, (on) => {
     if (on) {
       plate.play(260);
       word[0].play(430);
       word[1].play(490);
       rows.forEach((r, i) => { r.figure.play(430 + i * 110); r.words.play(430 + i * 110 + 70); });
+      line?.play(500);
     } else {
       plate.reset();
       word.forEach((w) => w.reset());
       rows.forEach((r) => { r.figure.reset(); r.words.reset(); });
+      line?.reset();
     }
   });
 }

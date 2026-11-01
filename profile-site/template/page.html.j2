@@ -135,9 +135,13 @@
               </svg>
               <p class="splate__word"><span data-split="letters" data-text="{{ p.season.badge[0] }}"></span><span style="color:var(--accent)" data-split="letters" data-text="{{ p.season.badge[1] }}"></span></p>
             </div>
+            {% if p.season.line %}
+            <p class="splate__line" data-split="words" data-text="{{ p.season.line }}"></p>
+            {% else %}
             <dl class="splate__stats">
               {% for r in p.season.rows %}<div><dt data-split="letters" data-text="{{ r.figure }}"></dt><dd data-split="letters" data-text="{{ r.words }}"></dd></div>{% endfor %}
             </dl>
+            {% endif %}
           </div>
         </div>
       </section>

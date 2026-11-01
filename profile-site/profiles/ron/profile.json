@@ -142,21 +142,7 @@
     "intro": "AI agents, computer vision and data work, shipped. This is the pipeline behind Petaron.ai.",
     "badge": [
       "AI",
-      "/ 2026"
-    ],
-    "rows": [
-      {
-        "figure": "9",
-        "words": "projects shipped"
-      },
-      {
-        "figure": "3",
-        "words": "awards"
-      },
-      {
-        "figure": "Y4",
-        "words": "of the bsc."
-      }
+      "/ live"
     ],
     "map": {
       "type": "network",
@@ -210,8 +196,10 @@
           "label": "tms push",
           "side": "bottom"
         }
-      ]
-    }
+      ],
+      "dots": "field"
+    },
+    "line": "Agents do the busywork. People make the call."
   },
   "timeline": {
     "id": "projects",

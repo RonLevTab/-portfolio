@@ -337,6 +337,9 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .splate__stats dt { color: var(--accent); }
 .splate__stats dd { flex: 1; white-space: nowrap; }
 .splate__stats .tx { column-gap: 0.25em; flex-wrap: nowrap; }
+/* season.line: one sentence in place of the stat rows */
+.splate__line { position: relative; align-self: center; padding: 0 var(--plate-stats-left, 1.1111cqw); text-transform: uppercase; line-height: 1.15; font-size: var(--plate-body, max(0.9722cqw, var(--type-min, 0px))); }
+.splate__line .tx { column-gap: 0.25em; }
 
 /* ---------- timeline ---------- */
 .timeline { container-type: inline-size; position: relative; isolation: isolate; width: 100%; background: var(--surface-black); color: var(--foreground-on-dark); padding-bottom: var(--bottom-pad);
@@ -643,11 +646,11 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
               <svg class="splate__globe" viewBox="0 0 37 23" fill="none" style="stroke:var(--accent)" aria-hidden="true">
                 <ellipse cx="18.5" cy="11.5" rx="18" ry="11"/><path d="M0.5 11.5H36.5"/><ellipse data-meridian cx="18.5" cy="11.5" rx="18" ry="11"/>
               </svg>
-              <p class="splate__word"><span data-split="letters" data-text="AI"></span><span style="color:var(--accent)" data-split="letters" data-text="/ 2026"></span></p>
+              <p class="splate__word"><span data-split="letters" data-text="AI"></span><span style="color:var(--accent)" data-split="letters" data-text="/ live"></span></p>
             </div>
-            <dl class="splate__stats">
-              <div><dt data-split="letters" data-text="9"></dt><dd data-split="letters" data-text="projects shipped"></dd></div><div><dt data-split="letters" data-text="3"></dt><dd data-split="letters" data-text="awards"></dd></div><div><dt data-split="letters" data-text="Y4"></dt><dd data-split="letters" data-text="of the bsc."></dd></div>
-            </dl>
+            
+            <p class="splate__line" data-split="words" data-text="Agents do the busywork. People make the call."></p>
+            
           </div>
         </div>
       </section>
@@ -733,7 +736,7 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 })();
 </script>
 <script type="module" onerror="window.__kimiFail && window.__kimiFail()">
-const PROFILE = {"title": "Ron Lev Tabuchov · Data Science & AI", "description": "Ron Lev Tabuchov: co-founder of Petaron.ai and BSc Data Science & AI student at Breda University of Applied Sciences.", "assetBase": "./assets", "brand": {"label": "Ron Lev Tabuchov", "href": "#top", "logo": "ron-mark.svg", "logoWidth": 24, "logoHeight": 24, "wordmark": "Ron Lev Tabuchov", "footerMask": "ron-mark-wide.svg", "footerLabel": "Ron Lev Tabuchov"}, "veil": {"mask": "veil-mask.png", "name": "ron lev tabuchov", "label": "Loading Ron Lev Tabuchov"}, "nav": [{"label": "work", "href": "#work"}, {"label": "projects", "href": "#projects"}, {"label": "now", "href": "#now"}, {"label": "contact", "href": "#contact"}, {"label": "petaron.ai", "href": "https://petaron.ai"}], "navCta": {"label": "Email", "href": "mailto:ronlevtab@gmail.com"}, "socials": [{"label": "linkedin", "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"}, {"label": "inst", "href": "https://www.instagram.com/ronlevtab/"}, {"label": "email", "href": "mailto:ronlevtab@gmail.com"}], "hero": {"scene": false, "subject": {"src": "portrait-cutout.png", "width": 675, "height": 963, "alt": "Ron Lev Tabuchov"}, "id": "data_science_ai", "name": "ron lev tabuchov", "meta": [{"icon": "flag-nl.svg", "width": 18, "height": 12, "alt": "Netherlands", "label": "Breda, Netherlands"}, {"icon": "icon-rookie.svg", "width": 16, "height": 16, "alt": "", "label": "BSc data science & AI_2027"}, {"icon": "ron-mark.svg", "width": 14, "height": 14, "alt": "", "label": "Co-founder, Petaron.ai"}], "next": {"eyebrow": "now building", "title": "petaron.ai", "lines": ["ai order entry agent"], "date": {"datetime": "2025", "label": "2025 to present"}, "image": "work/petaron.jpg", "imageWidth": 1440, "imageHeight": 900, "imageAlt": "The petaron.ai home page", "cover": true}, "stats": {"eyebrow": "Track record", "items": [{"label": "Projects", "value": "9"}, {"label": "Awards", "value": "3"}, {"label": "BSc year", "value": "4"}]}, "trailer": {"label": "watch the pitch", "sub": "agentic order entry", "href": "https://www.canva.com/design/DAG-T61295M/Iu09SRgrISTz0gbiUPG_4A/watch", "icon": "play-button.svg"}, "cta": {"label": "get in touch", "href": "mailto:ronlevtab@gmail.com"}, "idAbove": true, "glitch": true}, "season": {"id": "work", "heading": "the work|so far", "intro": "AI agents, computer vision and data work, shipped. This is the pipeline behind Petaron.ai.", "badge": ["AI", "/ 2026"], "rows": [{"figure": "9", "words": "projects shipped"}, {"figure": "3", "words": "awards"}, {"figure": "Y4", "words": "of the bsc."}], "map": {"type": "network", "nodes": [{"x": 300, "y": 600, "label": "mail in", "side": "bottom"}, {"x": 420, "y": 440, "label": "read", "side": "left"}, {"x": 560, "y": 300, "label": "classify", "side": "top"}, {"x": 718, "y": 389, "label": "agent", "side": "bottom", "hub": true}, {"x": 880, "y": 250, "label": "lookups", "side": "top"}, {"x": 1040, "y": 330, "label": "format", "side": "right"}, {"x": 1000, "y": 520, "label": "review", "side": "left"}, {"x": 1160, "y": 580, "label": "tms push", "side": "bottom"}]}}, "timeline": {"id": "projects", "heading": "selected|projects", "entries": [{"frame": "centre", "image": "work/loops/petaron.jpg", "video": "work/loops/petaron.mp4", "lead": "Petaron.ai.", "copy": "Co-founder. An AI agent reads freight orders from email and PDF, fills the TMS form and shows where every value came from.", "width": 278, "alt": "The Petaron review page tracing a value back to the email", "link": {"label": "petaron.ai", "href": "https://petaron.ai"}}, {"frame": "side", "align": "left", "image": "work/loops/core.jpg", "video": "work/loops/core.mp4", "lead": "CORE, Move Intermodal.", "copy": "Award-winning team project: an agentic pipeline from order email to Snowflake.", "width": 272, "alt": "Slides from the CORE project deck", "link": {"label": "view the deck", "href": "https://www.canva.com/design/DAG-T61295M/Iu09SRgrISTz0gbiUPG_4A/view"}}, {"frame": "centre", "image": "work/loops/npec.jpg", "video": "work/loops/npec.mp4", "lead": "NPEC root phenotyping.", "copy": "A U-Net segments plant roots in petri dishes, measures each root, and a PID-controlled robot moves a pipette to every root tip.", "width": 278, "alt": "Roots segmented in a petri dish, then the simulated robot"}, {"frame": "side", "align": "right", "image": "work/chatbot.jpg", "lead": "Chatbots and SMEs.", "copy": "Mixed-methods research on what drives satisfaction with the chatbots SMEs use.", "width": 272, "alt": "The research poster on consumer satisfaction with chatbots", "link": {"label": "view the poster", "href": "https://www.canva.com/design/DAGU2V2CBi0/Fzs_y22nyxQSQWxFpUPQvA/view"}}, {"frame": "centre", "image": "work/loops/volume.jpg", "video": "work/loops/volume.mp4", "lead": "Volume from one photo.", "copy": "TriGlobal: chained vision models find, segment and measure the furniture in a room photo, so a move can be quoted from a picture.", "width": 278, "alt": "Furniture detected, segmented and measured in an office photo"}, {"frame": "side", "align": "left", "image": "work/loops/quote-review.jpg", "video": "work/loops/quote-review.mp4", "lead": "Quote review agent.", "copy": "TriGlobal: checks every moving quote a customer uploads, live in production.", "width": 272, "alt": "499 quotes reviewed by the agent"}, {"frame": "centre", "image": "work/loops/quote-compare.jpg", "video": "work/loops/quote-compare.mp4", "lead": "Quote comparison agent.", "copy": "TriGlobal: lays moving quotes side by side, including what each one leaves out.", "width": 278, "alt": "A real quote comparison report"}, {"frame": "side", "align": "right", "image": "work/loops/proof-move.jpg", "video": "work/loops/proof-move.mp4", "lead": "Proof of move agent.", "copy": "TriGlobal: checks whether a review photo really proves the move happened.", "width": 272, "alt": "The proof of move agent's confusion matrix"}, {"frame": "centre", "image": "work/loops/call-summary.jpg", "video": "work/loops/call-summary.mp4", "lead": "Call summary agent.", "copy": "TriGlobal: turns a sales call transcript into a short note, so nobody writes call notes by hand.", "width": 278, "alt": "A call transcript turned into a summary"}, {"frame": "side", "align": "left", "image": "work/loops/portal-remark.jpg", "video": "work/loops/portal-remark.mp4", "lead": "Portal remark agent.", "copy": "TriGlobal: writes the change log when a partner's regions, destinations or price change.", "width": 272, "alt": "A portal remark drafted by the agent"}, {"frame": "centre", "image": "work/loops/region.jpg", "video": "work/loops/region.mp4", "lead": "Region resolver.", "copy": "TriGlobal: improved auto-matching by resolving the region on leads that used to fail, the way a person would.", "width": 278, "alt": "Leads recovered and agreement with human corrections"}, {"frame": "side", "align": "right", "image": "work/loops/iris.jpg", "video": "work/loops/iris.mp4", "lead": "Iris on the Move.", "copy": "Designed, built and deployed irisonthemove.nl.", "width": 272, "alt": "The irisonthemove.nl website", "link": {"label": "visit", "href": "https://irisonthemove.nl"}}, {"frame": "centre", "image": "work/loops/orli.jpg", "video": "work/loops/orli.mp4", "lead": "Orli Clinic.", "copy": "Designed, built and deployed orliclinic.com: booking in one click.", "width": 278, "alt": "The orliclinic.com website", "link": {"label": "visit", "href": "https://orliclinic.com"}}], "copyBeside": true}, "paddock": {"id": "now", "heading": "right|now", "report": "Co-founding Petaron.ai, an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.", "cta": {"label": "visit petaron.ai", "href": "https://petaron.ai"}, "portrait": {"src": "portrait-cutout.png", "width": 675, "height": 963, "aspect": 0.7009, "alt": "Ron Lev Tabuchov"}, "meet": ["petaron.ai", "co-founder", "2025 to present"], "stats": [{"icon": "icon-flag.svg", "label": "co-founded", "value": "2025"}, {"icon": "icon-bars.svg", "label": "projects", "value": "9"}, {"icon": "icon-trophy.svg", "label": "awards", "value": "3"}, {"icon": "icon-gauge.svg", "label": "graduating", "value": "2027"}], "rounds": [{"round": "apr 2024", "name": "top 6 idea", "date": "buas", "x": 347, "w": 100, "mark": "won"}, {"round": "feb 2026", "name": "move-intermodal", "date": "2 awards", "x": 511, "w": 100, "mark": "won"}, {"round": "jul 2026", "name": "triglobal", "date": "ai intern", "x": 675, "w": 100, "mark": "done"}, {"round": "now", "name": "petaron.ai", "date": "co-founder", "x": 839, "w": 114, "mark": "live"}, {"round": "jul 2027", "name": "bsc graduation", "date": "buas", "x": 1017, "w": 76, "mark": "ring"}]}, "footer": {"id": "contact", "heading": "let's build|together", "copyright": "© 2026 Ron Lev Tabuchov. All rights reserved.", "cta": {"label": "email me", "href": "mailto:ronlevtab@gmail.com"}}};
+const PROFILE = {"title": "Ron Lev Tabuchov · Data Science & AI", "description": "Ron Lev Tabuchov: co-founder of Petaron.ai and BSc Data Science & AI student at Breda University of Applied Sciences.", "assetBase": "./assets", "brand": {"label": "Ron Lev Tabuchov", "href": "#top", "logo": "ron-mark.svg", "logoWidth": 24, "logoHeight": 24, "wordmark": "Ron Lev Tabuchov", "footerMask": "ron-mark-wide.svg", "footerLabel": "Ron Lev Tabuchov"}, "veil": {"mask": "veil-mask.png", "name": "ron lev tabuchov", "label": "Loading Ron Lev Tabuchov"}, "nav": [{"label": "work", "href": "#work"}, {"label": "projects", "href": "#projects"}, {"label": "now", "href": "#now"}, {"label": "contact", "href": "#contact"}, {"label": "petaron.ai", "href": "https://petaron.ai"}], "navCta": {"label": "Email", "href": "mailto:ronlevtab@gmail.com"}, "socials": [{"label": "linkedin", "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"}, {"label": "inst", "href": "https://www.instagram.com/ronlevtab/"}, {"label": "email", "href": "mailto:ronlevtab@gmail.com"}], "hero": {"scene": false, "subject": {"src": "portrait-cutout.png", "width": 675, "height": 963, "alt": "Ron Lev Tabuchov"}, "id": "data_science_ai", "name": "ron lev tabuchov", "meta": [{"icon": "flag-nl.svg", "width": 18, "height": 12, "alt": "Netherlands", "label": "Breda, Netherlands"}, {"icon": "icon-rookie.svg", "width": 16, "height": 16, "alt": "", "label": "BSc data science & AI_2027"}, {"icon": "ron-mark.svg", "width": 14, "height": 14, "alt": "", "label": "Co-founder, Petaron.ai"}], "next": {"eyebrow": "now building", "title": "petaron.ai", "lines": ["ai order entry agent"], "date": {"datetime": "2025", "label": "2025 to present"}, "image": "work/petaron.jpg", "imageWidth": 1440, "imageHeight": 900, "imageAlt": "The petaron.ai home page", "cover": true}, "stats": {"eyebrow": "Track record", "items": [{"label": "Projects", "value": "9"}, {"label": "Awards", "value": "3"}, {"label": "BSc year", "value": "4"}]}, "trailer": {"label": "watch the pitch", "sub": "agentic order entry", "href": "https://www.canva.com/design/DAG-T61295M/Iu09SRgrISTz0gbiUPG_4A/watch", "icon": "play-button.svg"}, "cta": {"label": "get in touch", "href": "mailto:ronlevtab@gmail.com"}, "idAbove": true, "glitch": true}, "season": {"id": "work", "heading": "the work|so far", "intro": "AI agents, computer vision and data work, shipped. This is the pipeline behind Petaron.ai.", "badge": ["AI", "/ live"], "map": {"type": "network", "nodes": [{"x": 300, "y": 600, "label": "mail in", "side": "bottom"}, {"x": 420, "y": 440, "label": "read", "side": "left"}, {"x": 560, "y": 300, "label": "classify", "side": "top"}, {"x": 718, "y": 389, "label": "agent", "side": "bottom", "hub": true}, {"x": 880, "y": 250, "label": "lookups", "side": "top"}, {"x": 1040, "y": 330, "label": "format", "side": "right"}, {"x": 1000, "y": 520, "label": "review", "side": "left"}, {"x": 1160, "y": 580, "label": "tms push", "side": "bottom"}], "dots": "field"}, "line": "Agents do the busywork. People make the call."}, "timeline": {"id": "projects", "heading": "selected|projects", "entries": [{"frame": "centre", "image": "work/loops/petaron.jpg", "video": "work/loops/petaron.mp4", "lead": "Petaron.ai.", "copy": "Co-founder. An AI agent reads freight orders from email and PDF, fills the TMS form and shows where every value came from.", "width": 278, "alt": "The Petaron review page tracing a value back to the email", "link": {"label": "petaron.ai", "href": "https://petaron.ai"}}, {"frame": "side", "align": "left", "image": "work/loops/core.jpg", "video": "work/loops/core.mp4", "lead": "CORE, Move Intermodal.", "copy": "Award-winning team project: an agentic pipeline from order email to Snowflake.", "width": 272, "alt": "Slides from the CORE project deck", "link": {"label": "view the deck", "href": "https://www.canva.com/design/DAG-T61295M/Iu09SRgrISTz0gbiUPG_4A/view"}}, {"frame": "centre", "image": "work/loops/npec.jpg", "video": "work/loops/npec.mp4", "lead": "NPEC root phenotyping.", "copy": "A U-Net segments plant roots in petri dishes, measures each root, and a PID-controlled robot moves a pipette to every root tip.", "width": 278, "alt": "Roots segmented in a petri dish, then the simulated robot"}, {"frame": "side", "align": "right", "image": "work/chatbot.jpg", "lead": "Chatbots and SMEs.", "copy": "Mixed-methods research on what drives satisfaction with the chatbots SMEs use.", "width": 272, "alt": "The research poster on consumer satisfaction with chatbots", "link": {"label": "view the poster", "href": "https://www.canva.com/design/DAGU2V2CBi0/Fzs_y22nyxQSQWxFpUPQvA/view"}}, {"frame": "centre", "image": "work/loops/volume.jpg", "video": "work/loops/volume.mp4", "lead": "Volume from one photo.", "copy": "TriGlobal: chained vision models find, segment and measure the furniture in a room photo, so a move can be quoted from a picture.", "width": 278, "alt": "Furniture detected, segmented and measured in an office photo"}, {"frame": "side", "align": "left", "image": "work/loops/quote-review.jpg", "video": "work/loops/quote-review.mp4", "lead": "Quote review agent.", "copy": "TriGlobal: checks every moving quote a customer uploads, live in production.", "width": 272, "alt": "499 quotes reviewed by the agent"}, {"frame": "centre", "image": "work/loops/quote-compare.jpg", "video": "work/loops/quote-compare.mp4", "lead": "Quote comparison agent.", "copy": "TriGlobal: lays moving quotes side by side, including what each one leaves out.", "width": 278, "alt": "A real quote comparison report"}, {"frame": "side", "align": "right", "image": "work/loops/proof-move.jpg", "video": "work/loops/proof-move.mp4", "lead": "Proof of move agent.", "copy": "TriGlobal: checks whether a review photo really proves the move happened.", "width": 272, "alt": "The proof of move agent's confusion matrix"}, {"frame": "centre", "image": "work/loops/call-summary.jpg", "video": "work/loops/call-summary.mp4", "lead": "Call summary agent.", "copy": "TriGlobal: turns a sales call transcript into a short note, so nobody writes call notes by hand.", "width": 278, "alt": "A call transcript turned into a summary"}, {"frame": "side", "align": "left", "image": "work/loops/portal-remark.jpg", "video": "work/loops/portal-remark.mp4", "lead": "Portal remark agent.", "copy": "TriGlobal: writes the change log when a partner's regions, destinations or price change.", "width": 272, "alt": "A portal remark drafted by the agent"}, {"frame": "centre", "image": "work/loops/region.jpg", "video": "work/loops/region.mp4", "lead": "Region resolver.", "copy": "TriGlobal: improved auto-matching by resolving the region on leads that used to fail, the way a person would.", "width": 278, "alt": "Leads recovered and agreement with human corrections"}, {"frame": "side", "align": "right", "image": "work/loops/iris.jpg", "video": "work/loops/iris.mp4", "lead": "Iris on the Move.", "copy": "Designed, built and deployed irisonthemove.nl.", "width": 272, "alt": "The irisonthemove.nl website", "link": {"label": "visit", "href": "https://irisonthemove.nl"}}, {"frame": "centre", "image": "work/loops/orli.jpg", "video": "work/loops/orli.mp4", "lead": "Orli Clinic.", "copy": "Designed, built and deployed orliclinic.com: booking in one click.", "width": 278, "alt": "The orliclinic.com website", "link": {"label": "visit", "href": "https://orliclinic.com"}}], "copyBeside": true}, "paddock": {"id": "now", "heading": "right|now", "report": "Co-founding Petaron.ai, an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.", "cta": {"label": "visit petaron.ai", "href": "https://petaron.ai"}, "portrait": {"src": "portrait-cutout.png", "width": 675, "height": 963, "aspect": 0.7009, "alt": "Ron Lev Tabuchov"}, "meet": ["petaron.ai", "co-founder", "2025 to present"], "stats": [{"icon": "icon-flag.svg", "label": "co-founded", "value": "2025"}, {"icon": "icon-bars.svg", "label": "projects", "value": "9"}, {"icon": "icon-trophy.svg", "label": "awards", "value": "3"}, {"icon": "icon-gauge.svg", "label": "graduating", "value": "2027"}], "rounds": [{"round": "apr 2024", "name": "top 6 idea", "date": "buas", "x": 347, "w": 100, "mark": "won"}, {"round": "feb 2026", "name": "move-intermodal", "date": "2 awards", "x": 511, "w": 100, "mark": "won"}, {"round": "jul 2026", "name": "triglobal", "date": "ai intern", "x": 675, "w": 100, "mark": "done"}, {"round": "now", "name": "petaron.ai", "date": "co-founder", "x": 839, "w": 114, "mark": "live"}, {"round": "jul 2027", "name": "bsc graduation", "date": "buas", "x": 1017, "w": 76, "mark": "ring"}]}, "footer": {"id": "contact", "heading": "let's build|together", "copyright": "© 2026 Ron Lev Tabuchov. All rights reserved.", "cta": {"label": "email me", "href": "mailto:ronlevtab@gmail.com"}}};
 import {
   ACESFilmicToneMapping, Box3, BufferGeometry, Color, FrontSide, Group, LinearMipmapLinearFilter, Matrix4, Mesh,
   MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShaderMaterial,
@@ -4302,8 +4305,28 @@ function lapTrace(canvas, lapMaskPath, route, lapLength) {
   };
 }
 
+/** A dot field that depicts nothing: every lattice cell in a wide ellipse, kept by a hash that thins toward the rim. */
+function fieldDots() {
+  const xs = [], cols = [], rws = [];
+  const hash = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const columns = Math.floor((MAP_VIEW.width - DOT_LATTICE.originX) / DOT_LATTICE.pitchX);
+  const rows = Math.floor((MAP_VIEW.height - DOT_LATTICE.originY) / DOT_LATTICE.pitchY);
+  for (let j = 0; j < rows; j += 1) {
+    for (let i = 0; i < columns; i += 1) {
+      const x = DOT_LATTICE.originX + i * DOT_LATTICE.pitchX;
+      const y = DOT_LATTICE.originY + j * DOT_LATTICE.pitchY;
+      const d = Math.hypot((x - MAP_VIEW.width / 2) / (MAP_VIEW.width * 0.42), (y - MAP_VIEW.height / 2) / (MAP_VIEW.height * 0.44));
+      const keep = 0.62 * (1 - easeInOutSine(Math.min(1, Math.max(0, (d - 0.35) / 0.65))));
+      if (hash(i, j) < keep) { xs.push(x, y); cols.push(i); rws.push(j); }
+    }
+  }
+  return { points: Float32Array.from(xs), columns: Int16Array.from(cols), rows: Int16Array.from(rws), count: cols.length };
+}
+
 /** The halftone: 8,004 dots baked once, the lit ones squared up into a chequer. */
 function halftone(canvas, section) {
+  // season.map.dots "field": the same lattice, but an abstract field that thins out to the edges
+  const D = PROFILE.season.map?.dots === "field" ? fieldDots() : DOTS;
   const MAX_RATIO = COARSE ? 1 : 2;
   const MIN_LEVEL = 0.02;
   const WAVE_ANGLE = (-20 * Math.PI) / 180;
@@ -4324,9 +4347,9 @@ function halftone(canvas, section) {
   const css = ([r, g, b]) => `rgb(${r} ${g} ${b})`;
 
   const params = { threshold: 0.34, radius: 170, waveSpeed: 0.16, fade: 0.9, source: "none" };
-  const level = new Float32Array(DOTS.count);
-  const active = new Int32Array(DOTS.count);
-  const inList = new Uint8Array(DOTS.count);
+  const level = new Float32Array(D.count);
+  const active = new Int32Array(D.count);
+  const inList = new Uint8Array(D.count);
   let activeCount = 0;
   let dirty = true;
   let baked = null;
@@ -4338,7 +4361,7 @@ function halftone(canvas, section) {
   const target = { x: 0, y: 0, on: false };
 
   const index = (() => {
-    const { columns, rows, points, count } = DOTS;
+    const { columns, rows, points, count } = D;
     let minI = Infinity, maxI = -Infinity, minJ = Infinity, maxJ = -Infinity;
     for (let i = 0; i < count; i += 1) {
       if (columns[i] < minI) minI = columns[i];
@@ -4366,7 +4389,7 @@ function halftone(canvas, section) {
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.clearRect(0, 0, MAP_VIEW.width, MAP_VIEW.height);
     context.drawImage(baked, 0, 0, MAP_VIEW.width, MAP_VIEW.height);
-    const { points, columns, rows } = DOTS;
+    const { points, columns, rows } = D;
     const box = DOT_RADIUS * 2 + 1;
     const span = 1 - params.threshold || 1;
     let drew = 0;
@@ -4404,7 +4427,7 @@ function halftone(canvas, section) {
     const scale = w / MAP_VIEW.width;
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.clearRect(0, 0, MAP_VIEW.width, MAP_VIEW.height);
-    const { points, count } = DOTS;
+    const { points, count } = D;
     context.fillStyle = css(DOT_RGB);
     context.beginPath();
     for (let i = 0; i < count; i += 1) {
@@ -4419,7 +4442,7 @@ function halftone(canvas, section) {
   };
 
   const light = (dt) => {
-    const { points } = DOTS;
+    const { points } = D;
     const radius = Math.max(1, params.radius);
     const add = (i, value) => {
       if (value <= MIN_LEVEL) return;
@@ -4619,16 +4642,20 @@ function season() {
     figure: unitMotion(split(q("dt", row)), 22, C.TYPE),
     words: unitMotion(split(q("dd", row), "0.25em"), 22, C.TYPE),
   }));
+  const lineEl = q(".splate__line", plateEl);
+  const line = lineEl ? unitMotion(split(lineEl, "0.25em"), 40, C.TYPE) : null;
   gate(plateEl, { mode: "forward" }, (on) => {
     if (on) {
       plate.play(260);
       word[0].play(430);
       word[1].play(490);
       rows.forEach((r, i) => { r.figure.play(430 + i * 110); r.words.play(430 + i * 110 + 70); });
+      line?.play(500);
     } else {
       plate.reset();
       word.forEach((w) => w.reset());
       rows.forEach((r) => { r.figure.reset(); r.words.reset(); });
+      line?.reset();
     }
   });
 }

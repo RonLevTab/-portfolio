@@ -209,6 +209,9 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .splate__stats dt { color: var(--accent); }
 .splate__stats dd { flex: 1; white-space: nowrap; }
 .splate__stats .tx { column-gap: 0.25em; flex-wrap: nowrap; }
+/* season.line: one sentence in place of the stat rows */
+.splate__line { position: relative; align-self: center; padding: 0 var(--plate-stats-left, 1.1111cqw); text-transform: uppercase; line-height: 1.15; font-size: var(--plate-body, max(0.9722cqw, var(--type-min, 0px))); }
+.splate__line .tx { column-gap: 0.25em; }
 
 /* ---------- timeline ---------- */
 .timeline { container-type: inline-size; position: relative; isolation: isolate; width: 100%; background: var(--surface-black); color: var(--foreground-on-dark); padding-bottom: var(--bottom-pad);
