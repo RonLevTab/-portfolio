@@ -218,64 +218,146 @@
     "heading": "selected|projects",
     "entries": [
       {
-        "year": "2025",
         "frame": "centre",
-        "image": "work/petaron.jpg",
-        "position": "0% 0%",
+        "image": "work/loops/petaron.jpg",
+        "video": "work/loops/petaron.mp4",
         "lead": "Petaron.ai.",
-        "copy": "Co-founder. An AI agent that turns freight emails into TMS-ready orders.",
+        "copy": "Co-founder. An AI agent reads freight orders from email and PDF, fills the TMS form and shows where every value came from.",
         "width": 278,
-        "alt": "The petaron.ai home page"
+        "alt": "The Petaron review page tracing a value back to the email",
+        "link": {
+          "label": "petaron.ai",
+          "href": "https://petaron.ai"
+        }
       },
       {
-        "year": "2025",
         "frame": "side",
         "align": "left",
-        "image": "work/core.jpg",
+        "image": "work/loops/core.jpg",
+        "video": "work/loops/core.mp4",
         "lead": "CORE, Move Intermodal.",
-        "copy": "Team project: email orders into Snowflake through OCR and an LLM. Two awards.",
+        "copy": "Team project: an agentic pipeline from order email to Snowflake. Two awards.",
         "width": 272,
-        "alt": "The CORE agent pipeline graph"
+        "alt": "Slides from the CORE project deck",
+        "link": {
+          "label": "view the deck",
+          "href": "https://www.canva.com/design/DAG-T61295M/Iu09SRgrISTz0gbiUPG_4A/view"
+        }
       },
       {
-        "year": "2026",
         "frame": "centre",
-        "image": "work/volume.jpg",
-        "lead": "Volume from one photo.",
-        "copy": "TriGlobal: four vision models measure the furniture in a photo.",
+        "image": "work/loops/npec.jpg",
+        "video": "work/loops/npec.mp4",
+        "lead": "NPEC root phenotyping.",
+        "copy": "A U-Net segments plant roots in petri dishes, measures each root, and a PID-controlled robot moves a pipette to every root tip.",
         "width": 278,
-        "alt": "Furniture detected and measured in an office photo"
+        "alt": "Roots segmented in a petri dish, then the simulated robot"
       },
       {
-        "year": "2026",
         "frame": "side",
         "align": "right",
-        "image": "work/quote-review.jpg",
+        "image": "work/chatbot.jpg",
+        "lead": "Chatbots and SMEs.",
+        "copy": "Mixed-methods research on what drives satisfaction with the chatbots SMEs use.",
+        "width": 272,
+        "alt": "The research poster on consumer satisfaction with chatbots",
+        "link": {
+          "label": "view the poster",
+          "href": "https://www.canva.com/design/DAGU2V2CBi0/Fzs_y22nyxQSQWxFpUPQvA/view"
+        }
+      },
+      {
+        "frame": "centre",
+        "image": "work/loops/volume.jpg",
+        "video": "work/loops/volume.mp4",
+        "lead": "Volume from one photo.",
+        "copy": "TriGlobal: four vision models find, segment and measure the furniture in a room photo.",
+        "width": 278,
+        "alt": "Furniture detected, segmented and measured in an office photo"
+      },
+      {
+        "frame": "side",
+        "align": "left",
+        "image": "work/loops/quote-review.jpg",
+        "video": "work/loops/quote-review.mp4",
         "lead": "Quote review agent.",
-        "copy": "TriGlobal: an LLM agent that checked 499 moving quotes in production.",
+        "copy": "TriGlobal: checks every uploaded moving quote, 499 in production.",
         "width": 272,
         "alt": "499 quotes reviewed by the agent"
       },
       {
-        "year": "2026",
         "frame": "centre",
-        "image": "work/iris.jpg",
-        "position": "0% 0%",
-        "lead": "Iris on the Move.",
-        "copy": "Designed, built and deployed irisonthemove.nl.",
+        "image": "work/loops/quote-compare.jpg",
+        "video": "work/loops/quote-compare.mp4",
+        "lead": "Quote comparison agent.",
+        "copy": "TriGlobal: lays up to five moving quotes side by side, including what each one leaves out.",
         "width": 278,
-        "alt": "The irisonthemove.nl home page"
+        "alt": "A real quote comparison report"
       },
       {
-        "year": "2026",
+        "frame": "side",
+        "align": "right",
+        "image": "work/loops/proof-move.jpg",
+        "video": "work/loops/proof-move.mp4",
+        "lead": "Proof of move agent.",
+        "copy": "TriGlobal: does this photo prove the move happened? 96% recall on 53 labelled photos.",
+        "width": 272,
+        "alt": "The proof of move agent's confusion matrix"
+      },
+      {
+        "frame": "centre",
+        "image": "work/loops/call-summary.jpg",
+        "video": "work/loops/call-summary.mp4",
+        "lead": "Call summary agent.",
+        "copy": "TriGlobal: turns a sales call transcript into a short note, for about €0.0015 a call.",
+        "width": 278,
+        "alt": "A call transcript turned into a summary"
+      },
+      {
         "frame": "side",
         "align": "left",
-        "image": "work/orli.jpg",
-        "position": "0% 0%",
+        "image": "work/loops/portal-remark.jpg",
+        "video": "work/loops/portal-remark.mp4",
+        "lead": "Portal remark agent.",
+        "copy": "TriGlobal: writes the change log when a partner's regions, destinations or price change.",
+        "width": 272,
+        "alt": "A portal remark drafted by the agent"
+      },
+      {
+        "frame": "centre",
+        "image": "work/loops/region.jpg",
+        "video": "work/loops/region.mp4",
+        "lead": "Region resolver.",
+        "copy": "TriGlobal: replayed on 4,000 failed leads, it recovers 22 to 26% and agrees with the human fix 98% of the time.",
+        "width": 278,
+        "alt": "Leads recovered and agreement with human corrections"
+      },
+      {
+        "frame": "side",
+        "align": "right",
+        "image": "work/loops/iris.jpg",
+        "video": "work/loops/iris.mp4",
+        "lead": "Iris on the Move.",
+        "copy": "Designed, built and deployed irisonthemove.nl.",
+        "width": 272,
+        "alt": "The irisonthemove.nl website",
+        "link": {
+          "label": "visit",
+          "href": "https://irisonthemove.nl"
+        }
+      },
+      {
+        "frame": "centre",
+        "image": "work/loops/orli.jpg",
+        "video": "work/loops/orli.mp4",
         "lead": "Orli Clinic.",
         "copy": "Designed, built and deployed orliclinic.com: booking in one click.",
-        "width": 272,
-        "alt": "The orliclinic.com home page"
+        "width": 278,
+        "alt": "The orliclinic.com website",
+        "link": {
+          "label": "visit",
+          "href": "https://orliclinic.com"
+        }
       }
     ],
     "copyBeside": true

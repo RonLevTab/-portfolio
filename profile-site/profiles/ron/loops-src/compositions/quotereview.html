@@ -1,0 +1,60 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0e0f14; overflow: hidden; font-family: Inter, sans-serif; color: #fff; }
+    #qr-tag { position: absolute; left: 110px; top: 96px; color: #02d2e3; font: 600 30px/1 "JetBrains Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+    #qr-ring { position: absolute; left: 110px; top: 190px; width: 620px; height: 620px; }
+    #qr-mid { position: absolute; left: 110px; top: 190px; width: 620px; height: 620px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #qr-num { font: 700 150px/1 Oswald, sans-serif; letter-spacing: -0.01em; }
+    #qr-sub { margin-top: 10px; font: 500 24px/1 "JetBrains Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(255 255 255 / 0.7); }
+    #qr-legend { position: absolute; left: 830px; top: 300px; width: 480px; }
+    .qr-row { position: relative; height: 140px; padding-left: 46px; }
+    .qr-dot { position: absolute; left: 0; top: 12px; width: 22px; height: 22px; border-radius: 4px; }
+    .qr-val { font: 700 64px/1 Oswald, sans-serif; }
+    .qr-lab { margin-top: 10px; font: 500 26px/1 "JetBrains Mono", monospace; letter-spacing: 0.06em; text-transform: uppercase; color: rgb(255 255 255 / 0.7); }
+    #qr-all { position: absolute; left: 0; top: 0; width: 1420px; height: 1016px; }
+  </style>
+  <div id="root" data-composition-id="quotereview" data-width="1420" data-height="1016">
+    <div id="qr-all">
+      <div id="qr-tag">quote review agent · in production</div>
+      <svg id="qr-ring" viewBox="0 0 620 620">
+        <circle cx="310" cy="310" r="260" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="64"/>
+        <circle id="qr-a" cx="310" cy="310" r="260" fill="none" stroke="#02d2e3" stroke-width="64" transform="rotate(-90 310 310)"/>
+        <circle id="qr-b" cx="310" cy="310" r="260" fill="none" stroke="#e8e8e3" stroke-width="64" transform="rotate(-90 310 310)"/>
+        <circle id="qr-c" cx="310" cy="310" r="260" fill="none" stroke="#6b6c68" stroke-width="64" transform="rotate(-90 310 310)"/>
+      </svg>
+      <div id="qr-mid"><div id="qr-num">0</div><div id="qr-sub">quotes reviewed</div></div>
+      <div id="qr-legend">
+        <div id="qr-r1" class="qr-row"><div class="qr-dot" style="background:#02d2e3"></div><div class="qr-val">401</div><div class="qr-lab">genuine moving quote</div></div>
+        <div id="qr-r2" class="qr-row"><div class="qr-dot" style="background:#e8e8e3"></div><div class="qr-val">78</div><div class="qr-lab">rejected: not a quote</div></div>
+        <div id="qr-r3" class="qr-row"><div class="qr-dot" style="background:#6b6c68"></div><div class="qr-val">20</div><div class="qr-lab">technical error</div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#qr-all", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0);
+    const C = 2 * Math.PI * 260, GAP = 10;
+    const parts = [401, 78, 20], total = 499;
+    // each arc is a dash of its share, offset by the arcs before it
+    let start = 0;
+    ["#qr-a", "#qr-b", "#qr-c"].forEach((id, i) => {
+      const len = (parts[i] / total) * C - GAP;
+      const proxy = { p: 0 };
+      const el = document.querySelector(id);
+      const s0 = start;
+      const draw = () => el.setAttribute("stroke-dasharray", `${(len * proxy.p).toFixed(2)} ${C}`) || el.setAttribute("stroke-dashoffset", `${(-s0).toFixed(2)}`);
+      draw();
+      tl.fromTo(proxy, { p: 0 }, { p: 1, duration: i === 0 ? 1.5 : 0.6, ease: i === 0 ? "power3.inOut" : "power2.out", onUpdate: draw }, i === 0 ? 0.3 : 1.7 + i * 0.35);
+      start += (parts[i] / total) * C;
+    });
+    const n = { v: 0 };
+    const num = document.querySelector("#qr-num");
+    tl.fromTo(n, { v: 0 }, { v: 499, duration: 2.6, ease: "power3.out", onUpdate: () => { num.textContent = Math.round(n.v); } }, 0.3);
+    ["#qr-r1", "#qr-r2", "#qr-r3"].forEach((id, i) => {
+      tl.fromTo(id, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 1.0 + i * 0.5);
+    });
+    // hold, then clear back to the empty ring for the loop
+    tl.fromTo("#qr-all", { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "power2.in", immediateRender: false }, 7.55);
+    window.__timelines["quotereview"] = tl;
+  </script>
+</template>

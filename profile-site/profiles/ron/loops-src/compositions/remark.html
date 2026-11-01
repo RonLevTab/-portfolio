@@ -1,0 +1,50 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0e0f14; overflow: hidden; font-family: Inter, sans-serif; }
+    #rm-all { position: absolute; left: 0; top: 0; width: 1420px; height: 1016px; }
+    #rm-tag { position: absolute; left: 110px; top: 66px; color: #02d2e3; font: 600 30px/1 "JetBrains Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+    #rm-card { position: absolute; left: 110px; top: 120px; width: 1200px; height: 800px; border-radius: 14px; background: #f3f5f9; box-shadow: 0 30px 80px rgb(0 0 0 / 0.5); padding: 54px 64px; color: #3a3f47; }
+    .rm-row { display: flex; align-items: center; height: 66px; }
+    .rm-lab { width: 380px; font: 500 23px/1 Inter, sans-serif; }
+    .rm-box { width: 420px; height: 46px; border: 1px solid #d6dbe3; border-radius: 6px; background: #fff; padding: 0 14px; display: flex; align-items: center; font: 500 22px/1 Inter, sans-serif; color: #1d2229; }
+    #rm-area { margin-top: 18px; display: flex; }
+    #rm-text { width: 690px; height: 280px; border: 2px solid #9db8e8; border-radius: 6px; background: #fff; padding: 16px 18px; font: 400 21px/1.45 Inter, sans-serif; color: #1d2229; box-shadow: 0 0 0 4px rgb(66 133 244 / 0.18); }
+    #rm-text mark { background: #bcd6ff; color: inherit; }
+    #rm-ai { position: absolute; right: 64px; top: 54px; padding: 10px 16px; border-radius: 999px; background: #0e0f14; color: #02d2e3; font: 600 24px/1 "JetBrains Mono", monospace; letter-spacing: 0.06em; text-transform: uppercase; }
+    #rm-btns { display: flex; gap: 10px; margin-top: 30px; margin-left: 380px; }
+    .rm-btn { padding: 14px 22px; border-radius: 6px; background: #2f6fd6; color: #fff; font: 600 22px/1 Inter, sans-serif; }
+  </style>
+  <div id="root" data-composition-id="remark" data-width="1420" data-height="1016">
+    <div id="rm-all">
+      <div id="rm-tag">portal remark agent · writes the change log</div>
+      <div id="rm-card">
+        <div id="rm-ai">drafted by the agent</div>
+        <div class="rm-row"><div class="rm-lab">New price per lead:</div><div class="rm-box">US$13.70</div></div>
+        <div class="rm-row"><div class="rm-lab">Previous # of leads (per month):</div><div class="rm-box"></div></div>
+        <div class="rm-row"><div class="rm-lab">Previous price per lead:</div><div class="rm-box"></div></div>
+        <div class="rm-row"><div class="rm-lab">Capacity change (total):</div><div class="rm-box"></div></div>
+        <div id="rm-area"><div class="rm-lab">Remark:</div><div id="rm-text"></div></div>
+        <div id="rm-btns"><div class="rm-btn">Update</div><div class="rm-btn">Back</div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#rm-all", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0);
+    const head = "INTMOVING-US: Reduced US domestic origins from 903 to 617, focusing on Washington, California, Texas and others. Added Canada, Costa Rica, Panama, Chile, Ecuador, Peru, Uruguay, South Africa, Kazakhstan and the Philippines as destinations. Removed Egypt, Jordan, Lebanon and Oman as destinations. ";
+    const tail = "Adjusted lead price to US$13.70.";
+    const el = document.querySelector("#rm-text");
+    const p = { n: 0 };
+    const full = head.length + tail.length;
+    // the remark types itself; the price line is marked as the agent's last edit
+    const paint = () => {
+      const k = Math.round(p.n);
+      el.innerHTML = k <= head.length ? head.slice(0, k) : head + "<mark>" + tail.slice(0, k - head.length) + "</mark>";
+    };
+    paint();
+    tl.fromTo(p, { n: 0 }, { n: full, duration: 4.6, ease: "none", onUpdate: paint }, 0.8);
+    tl.fromTo("#rm-ai", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.4)" }, 0.5);
+    tl.fromTo("#rm-all", { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "power2.in", immediateRender: false }, 7.55);
+    window.__timelines["remark"] = tl;
+  </script>
+</template>

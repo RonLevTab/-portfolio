@@ -1,0 +1,27 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0e0f14; overflow: hidden; font-family: Inter, sans-serif; }
+    #iris-tag { position: absolute; left: 110px; top: 56px; color: #02d2e3; font: 600 30px/1 "JetBrains Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+    #iris-win { position: absolute; left: 110px; top: 104px; width: 1200px; height: 860px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / 0.55); }
+    #iris-bar { position: absolute; left: 0; top: 0; width: 1200px; height: 44px; background: #1b1c22; z-index: 2; }
+    .iris-dot { position: absolute; top: 15px; width: 13px; height: 13px; border-radius: 50%; background: rgb(255 255 255 / 0.22); }
+    #iris-view { position: absolute; left: 0; top: 44px; width: 1200px; height: 816px; overflow: hidden; }
+    #iris-page { position: absolute; left: 0; top: 0; width: 1200px; }
+    #iris-page img { width: 1200px; display: block; }
+  </style>
+  <div id="root" data-composition-id="iris" data-width="1420" data-height="1016">
+    <div id="iris-tag">irisonthemove.nl · designed, built, deployed</div>
+    <div id="iris-win">
+      <div id="iris-bar"><div class="iris-dot" style="left:18px"></div><div class="iris-dot" style="left:40px"></div><div class="iris-dot" style="left:62px"></div></div>
+      <div id="iris-view"><div id="iris-page"><img src="assets/iris-page.jpg" alt=""></div></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const travel = Math.min(3348 * 1200 / 1410, 3600) - 816;
+    // a slow read down the page, then back to the top for the loop
+    tl.fromTo("#iris-page", { y: 0 }, { y: -travel, duration: 5.8, ease: "power1.inOut" }, 0.6);
+    tl.fromTo("#iris-page", { y: -travel }, { y: 0, duration: 1.0, ease: "power3.inOut", immediateRender: false }, 6.75);
+    window.__timelines["iris"] = tl;
+  </script>
+</template>

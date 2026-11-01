@@ -1,0 +1,27 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0e0f14; overflow: hidden; font-family: Inter, sans-serif; }
+    #orli-tag { position: absolute; left: 110px; top: 56px; color: #02d2e3; font: 600 30px/1 "JetBrains Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+    #orli-win { position: absolute; left: 110px; top: 104px; width: 1200px; height: 860px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / 0.55); }
+    #orli-bar { position: absolute; left: 0; top: 0; width: 1200px; height: 44px; background: #1b1c22; z-index: 2; }
+    .orli-dot { position: absolute; top: 15px; width: 13px; height: 13px; border-radius: 50%; background: rgb(255 255 255 / 0.22); }
+    #orli-view { position: absolute; left: 0; top: 44px; width: 1200px; height: 816px; overflow: hidden; }
+    #orli-page { position: absolute; left: 0; top: 0; width: 1200px; }
+    #orli-page img { width: 1200px; display: block; }
+  </style>
+  <div id="root" data-composition-id="orli" data-width="1420" data-height="1016">
+    <div id="orli-tag">orliclinic.com · designed, built, deployed</div>
+    <div id="orli-win">
+      <div id="orli-bar"><div class="orli-dot" style="left:18px"></div><div class="orli-dot" style="left:40px"></div><div class="orli-dot" style="left:62px"></div></div>
+      <div id="orli-view"><div id="orli-page"><img src="assets/orli-page.jpg" alt=""></div></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const travel = 2600 * 1200 / 1405 - 816;
+    // a slow read down the page, then back to the top for the loop
+    tl.fromTo("#orli-page", { y: 0 }, { y: -travel, duration: 5.8, ease: "power1.inOut" }, 0.6);
+    tl.fromTo("#orli-page", { y: -travel }, { y: 0, duration: 1.0, ease: "power3.inOut", immediateRender: false }, 6.75);
+    window.__timelines["orli"] = tl;
+  </script>
+</template>

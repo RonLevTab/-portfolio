@@ -370,7 +370,11 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .tl-fill { position: absolute; inset: 0; overflow: hidden; background: var(--timeline-fill); clip-path: url(#plateClip); transition: inset var(--duration-plate) var(--ease-plate); }
 .tl-plate:hover .tl-fill { inset: 5%; }
 .tl-slot { position: absolute; left: 0; right: 0; height: 100%; top: var(--slot, -10%); }
-.tl-slot img { position: absolute; top: 0; left: 0; width: 100%; height: 110%; object-fit: cover; }
+.tl-slot img, .tl-slot video { position: absolute; top: 0; left: 0; width: 100%; height: 110%; object-fit: cover; }
+/* a plate's link (a deck, a poster), the one thing in the copy you can click */
+.tl-link { pointer-events: auto; display: inline-flex; align-items: center; gap: 0.4em; margin-top: 0.6em; color: var(--accent); font-weight: 700; text-decoration: none; border-bottom: 1px solid currentColor; }
+.tl-link .arrow { width: 0.7em; height: auto; }
+.tl-link:hover { color: var(--foreground-on-dark); }
 .tl-outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tl-year { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.95; color: var(--accent); font-size: max(2.5cqw, var(--year-min, 0px)); }
 .tl-year .tx { column-gap: 0; }
@@ -4649,19 +4653,34 @@ function timeline() {
   q("#plateClipPath").setAttribute("d", PLATE_CLIP);
   const rowsEl = q("[data-rows]");
   rowsEl.classList.toggle("tl-rows--beside", Boolean(PROFILE.timeline.copyBeside));
+  // A plate shows a silent loop (its image is the poster), an image, or a typeset plate.
+  const media = (e) => {
+    const fit = `style="object-position:${e.position || "50% 50%"}"`;
+    if (e.video && !REDUCED) return `<div class="tl-slot"><video src="${asset(e.video)}" poster="${asset(e.image)}" width="1420" height="1016" muted loop playsinline preload="none" aria-label="${e.alt}" ${fit}></video></div>`;
+    if (e.image) return `<div class="tl-slot"><img src="${asset(e.image)}" width="1420" height="1016" alt="${e.alt}" ${fit}></div>`;
+    return `<div class="tl-type" role="img" aria-label="${e.alt}"><span>${e.plate}</span>${e.plateSub ? `<small>${e.plateSub}</small>` : ""}</div>`;
+  };
+  const link = (e) => (e.link ? ` <a class="tl-link" href="${e.link.href}" target="_blank" rel="noopener">${e.link.label}<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a>` : "");
   rowsEl.innerHTML = ENTRIES.map((e) => `
     <div class="tl-row tl-row--${e.frame}${e.align ? ` tl-row--${e.align}` : ""}">
       <div class="tl-layer" data-par="plate">
         <div class="tl-plate">
-          <div class="tl-fill">${e.image
-            ? `<div class="tl-slot"><img src="${asset(e.image)}" width="1420" height="1016" alt="${e.alt}" style="object-position:${e.position || "50% 50%"}"></div>`
-            : `<div class="tl-type" role="img" aria-label="${e.alt}"><span>${e.plate}</span>${e.plateSub ? `<small>${e.plateSub}</small>` : ""}</div>`}</div>
+          <div class="tl-fill">${media(e)}</div>
           <svg class="tl-outline" viewBox="0 0 ${PLATE_VIEW.width} ${PLATE_VIEW.height}" preserveAspectRatio="none" aria-hidden="true"><path d="${PLATE_OUTLINE}" style="fill:none;stroke:var(--timeline-outline)" vector-effect="non-scaling-stroke"/></svg>
         </div>
       </div>
-      <div class="tl-layer tl-layer--year" data-par="plate"><p class="tl-year" data-split="letters" data-text="${e.year}"></p></div>
-      ${e.copy ? `<div class="tl-layer" data-par="copy"><p class="tl-copy" style="--cw:${px(e.width)}"><b>${e.lead}</b> ${e.copy}</p></div>` : ""}
+      ${e.year ? `<div class="tl-layer tl-layer--year" data-par="plate"><p class="tl-year" data-split="letters" data-text="${e.year}"></p></div>` : ""}
+      ${e.copy ? `<div class="tl-layer" data-par="copy"><p class="tl-copy" style="--cw:${px(e.width)}"><b>${e.lead}</b> ${e.copy}${link(e)}</p></div>` : ""}
     </div>`).join("");
+
+  // Loops play only while their plate is on screen.
+  const playing = new IntersectionObserver((seen) => {
+    for (const { target, isIntersecting } of seen) {
+      if (isIntersecting) target.play().catch(() => {});
+      else target.pause();
+    }
+  }, { threshold: 0.2 });
+  qa(".tl-slot video", rowsEl).forEach((v) => playing.observe(v));
 
   qa(".tl-row", rowsEl).forEach((row, index) => {
     const entry = ENTRIES[index];
@@ -4676,14 +4695,14 @@ function timeline() {
     if (slot) scrub(plate, "top bottom", "top center", (p) => slot.style.setProperty("--slot", `${(-10 + 10 * p).toFixed(3)}%`));
 
     const yearEl = q(".tl-year", row);
-    const year = unitMotion(split(yearEl), 26, C.YEAR);
-    const settle = new Spring(1).on((v) => { yearEl.style.opacity = v; });
+    const year = yearEl ? unitMotion(split(yearEl), 26, C.YEAR) : null;
+    const settle = yearEl ? new Spring(1).on((v) => { yearEl.style.opacity = v; }) : null;
     const copyEl = q(".tl-copy", row);
     const copy = copyEl ? motion(rise(copyEl, 0.75), C.COPY) : null;
     gate(row, { mode: "once", rootMargin: "0% 0% -25% 0%" }, () => {
-      year.play(0);
-      copy?.play(220);
-      if (entry.frame === "centre") setTimeout(() => settle.to(0.4, C.YEAR_SETTLE), (year.count - 1) * 26 + 500 + 2200);
+      year?.play(0);
+      copy?.play(year ? 220 : 0);
+      if (year && entry.frame === "centre") setTimeout(() => settle.to(0.4, C.YEAR_SETTLE), (year.count - 1) * 26 + 500 + 2200);
     });
   });
 

@@ -1,0 +1,48 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0e0f14; overflow: hidden; font-family: Inter, sans-serif; color: #fff; }
+    #cs-all { position: absolute; left: 0; top: 0; width: 1420px; height: 1016px; }
+    #cs-tag { position: absolute; left: 110px; top: 96px; color: #02d2e3; font: 600 30px/1 "JetBrains Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+    #cs-call { position: absolute; left: 110px; top: 160px; width: 600px; }
+    .cs-msg { position: relative; max-width: 470px; margin-bottom: 18px; padding: 16px 20px; border-radius: 14px; font: 400 27px/1.35 Inter, sans-serif; }
+    .cs-msg b { display: block; margin-bottom: 6px; font: 600 20px/1 "JetBrains Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(255 255 255 / 0.55); }
+    .cs-them { background: rgb(255 255 255 / 0.07); }
+    .cs-us { margin-left: 130px; background: rgb(2 210 227 / 0.14); }
+    #cs-card { position: absolute; left: 770px; top: 230px; width: 540px; padding: 34px 36px; border-radius: 16px; background: #f4f4f1; color: #0e0f14; box-shadow: 0 30px 80px rgb(0 0 0 / 0.5); }
+    #cs-head { font: 700 40px/1 Oswald, sans-serif; text-transform: uppercase; }
+    #cs-text { margin-top: 20px; min-height: 230px; font: 400 27px/1.4 Inter, sans-serif; }
+    #cs-meta { margin-top: 24px; padding-top: 18px; border-top: 1px solid rgb(14 15 20 / 0.12); font: 500 24px/1 "JetBrains Mono", monospace; letter-spacing: 0.04em; color: #3d6f74; }
+  </style>
+  <div id="root" data-composition-id="callsummary" data-width="1420" data-height="1016">
+    <div id="cs-all">
+      <div id="cs-tag">call summary agent · transcript in, note out</div>
+      <div id="cs-call">
+        <div id="cs-m1" class="cs-msg cs-them"><b>customer</b>Hello, who is this?</div>
+        <div id="cs-m2" class="cs-msg cs-us"><b>sales</b>I'm following up on our previous conversation.</div>
+        <div id="cs-m3" class="cs-msg cs-them"><b>customer</b>Could you send me a mail? I'm in the middle of something.</div>
+        <div id="cs-m4" class="cs-msg cs-us"><b>sales</b>I can send you an email. Have a nice day.</div>
+      </div>
+      <div id="cs-card">
+        <div id="cs-head">call summary</div>
+        <div id="cs-text"></div>
+        <div id="cs-meta">683 tokens · €0.0015 per call</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#cs-all", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0);
+    ["#cs-m1", "#cs-m2", "#cs-m3", "#cs-m4"].forEach((id, i) => {
+      tl.fromTo(id, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.3 + i * 0.55);
+    });
+    tl.fromTo("#cs-card", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 2.6);
+    // the summary writes itself, a few characters a frame
+    const text = "Follow-up call on an earlier conversation. The customer was busy and asked for an email instead; sales agreed to send it. The call ended politely.";
+    const el = document.querySelector("#cs-text");
+    const p = { n: 0 };
+    tl.fromTo(p, { n: 0 }, { n: text.length, duration: 2.6, ease: "none", onUpdate: () => { el.textContent = text.slice(0, Math.round(p.n)); } }, 3.0);
+    tl.fromTo("#cs-meta", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 5.7);
+    tl.fromTo("#cs-all", { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "power2.in", immediateRender: false }, 7.55);
+    window.__timelines["callsummary"] = tl;
+  </script>
+</template>

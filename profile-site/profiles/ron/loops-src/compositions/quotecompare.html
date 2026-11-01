@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0e0f14; overflow: hidden; font-family: Inter, sans-serif; }
+    #qc-tag { position: absolute; left: 110px; top: 56px; color: #02d2e3; font: 600 30px/1 "JetBrains Mono", monospace; letter-spacing: 0.08em; text-transform: uppercase; z-index: 3; }
+    #qc-view { position: absolute; left: 110px; top: 110px; width: 1200px; height: 850px; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / 0.55); }
+    #qc-paper { position: absolute; left: 0; top: 0; width: 1200px; transform-origin: 0 0; }
+    #qc-paper img { width: 1200px; display: block; }
+    .qc-hl { position: absolute; left: 0; width: 1200px; border: 3px solid #02d2e3; background: rgb(2 210 227 / 0.10); border-radius: 6px; }
+  </style>
+  <div id="root" data-composition-id="quotecompare" data-width="1420" data-height="1016">
+    <div id="qc-tag">quote comparison agent · real report</div>
+    <div id="qc-view">
+      <div id="qc-paper">
+        <img src="assets/qc-page.jpg" alt="">
+        <div id="qc-h1" class="qc-hl" style="top:172px;height:142px"></div>
+        <div id="qc-h2" class="qc-hl" style="top:620px;height:106px"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    gsap.set(["#qc-h1", "#qc-h2"], { opacity: 0 });
+    // read the report the way a customer would: the five companies, then what each one leaves out
+    tl.fromTo("#qc-paper", { y: 0, scale: 1 }, { y: -170, scale: 1.12, duration: 1.2, ease: "power2.inOut" }, 0.6);
+    tl.fromTo("#qc-h1", { opacity: 0 }, { opacity: 1, duration: 0.25, immediateRender: false }, 1.8);
+    tl.fromTo("#qc-h1", { opacity: 1 }, { opacity: 0, duration: 0.2, immediateRender: false }, 3.2);
+    tl.fromTo("#qc-paper", { y: -170, scale: 1.12 }, { y: -640, scale: 1.12, duration: 1.2, ease: "power2.inOut", immediateRender: false }, 3.2);
+    tl.fromTo("#qc-h2", { opacity: 0 }, { opacity: 1, duration: 0.25, immediateRender: false }, 4.4);
+    tl.fromTo("#qc-h2", { opacity: 1 }, { opacity: 0, duration: 0.2, immediateRender: false }, 6.6);
+    tl.fromTo("#qc-paper", { y: -640, scale: 1.12 }, { y: 0, scale: 1, duration: 1.1, ease: "power2.inOut", immediateRender: false }, 6.75);
+    window.__timelines["quotecompare"] = tl;
+  </script>
+</template>

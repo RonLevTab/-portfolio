@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1420, height=1016" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1420px; height: 1016px; overflow: hidden; background: #0e0f14; }
+      #root { position: relative; width: 100%; height: 100%; background: #0e0f14; }
+    </style>
+  </head>
+  <body>
+    <!-- One 8 s loop per project, back to back; each is cut out of the render as its own file. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="96" data-width="1420" data-height="1016">
+      <div id="petaron" data-composition-id="petaron" data-composition-src="compositions/petaron.html" data-start="0" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+      <div id="core" data-composition-id="core" data-composition-src="compositions/core.html" data-start="8" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+      <div id="npec" data-composition-id="npec" data-composition-src="compositions/npec.html" data-start="16" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+      <div id="volume" data-composition-id="volume" data-composition-src="compositions/volume.html" data-start="24" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+      <div id="quotereview" data-composition-id="quotereview" data-composition-src="compositions/quotereview.html" data-start="32" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+      <div id="quotecompare" data-composition-id="quotecompare" data-composition-src="compositions/quotecompare.html" data-start="40" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+      <div id="proofmove" data-composition-id="proofmove" data-composition-src="compositions/proofmove.html" data-start="48" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+      <div id="callsummary" data-composition-id="callsummary" data-composition-src="compositions/callsummary.html" data-start="56" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+      <div id="remark" data-composition-id="remark" data-composition-src="compositions/remark.html" data-start="64" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+      <div id="matching" data-composition-id="matching" data-composition-src="compositions/matching.html" data-start="72" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+      <div id="iris" data-composition-id="iris" data-composition-src="compositions/iris.html" data-start="80" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+      <div id="orli" data-composition-id="orli" data-composition-src="compositions/orli.html" data-start="88" data-duration="8" data-track-index="1" data-track-kind="graphics" data-width="1420" data-height="1016"></div>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
