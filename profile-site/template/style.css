@@ -261,6 +261,10 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .tl-rows--rect .tl-fill { clip-path: none; }
 .tl-rows--rect .tl-slot { top: 0; }
 .tl-rows--rect .tl-slot img, .tl-rows--rect .tl-slot video { height: 100%; }
+/* hover: the frame stays put and the loop leans in slightly, instead of the plate shrinking */
+.tl-rows--rect .tl-plate:hover .tl-fill { inset: 0; }
+.tl-rows--rect .tl-slot img, .tl-rows--rect .tl-slot video { transition: transform var(--duration-plate) var(--ease-plate); }
+.tl-rows--rect .tl-plate:hover .tl-slot img, .tl-rows--rect .tl-plate:hover .tl-slot video { transform: scale(1.03); }
 @media (max-width: 639px) {
   .tl-rows--rect .tl-row .tl-plate { width: 100%; height: auto; aspect-ratio: 1420 / 1016; }
 }
