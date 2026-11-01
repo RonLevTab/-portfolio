@@ -241,15 +241,6 @@
       },
       {
         "frame": "centre",
-        "image": "work/loops/call-summary.jpg",
-        "video": "work/loops/call-summary.mp4",
-        "lead": "Call summary agent.",
-        "copy": "TriGlobal: turns a sales call transcript into a short note, so nobody writes call notes by hand.",
-        "width": 278,
-        "alt": "A call transcript turned into a summary"
-      },
-      {
-        "frame": "centre",
         "image": "work/loops/portal-remark.jpg",
         "video": "work/loops/portal-remark.mp4",
         "lead": "Portal remark agent.",
