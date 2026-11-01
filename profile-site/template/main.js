@@ -1505,6 +1505,7 @@ function timeline() {
   q("#plateClipPath").setAttribute("d", PLATE_CLIP);
   const rowsEl = q("[data-rows]");
   rowsEl.classList.toggle("tl-rows--beside", Boolean(PROFILE.timeline.copyBeside));
+  rowsEl.classList.toggle("tl-rows--rect", PROFILE.timeline.frame === "rect");
   // A plate shows a silent loop (its image is the poster), an image, or a typeset plate.
   const media = (e) => {
     const fit = `style="object-position:${e.position || "50% 50%"}"`;
@@ -1512,13 +1513,14 @@ function timeline() {
     if (e.image) return `<div class="tl-slot"><img src="${asset(e.image)}" width="1420" height="1016" alt="${e.alt}" ${fit}></div>`;
     return `<div class="tl-type" role="img" aria-label="${e.alt}"><span>${e.plate}</span>${e.plateSub ? `<small>${e.plateSub}</small>` : ""}</div>`;
   };
-  const link = (e) => (e.link ? ` <a class="tl-link" href="${e.link.href}" target="_blank" rel="noopener">${e.link.label}<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a>` : "");
+  const link = (e) => (e.links || (e.link ? [e.link] : [])).map((l) => ` <a class="tl-link" href="${l.href}" target="_blank" rel="noopener">${l.label}<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a>`).join("");
+  const rect = PROFILE.timeline.frame === "rect";
   rowsEl.innerHTML = ENTRIES.map((e) => `
     <div class="tl-row tl-row--${e.frame}${e.align ? ` tl-row--${e.align}` : ""}">
       <div class="tl-layer" data-par="plate">
         <div class="tl-plate">
           <div class="tl-fill">${media(e)}</div>
-          <svg class="tl-outline" viewBox="0 0 ${PLATE_VIEW.width} ${PLATE_VIEW.height}" preserveAspectRatio="none" aria-hidden="true"><path d="${PLATE_OUTLINE}" style="fill:none;stroke:var(--timeline-outline)" vector-effect="non-scaling-stroke"/></svg>
+          ${rect ? "" : `<svg class="tl-outline" viewBox="0 0 ${PLATE_VIEW.width} ${PLATE_VIEW.height}" preserveAspectRatio="none" aria-hidden="true"><path d="${PLATE_OUTLINE}" style="fill:none;stroke:var(--timeline-outline)" vector-effect="non-scaling-stroke"/></svg>`}
         </div>
       </div>
       ${e.year ? `<div class="tl-layer tl-layer--year" data-par="plate"><p class="tl-year" data-split="letters" data-text="${e.year}"></p></div>` : ""}
@@ -1571,7 +1573,8 @@ function timeline() {
     const viewH = rail.clientHeight / unit || 1;
     const narrow = innerWidth < 1024;
     // The thread rests on the last entry: its middle, 50 above, measured from the rail's own top.
-    const heights = ENTRIES.map((e) => (e.frame === "centre" ? 462 : 217));
+    // each row's height in design px, measured, so any plate shape keeps the rail's resting point
+    const heights = qa(".tl-row", rowsEl).map((row) => row.offsetHeight / unit);
     const restAt = 169 + heights.slice(0, -1).reduce((t, h) => t + h, 0) + heights[heights.length - 1] / 2 - 50;
     rest = narrow ? restAt - 169 : restAt;
     const size = narrow ? 20 : 9;

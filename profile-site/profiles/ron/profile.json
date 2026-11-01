@@ -210,27 +210,19 @@
         "image": "work/loops/petaron.jpg",
         "video": "work/loops/petaron.mp4",
         "lead": "Petaron.ai.",
-        "copy": "Co-founder. An AI agent reads freight orders from email and PDF, fills the TMS form and shows where every value came from.",
+        "copy": "Co-founder. It started as CORE, a university project for Move Intermodal, and became a business: an AI agent that turns freight orders from email and PDF into TMS orders.",
         "width": 278,
         "alt": "The Petaron review page tracing a value back to the email",
-        "link": {
-          "label": "petaron.ai",
-          "href": "https://petaron.ai"
-        }
-      },
-      {
-        "frame": "side",
-        "align": "left",
-        "image": "work/loops/core.jpg",
-        "video": "work/loops/core.mp4",
-        "lead": "CORE, Move Intermodal.",
-        "copy": "Award-winning team project: an agentic pipeline from order email to Snowflake.",
-        "width": 272,
-        "alt": "Slides from the CORE project deck",
-        "link": {
-          "label": "view the deck",
-          "href": "https://www.canva.com/design/DAG-T61295M/Iu09SRgrISTz0gbiUPG_4A/view"
-        }
+        "links": [
+          {
+            "label": "petaron.ai",
+            "href": "https://petaron.ai"
+          },
+          {
+            "label": "the university deck",
+            "href": "https://www.canva.com/design/DAG-T61295M/Iu09SRgrISTz0gbiUPG_4A/view"
+          }
+        ]
       },
       {
         "frame": "centre",
@@ -242,12 +234,11 @@
         "alt": "Roots segmented in a petri dish, then the simulated robot"
       },
       {
-        "frame": "side",
-        "align": "right",
+        "frame": "centre",
         "image": "work/chatbot.jpg",
         "lead": "Chatbots and SMEs.",
         "copy": "Mixed-methods research on what drives satisfaction with the chatbots SMEs use.",
-        "width": 272,
+        "width": 278,
         "alt": "The research poster on consumer satisfaction with chatbots",
         "link": {
           "label": "view the poster",
@@ -264,13 +255,12 @@
         "alt": "Furniture detected, segmented and measured in an office photo"
       },
       {
-        "frame": "side",
-        "align": "left",
+        "frame": "centre",
         "image": "work/loops/quote-review.jpg",
         "video": "work/loops/quote-review.mp4",
         "lead": "Quote review agent.",
         "copy": "TriGlobal: checks every moving quote a customer uploads, live in production.",
-        "width": 272,
+        "width": 278,
         "alt": "499 quotes reviewed by the agent"
       },
       {
@@ -283,13 +273,12 @@
         "alt": "A real quote comparison report"
       },
       {
-        "frame": "side",
-        "align": "right",
+        "frame": "centre",
         "image": "work/loops/proof-move.jpg",
         "video": "work/loops/proof-move.mp4",
         "lead": "Proof of move agent.",
         "copy": "TriGlobal: checks whether a review photo really proves the move happened.",
-        "width": 272,
+        "width": 278,
         "alt": "The proof of move agent's confusion matrix"
       },
       {
@@ -302,13 +291,12 @@
         "alt": "A call transcript turned into a summary"
       },
       {
-        "frame": "side",
-        "align": "left",
+        "frame": "centre",
         "image": "work/loops/portal-remark.jpg",
         "video": "work/loops/portal-remark.mp4",
         "lead": "Portal remark agent.",
         "copy": "TriGlobal: writes the change log when a partner's regions, destinations or price change.",
-        "width": 272,
+        "width": 278,
         "alt": "A portal remark drafted by the agent"
       },
       {
@@ -321,13 +309,12 @@
         "alt": "Leads recovered and agreement with human corrections"
       },
       {
-        "frame": "side",
-        "align": "right",
+        "frame": "centre",
         "image": "work/loops/iris.jpg",
         "video": "work/loops/iris.mp4",
         "lead": "Iris on the Move.",
         "copy": "Designed, built and deployed irisonthemove.nl.",
-        "width": 272,
+        "width": 278,
         "alt": "The irisonthemove.nl website",
         "link": {
           "label": "visit",
@@ -348,7 +335,8 @@
         }
       }
     ],
-    "copyBeside": true
+    "copyBeside": true,
+    "frame": "rect"
   },
   "paddock": {
     "id": "now",

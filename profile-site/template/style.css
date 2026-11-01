@@ -250,6 +250,20 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .tl-link { pointer-events: auto; display: inline-flex; align-items: center; gap: 0.4em; margin-top: 0.6em; color: var(--accent); font-weight: 700; text-decoration: none; border-bottom: 1px solid currentColor; }
 .tl-link .arrow { width: 0.7em; height: auto; }
 .tl-link:hover { color: var(--foreground-on-dark); }
+/* timeline.frame "rect": a plain frame at the loops' own shape (1420 x 1016), one tall row each,
+   the rows above the rail so the thread passes behind the plates */
+.tl-rows--rect { z-index: 11; }
+@media (min-width: 640px) {
+  .tl-rows--rect .tl-row--centre { height: 39cqw; }
+  .tl-rows--rect .tl-row--centre .tl-plate { top: calc((100% - 35.2778cqw) / 2); bottom: auto; height: 35.2778cqw; }
+}
+.tl-rows--rect .tl-plate { box-shadow: 0 0 0 1px var(--timeline-outline); background: var(--surface-black); }
+.tl-rows--rect .tl-fill { clip-path: none; }
+.tl-rows--rect .tl-slot { top: 0; }
+.tl-rows--rect .tl-slot img, .tl-rows--rect .tl-slot video { height: 100%; }
+@media (max-width: 639px) {
+  .tl-rows--rect .tl-row .tl-plate { width: 100%; height: auto; aspect-ratio: 1420 / 1016; }
+}
 .tl-outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tl-year { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.95; color: var(--accent); font-size: max(2.5cqw, var(--year-min, 0px)); }
 .tl-year .tx { column-gap: 0; }
