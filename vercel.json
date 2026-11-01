@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo no install, the site is prebuilt",
+  "buildCommand": "echo no build, the site is profile-site/dist/ron",
+  "outputDirectory": "profile-site/dist/ron"
+}

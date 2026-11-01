@@ -5,6 +5,13 @@ DEPLOYMENT GUIDE - Ron Lev Tabuchov Portfolio
 The live site, https://www.ronlevtab.com, is hosted on VERCEL and deploys
 straight from GitHub. There is nothing to build or upload by hand.
 
+SINCE NOVEMBER 2026 THE LIVE SITE IS THE PROFILE PAGE, NOT THE REACT APP.
+vercel.json tells Vercel to serve profile-site/dist/ron as it is (no install,
+no build). To change it: edit profile-site/profiles/ron/profile.json (or the
+template), run "python build.py" in profile-site/, commit the rebuilt dist/
+and push master. The React app below (src/, npm start) is the previous site,
+kept in the repo; deleting vercel.json brings it back on the next push.
+
     GitHub repo:   github.com/RonLevTab/-portfolio
     Branch:        master
     Live site:     https://www.ronlevtab.com
