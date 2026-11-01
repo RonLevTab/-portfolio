@@ -277,6 +277,14 @@ html.is-locked { position: relative; overflow: hidden; height: 100%; }
 .trailer em { font-style: normal; color: var(--foreground-muted); }
 .socials { display: none; justify-self: end; gap: 2rem; font-size: var(--type-body); text-transform: uppercase; }
 @media (min-width: 640px) { .trailer, .socials { display: flex; } }
+
+/* A slide deck the trailer opens over the page (a local href): the deck page draws its own bar */
+.deck { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
+.deck::backdrop { background: rgb(9 10 11 / 0.82); backdrop-filter: blur(8px); }
+.deck[open] { animation: deck-in var(--duration-normal) var(--ease-entrance); }
+.deck iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
+@keyframes deck-in { from { opacity: 0; transform: scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .deck[open] { animation: none; } }
 @media (min-width: 1280px) { .socials { gap: 3.6875rem; } }
 
 /* chamfered call to action, hero */
@@ -619,7 +627,7 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
           </div>
 
           <div class="actions" data-actions>
-            <a class="trailer" href="/trailer" target="_blank" rel="noopener"><img src="https://storage.getlayers.ai/assets/kimi-04a9449ab2/hero/ui/play-button.svg" width="32" height="32" alt=""><span><b>watch trailer</b><em>01:26</em></span></a>
+            <a class="trailer" href="/trailer"><img src="https://storage.getlayers.ai/assets/kimi-04a9449ab2/hero/ui/play-button.svg" width="32" height="32" alt=""><span><b>watch trailer</b><em>01:26</em></span></a>
             <a class="cta" href="/driver/kimi-antonelli">
               <svg class="cta__frame" viewBox="0 0 220 50" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M220 42L212.932 50H0V0H220V42Z" fill="#0E0F14"/>
@@ -4939,11 +4947,35 @@ function footer() {
 }
 
 /* ============================================================
+   The pitch — a local deck the hero trailer opens over the page
+   ============================================================ */
+function deckPopup() {
+  const link = q("[data-deck]");
+  const dialog = q("[data-deck-dialog]");
+  if (!link || !dialog || typeof dialog.showModal !== "function") return;
+  const frame = q("iframe", dialog);
+  const close = () => dialog.open && dialog.close();
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    // loaded on first open only, then kept, so a second open lands where the visitor left off
+    if (!frame.src) frame.src = `${link.getAttribute("href")}?embed`;
+    dialog.showModal();
+    lenis?.stop();
+    frame.addEventListener("load", () => frame.contentWindow?.focus(), { once: true });
+    frame.contentWindow?.focus();
+  });
+  dialog.addEventListener("close", () => { lenis?.start(); link.focus(); });
+  // "go back" and Escape inside the deck
+  addEventListener("message", (e) => { if (e.source === frame.contentWindow && e.data?.type === "pitch:close") close(); });
+}
+
+/* ============================================================
    Boot
    ============================================================ */
 qa("[data-dissolve]").forEach(dissolve);
 qa("[data-contours]").forEach(contours);
 menuSheet();
+deckPopup();
 const entrance = heroEntrance();
 let sceneHandle = null;
 const ready = veil(() => {

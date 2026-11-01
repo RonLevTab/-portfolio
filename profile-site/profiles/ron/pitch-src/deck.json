@@ -1,0 +1,20 @@
+{
+  "v": 4,
+  "createdOnFiles": { "v": 1, "at": "2026-11-01T12:00:00Z" },
+  "lists": "css",
+  "title": "Petaron pitch, Relay",
+  "order": ["cover", "problem", "solution", "how", "reads", "matches", "approve", "flows", "where", "team", "thanks"],
+  "sections": {
+    "s1": { "description": "Why order entry is still done by hand", "start": "cover" },
+    "s2": { "description": "What Petaron does and how it works", "start": "solution" },
+    "s3": { "description": "The product, feature by feature", "start": "reads" },
+    "s4": { "description": "Built for real order flows", "start": "flows" },
+    "s5": { "description": "Where we are and who we are", "start": "where" }
+  },
+  "faces": {
+    "space-grotesk": { "family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap" },
+    "inter": { "family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" },
+    "ibm-plex-sans": { "family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300&display=swap" }
+  },
+  "designSystems": []
+}

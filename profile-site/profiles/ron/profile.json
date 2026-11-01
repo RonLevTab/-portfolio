@@ -126,7 +126,8 @@
     "trailer": {
       "label": "see the pitch",
       "sub": "agentic order entry",
-      "href": "https://claude.ai/artifact/DGGWtrVmkdQpptJEC4xeXZ",
+      "href": "assets/pitch/index.html",
+      "deck": true,
       "icon": "play-button.svg"
     },
     "cta": {

@@ -1744,11 +1744,35 @@ function footer() {
 }
 
 /* ============================================================
+   The pitch — a local deck the hero trailer opens over the page
+   ============================================================ */
+function deckPopup() {
+  const link = q("[data-deck]");
+  const dialog = q("[data-deck-dialog]");
+  if (!link || !dialog || typeof dialog.showModal !== "function") return;
+  const frame = q("iframe", dialog);
+  const close = () => dialog.open && dialog.close();
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    // loaded on first open only, then kept, so a second open lands where the visitor left off
+    if (!frame.src) frame.src = `${link.getAttribute("href")}?embed`;
+    dialog.showModal();
+    lenis?.stop();
+    frame.addEventListener("load", () => frame.contentWindow?.focus(), { once: true });
+    frame.contentWindow?.focus();
+  });
+  dialog.addEventListener("close", () => { lenis?.start(); link.focus(); });
+  // "go back" and Escape inside the deck
+  addEventListener("message", (e) => { if (e.source === frame.contentWindow && e.data?.type === "pitch:close") close(); });
+}
+
+/* ============================================================
    Boot
    ============================================================ */
 qa("[data-dissolve]").forEach(dissolve);
 qa("[data-contours]").forEach(contours);
 menuSheet();
+deckPopup();
 const entrance = heroEntrance();
 let sceneHandle = null;
 const ready = veil(() => {

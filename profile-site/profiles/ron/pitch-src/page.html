@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petaron pitch</title>
+<meta name="description" content="Petaron: an AI agent that turns freight orders from email into TMS orders, and a person approves each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{{FONTS}}">
+<style>
+  :root { --ink: #11130f; --page: #e9eae4; --lime: #c7f23c; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: var(--page); color: var(--ink); font-family: Inter, Arial, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
+
+  .stage { position: fixed; inset: 0 0 72px 0; display: grid; place-items: center; }
+  .frame { position: relative; width: 1920px; height: 1080px; transform-origin: center; border-radius: 25px; overflow: hidden;
+           box-shadow: 0 30px 80px -40px rgb(17 19 15 / 0.45), 0 0 0 1px rgb(17 19 15 / 0.06); }
+
+  /* the slide format: every slide 1920x1080, pinned children against it, divs flex columns unless told */
+  .slide { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, Arial, sans-serif; color: var(--ink);
+           opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; }
+  .slide.on { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+  .slide div:not([style*="display"]) { display: flex; flex-direction: column; }
+  /* the editor paints flow content as one layer over the pinned backdrops listed before it;
+     in plain CSS a pinned box paints over static content, so flow children are lifted in order */
+  .slide > :not([style*="absolute"]) { position: relative; }
+  .slide h1, .slide h2, .slide h3 { font-weight: 600; }
+  .slide img, .slide svg { display: block; flex: none; }
+  .slide a { color: inherit; text-decoration: none; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; height: 72px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 0 24px; }
+  .back, .dl { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 25px; font: 500 14px Inter, Arial, sans-serif; text-decoration: none; cursor: pointer; }
+  .back { justify-self: start; color: var(--ink); background: none; border: 1px solid rgb(17 19 15 / 0.12); }
+  .back:hover { background: rgb(17 19 15 / 0.06); }
+  .dl { justify-self: end; color: var(--ink); background: #fbfbf9; border: 1px solid rgb(17 19 15 / 0.12); transition: background .3s ease, box-shadow .3s ease, border-color .3s ease; }
+  .dl:hover, .dl.end { background: var(--lime); border-color: var(--lime); }
+  .dl.end { box-shadow: 0 0 0 6px rgb(199 242 60 / 0.3), 0 0 32px rgb(199 242 60 / 0.55); }
+  /* inside the portfolio's pop-up: the page is see-through over the dark backdrop */
+  .embed body { background: transparent; }
+  .embed .back, .embed .count { color: #f0f1ec; }
+  .embed .back { border-color: rgb(240 241 236 / 0.25); }
+  .embed .back:hover { background: rgb(240 241 236 / 0.1); }
+  .nav { display: flex; align-items: center; gap: 12px; }
+  .nav button { width: 44px; height: 44px; border-radius: 25px; border: 1px solid rgb(17 19 15 / 0.12); background: #fbfbf9; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .nav button:hover { background: var(--lime); border-color: var(--lime); }
+  .nav button:disabled { opacity: .35; cursor: default; background: #fbfbf9; border-color: rgb(17 19 15 / 0.12); }
+  .count { font: 500 14px 'Space Grotesk', Arial, sans-serif; min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+  .progress { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--lime); transition: width .45s ease; }
+  @media (max-width: 640px) { .back span, .dl span { display: none; } .back, .dl { padding: 0 13px; } .stage { inset: 0 0 64px 0; } .bar { height: 64px; padding: 0 12px; } .frame { border-radius: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .slide, .slide.on, .progress { transition: none; } }
+</style>
+</head>
+<body>
+<main class="stage" aria-roledescription="slide deck" aria-label="Petaron pitch">
+  <div class="frame" id="frame">
+{{SLIDES}}
+  </div>
+</main>
+<nav class="bar" aria-label="Slides">
+  <button class="back" id="back" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>go back</span></button>
+  <div class="nav">
+    <button id="prev" type="button" aria-label="Previous slide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <span class="count" id="count" aria-live="polite">1 / {{COUNT}}</span>
+    <button id="next" type="button" aria-label="Next slide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <a class="dl" id="dl" href="petaron-pitch.pdf" download="Petaron pitch.pdf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>download PDF</span></a>
+</nav>
+<div class="progress" id="progress"></div>
+<script>
+(() => {
+  const frame = document.getElementById("frame");
+  const slides = [...frame.querySelectorAll(".slide")];
+  const stage = document.querySelector(".stage");
+  const count = document.getElementById("count");
+  const progress = document.getElementById("progress");
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  const dl = document.getElementById("dl");
+  // opened inside the portfolio's pop-up: "go back" and Escape close the pop-up instead of leaving
+  const embedded = new URLSearchParams(location.search).has("embed") && parent !== window;
+  if (embedded) document.documentElement.classList.add("embed");
+  const leave = () => (embedded ? parent.postMessage({ type: "pitch:close" }, "*") : (location.href = "../../#projects"));
+  document.getElementById("back").addEventListener("click", leave);
+  let i = Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), slides.length - 1);
+
+  function fit() {
+    const r = stage.getBoundingClientRect();
+    const pad = innerWidth < 640 ? 12 : 32;
+    const s = Math.min((r.width - pad * 2) / 1920, (r.height - pad * 2) / 1080);
+    frame.style.transform = `scale(${s})`;
+    frame.style.margin = `${(1080 * s - 1080) / 2}px ${(1920 * s - 1920) / 2}px`;
+  }
+
+  function show(n) {
+    i = Math.min(Math.max(n, 0), slides.length - 1);
+    slides.forEach((el, k) => {
+      el.classList.toggle("on", k === i);
+      el.setAttribute("aria-hidden", k === i ? "false" : "true");
+    });
+    count.textContent = `${i + 1} / ${slides.length}`;
+    progress.style.width = `${((i + 1) / slides.length) * 100}%`;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    dl.classList.toggle("end", i === slides.length - 1);
+    history.replaceState(null, "", `#${i + 1}`);
+  }
+
+  prev.addEventListener("click", () => show(i - 1));
+  next.addEventListener("click", () => show(i + 1));
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "Escape") leave();
+  });
+  // a tap on the slide: right side forward, left side back; links on the slide still work
+  frame.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    const r = frame.getBoundingClientRect();
+    show(e.clientX - r.left > r.width / 3 ? i + 1 : i - 1);
+  });
+  let x0 = null;
+  frame.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  frame.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) { show(dx < 0 ? i + 1 : i - 1); e.preventDefault(); }
+    x0 = null;
+  });
+
+  addEventListener("resize", fit);
+  fit();
+  show(i);
+})();
+</script>
+</body>
+</html>

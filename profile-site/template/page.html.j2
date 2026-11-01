@@ -88,7 +88,7 @@
           </div>
 
           <div class="actions" data-actions>
-            <a class="trailer" href="{{ p.hero.trailer.href }}" target="_blank" rel="noopener"><img src="{{ a(p.hero.trailer.icon) }}" width="32" height="32" alt=""><span><b>{{ p.hero.trailer.label }}</b><em>{{ p.hero.trailer.sub }}</em></span></a>
+            <a class="trailer" href="{{ p.hero.trailer.href }}"{% if p.hero.trailer.deck %} data-deck{% elif p.hero.trailer.href.startswith("http") %} target="_blank" rel="noopener"{% endif %}><img src="{{ a(p.hero.trailer.icon) }}" width="32" height="32" alt=""><span><b>{{ p.hero.trailer.label }}</b><em>{{ p.hero.trailer.sub }}</em></span></a>
             <a class="cta" href="{{ p.hero.cta.href }}">
               <svg class="cta__frame" viewBox="0 0 220 50" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M220 42L212.932 50H0V0H220V42Z" fill="#0E0F14"/>
@@ -233,7 +233,8 @@
   setTimeout(function () { if (!window.__kimiReady) fail("timeout"); }, 12000);
 })();
 </script>
-<script type="module" onerror="window.__kimiFail && window.__kimiFail()">
+{% if p.hero.trailer.deck %}<dialog class="deck" data-deck-dialog aria-label="{{ p.hero.trailer.label }}"><iframe title="{{ p.hero.trailer.label }}" allow="fullscreen"></iframe></dialog>
+{% endif %}<script type="module" onerror="window.__kimiFail && window.__kimiFail()">
 const PROFILE = {{ profile_json }};
 {{ script }}
 </script>
