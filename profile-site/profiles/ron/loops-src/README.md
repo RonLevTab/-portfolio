@@ -8,5 +8,4 @@ The silent 8 s loops on Ron's projects plates, made with HyperFrames: one scene 
     python split_loops.py                            # one loop + poster per project into assets/work/loops
 
 `prep_assets.py` rebuilt `assets/` from the sources (the BUAS repos, the Canva deck, the live sites);
-its paths point at Ron's machine. `split_loops.py` reads the film from the scratch path it was made in:
-point `FILM` at `renders/loops.mp4` here before running it again.
+its paths point at Ron's machine.

@@ -2,8 +2,8 @@
 import subprocess
 from pathlib import Path
 
-FILM = Path(__file__).resolve().parent.parent / "proj/loops/renders/loops.mp4"
-OUT = Path(r"C:\Users\ronle\Desktop\BUAS\Linkdin\Portfolio\portfolio-profiles\profile-site\profiles\ron\assets\work\loops")
+FILM = Path(__file__).resolve().parent / "renders/loops.mp4"
+OUT = Path(__file__).resolve().parent.parent / "assets/work/loops"
 OUT.mkdir(parents=True, exist_ok=True)
 # (site name, second within its 8 s slot that makes the best still)
 SCENES = [("petaron", 2.4), ("core", 0.8), ("npec", 2.2), ("volume", 6.5), ("quote-review", 4), ("quote-compare", 0.8),
