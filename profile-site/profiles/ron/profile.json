@@ -210,19 +210,13 @@
         "image": "work/loops/petaron.jpg",
         "video": "work/loops/petaron.mp4",
         "lead": "Petaron.ai.",
-        "copy": "Co-founder. It started as CORE, a university project for Move Intermodal, and became a business: an AI agent that turns freight orders from email and PDF into TMS orders.",
+        "copy": "Co-founder. It started as a university project and became a business: an AI agent that turns freight orders from email and PDF into TMS orders.",
         "width": 278,
         "alt": "The Petaron review page tracing a value back to the email",
-        "links": [
-          {
-            "label": "petaron.ai",
-            "href": "https://petaron.ai"
-          },
-          {
-            "label": "the university deck",
-            "href": "https://www.canva.com/design/DAG-T61295M/Iu09SRgrISTz0gbiUPG_4A/view"
-          }
-        ]
+        "link": {
+          "label": "petaron.ai",
+          "href": "https://petaron.ai"
+        }
       },
       {
         "frame": "centre",
