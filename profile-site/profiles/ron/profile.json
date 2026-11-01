@@ -321,9 +321,9 @@
         "image": "work/loops/orli.jpg",
         "video": "work/loops/orli.mp4",
         "lead": "Orli Clinic.",
-        "copy": "Designed, built and deployed orliclinic.com: booking in one click.",
+        "copy": "Product and build: patient self-booking for clinics. A booking widget, a staff panel and an AI agent that answers and books from the clinic's own calendar.",
         "width": 278,
-        "alt": "The orliclinic.com website",
+        "alt": "Orli, patient self-booking for clinics",
         "link": {
           "label": "visit",
           "href": "https://orliclinic.com"
@@ -421,6 +421,10 @@
   "footer": {
     "id": "contact",
     "heading": "let's build|together",
+    "note": {
+      "statement": "I build AI agents that do the busywork, so people can make the call.",
+      "line": "Have a role, a project or an idea in data and AI? Send me a line, I read every one."
+    },
     "copyright": "© 2026 Ron Lev Tabuchov. All rights reserved.",
     "cta": {
       "label": "email me",

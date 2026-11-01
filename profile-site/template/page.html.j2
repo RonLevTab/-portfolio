@@ -207,6 +207,7 @@
       {% endfor %}
     </ul>
   </nav>
+  {% if p.footer.note %}<div class="foot__note" data-foot-row><p class="foot__statement">{{ p.footer.note.statement }}</p><p class="foot__line">{{ p.footer.note.line }}</p></div>{% endif %}
   <p class="foot__copy" data-foot-row>{{ p.footer.copyright }}</p>
   <a class="foot__cta chamfer chamfer--hollow" href="{{ p.footer.cta.href }}" data-foot-row>
     <svg class="chamfer__frame" viewBox="0 0 275 50" preserveAspectRatio="none" aria-hidden="true">

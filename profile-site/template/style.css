@@ -384,6 +384,11 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
   .foot__nav .arrow { display: block; width: 18px; height: 14px; color: var(--accent); }
 }
 .foot__copy, .foot__cta, .foot__social { position: absolute; z-index: 20; opacity: 0; }
+/* an optional statement in the panel's empty middle (from 1024px: below that the nav needs the width) */
+.foot__note { position: absolute; z-index: 20; left: 50%; top: 50%; translate: -50% -50%; width: 40cqw; display: none; flex-direction: column; align-items: center; gap: 1.6667cqw; text-align: center; opacity: 0; }
+@media (min-width: 1024px) { .foot__note { display: flex; } }
+.foot__statement { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.95; font-size: 3.3333cqw; color: var(--foreground-on-dark); text-wrap: balance; }
+.foot__line { max-width: 30cqw; font-size: max(1.1111cqw, var(--type-min, 0px)); line-height: 1.4; color: var(--foreground-on-dark-muted); text-wrap: balance; }
 .foot__copy { left: var(--G); bottom: max(2.2222cqw, var(--foot-bottom-min, 0px)); width: max(max(15.2778cqw, var(--type-min, 0px)), var(--foot-copy-min, 0px)); font-size: max(0.9722cqw, var(--type-min, 0px)); text-transform: uppercase; line-height: 1.1; color: var(--foreground-on-dark-faint); }
 .foot__cta { left: var(--cta-left, 40.4861cqw); bottom: var(--cta-bottom, max(2.2222cqw, var(--foot-bottom-min, 0px))); translate: var(--cta-shift, 0) 0; }
 .foot__social { right: var(--social-right, var(--G)); left: var(--social-left, auto); bottom: var(--social-bottom, max(2.2222cqw, var(--foot-bottom-min, 0px))); width: var(--social-min-w, max(14.3056cqw, var(--type-min, 0px))); display: flex; justify-content: space-between; gap: 1.5rem; font-size: max(0.9722cqw, var(--type-min, 0px)); text-transform: uppercase; color: var(--foreground-on-dark); }
