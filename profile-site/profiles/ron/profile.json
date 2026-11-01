@@ -140,25 +140,26 @@
   "season": {
     "id": "work",
     "heading": "the work|so far",
-    "intro": "From Python and data analysis to reinforcement learning, each step built on the last.",
+    "intro": "A full cycle: from Python and data analysis to AI agents, and back to the basics with every new project.",
     "badge": [
       "AI",
       "/ live"
     ],
     "map": {
       "type": "network",
+      "closed": true,
       "nodes": [
-        {"x": 270, "y": 720, "label": "python", "side": "bottom"},
-        {"x": 355, "y": 600, "label": "data analysis", "side": "top"},
-        {"x": 440, "y": 650, "label": "dashboarding", "side": "bottom"},
-        {"x": 525, "y": 530, "label": "data storytelling", "side": "top"},
-        {"x": 610, "y": 580, "label": "nlp research", "side": "bottom"},
-        {"x": 695, "y": 460, "label": "machine learning", "side": "top"},
-        {"x": 780, "y": 510, "label": "neural networks", "side": "bottom"},
-        {"x": 865, "y": 390, "label": "computer vision", "side": "top"},
-        {"x": 950, "y": 440, "label": "ai agents", "side": "bottom", "hub": true},
-        {"x": 1035, "y": 320, "label": "robotics ai", "side": "left"},
-        {"x": 1120, "y": 200, "label": "reinforcement learning", "side": "left"}
+        {"x": 468, "y": 400, "label": "python", "side": "left"},
+        {"x": 530, "y": 292, "label": "data analysis", "side": "left"},
+        {"x": 593, "y": 183, "label": "dashboarding", "side": "left"},
+        {"x": 718, "y": 183, "label": "data storytelling", "side": "top"},
+        {"x": 843, "y": 183, "label": "nlp research", "side": "right"},
+        {"x": 906, "y": 292, "label": "machine learning", "side": "right"},
+        {"x": 968, "y": 400, "label": "neural networks", "side": "right"},
+        {"x": 906, "y": 508, "label": "computer vision", "side": "right"},
+        {"x": 843, "y": 617, "label": "robotics ai", "side": "right"},
+        {"x": 718, "y": 617, "label": "reinforcement learning", "side": "bottom"},
+        {"x": 593, "y": 617, "label": "ai agents", "side": "left", "hub": true}
       ],
       "dots": "field"
     },

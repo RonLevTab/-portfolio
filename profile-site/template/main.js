@@ -902,7 +902,8 @@ const mixRgb = (a, b, t) => [
  */
 function routeFor(spec) {
   if (!spec || spec.type !== "network") return { path: CIRCUIT_PATH, markers: CIRCUIT_MARKERS, network: null };
-  const nodes = spec.nodes;
+  // closed: the run goes on from the last node back to the first, one full cycle
+  const nodes = spec.closed ? [...spec.nodes, spec.nodes[0]] : spec.nodes;
   const path = [[nodes[0].x, nodes[0].y]];
   const markers = [];
   let d = 0;
@@ -921,9 +922,10 @@ function routeFor(spec) {
 /** A network in the map's own units: the base line, its lap-masked accent copy, the nodes and labels. */
 function networkSvg(network) {
   const pts = network.nodes.map((n) => artboardToMap(n.x, n.y));
-  const d = `M${pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L")}`;
+  const run = network.closed ? [...pts, pts[0]] : pts;
+  const d = `M${run.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L")}`;
   let length = 0;
-  for (let i = 1; i < pts.length; i += 1) length += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  for (let i = 1; i < run.length; i += 1) length += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
   const OFFSET = { top: [0, -40], bottom: [0, 58], left: [-34, 8], right: [34, 8] };
   const nodes = network.nodes.map((n, i) => {
     const [x, y] = pts[i];
@@ -1408,6 +1410,16 @@ function season() {
   const TRACK_BOX = (() => {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const [x, y] of route.path) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    // a network's labels sit outside its nodes: the box takes them in, so filling the width keeps them on screen
+    // (a label is 24 map units, about 9.5 stage units a character with its tracking)
+    for (const n of route.network?.nodes || []) {
+      const w = n.label.length * 9.5 + 20;
+      if (n.side === "left") x0 = Math.min(x0, n.x - w);
+      else if (n.side === "right") x1 = Math.max(x1, n.x + w);
+      else { x0 = Math.min(x0, n.x - w / 2); x1 = Math.max(x1, n.x + w / 2); }
+      if (n.side === "bottom") y1 = Math.max(y1, n.y + 40);
+      if (n.side === "top" || !n.side) y0 = Math.min(y0, n.y - 30);
+    }
     return { x: x0 - 46, y: y0 - 46, width: x1 - x0 + 92, height: y1 - y0 + 92 };
   })();
   const fit = () => {
@@ -1421,7 +1433,8 @@ function season() {
     } else {
       s = w / TRACK_BOX.width;
       tx = w / 2 - (TRACK_BOX.x + TRACK_BOX.width / 2) * s;
-      ty = h / 2 - (TRACK_BOX.y + TRACK_BOX.height / 2) * s;
+      // a network sits low, under the copy at the top of the block
+      ty = h * (route.network ? 0.62 : 0.5) - (TRACK_BOX.y + TRACK_BOX.height / 2) * s;
     }
     stage.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
   };
