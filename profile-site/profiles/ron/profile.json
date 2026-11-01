@@ -23,8 +23,8 @@
       "href": "#work"
     },
     {
-      "label": "journey",
-      "href": "#journey"
+      "label": "projects",
+      "href": "#projects"
     },
     {
       "label": "now",
@@ -214,74 +214,71 @@
     }
   },
   "timeline": {
-    "id": "journey",
-    "heading": "from officer|to founder",
+    "id": "projects",
+    "heading": "selected|projects",
     "entries": [
-      {
-        "year": "2014",
-        "frame": "centre",
-        "plate": "IDF",
-        "plateSub": "combat officer, 2014 to 2018",
-        "lead": "Leading from the front.",
-        "copy": "Search and Rescue Combat Officer in the Israel Defense Forces: led platoons after Officers Course and trained soldiers and officers.",
-        "width": 272,
-        "alt": "Israel Defense Forces, 2014 to 2018"
-      },
-      {
-        "year": "2020",
-        "frame": "side",
-        "align": "right",
-        "plate": "Breda",
-        "plateSub": "head cashier, zara",
-        "alt": "Breda, head cashier at Zara, 2020 to 2023"
-      },
-      {
-        "year": "2023",
-        "frame": "centre",
-        "image": "portrait.jpg",
-        "position": "50% 22%",
-        "lead": "Data, from Year 1.",
-        "copy": "Started the BSc Data Science & AI at Breda University of Applied Sciences, and joined the Degree Programme Committee in the first year.",
-        "width": 278,
-        "alt": "Ron Lev Tabuchov"
-      },
-      {
-        "year": "2024",
-        "frame": "side",
-        "align": "left",
-        "plate": "Top 6",
-        "plateSub": "business ideas, buas",
-        "alt": "Top 6 Business Ideas award, 2024"
-      },
       {
         "year": "2025",
         "frame": "centre",
         "image": "work/petaron.jpg",
         "position": "0% 0%",
         "lead": "Petaron.ai.",
-        "copy": "Co-founded Petaron.ai: an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.",
+        "copy": "Co-founder. An AI agent that turns freight emails into TMS-ready orders.",
         "width": 278,
         "alt": "The petaron.ai home page"
+      },
+      {
+        "year": "2025",
+        "frame": "side",
+        "align": "left",
+        "image": "work/core.jpg",
+        "lead": "CORE, Move Intermodal.",
+        "copy": "Team project: email orders into Snowflake through OCR and an LLM. Two awards.",
+        "width": 272,
+        "alt": "The CORE agent pipeline graph"
+      },
+      {
+        "year": "2026",
+        "frame": "centre",
+        "image": "work/volume.jpg",
+        "lead": "Volume from one photo.",
+        "copy": "TriGlobal: four vision models measure the furniture in a photo.",
+        "width": 278,
+        "alt": "Furniture detected and measured in an office photo"
       },
       {
         "year": "2026",
         "frame": "side",
         "align": "right",
+        "image": "work/quote-review.jpg",
+        "lead": "Quote review agent.",
+        "copy": "TriGlobal: an LLM agent that checked 499 moving quotes in production.",
+        "width": 272,
+        "alt": "499 quotes reviewed by the agent"
+      },
+      {
+        "year": "2026",
+        "frame": "centre",
         "image": "work/iris.jpg",
         "position": "0% 0%",
+        "lead": "Iris on the Move.",
+        "copy": "Designed, built and deployed irisonthemove.nl.",
+        "width": 278,
         "alt": "The irisonthemove.nl home page"
       },
       {
-        "year": "now",
-        "frame": "centre",
-        "plate": "Building",
-        "plateSub": "petaron.ai, bsc class of 2027",
-        "lead": "Agents that do real work.",
-        "copy": "After an AI internship at TriGlobal, building Petaron.ai and finishing the BSc, class of 2027.",
-        "width": 284,
-        "alt": "Building Petaron.ai, BSc class of 2027"
+        "year": "2026",
+        "frame": "side",
+        "align": "left",
+        "image": "work/orli.jpg",
+        "position": "0% 0%",
+        "lead": "Orli Clinic.",
+        "copy": "Designed, built and deployed orliclinic.com: booking in one click.",
+        "width": 272,
+        "alt": "The orliclinic.com home page"
       }
-    ]
+    ],
+    "copyBeside": true
   },
   "paddock": {
     "id": "now",

@@ -376,6 +376,11 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .tl-year .tx { column-gap: 0; }
 .tl-copy { position: absolute; left: 70.8333cqw; top: 50%; transform: translateY(-50%); z-index: 20; text-transform: uppercase; line-height: 1.1; color: var(--foreground-on-dark); font-size: max(1.25cqw, var(--copy-min-size, 0px)); width: min(max(var(--cw), var(--copy-min-w, 0px)), var(--copy-max-w, 100vw)); opacity: 0; }
 .tl-copy b { font-weight: 700; }
+/* timeline.copyBeside: the copy starts past a centre plate instead of over its edge; a right side plate takes its copy on the left */
+@media (min-width: 640px) {
+  .tl-rows--beside .tl-row--centre .tl-copy, .tl-rows--beside .tl-row--left .tl-copy { left: 76.3889cqw; --copy-max-w: calc(100cqw - 76.3889cqw - var(--gutter)); }
+  .tl-rows--beside .tl-row--right .tl-copy { left: var(--gutter); }
+}
 @media (max-width: 639px) {
   .tl-wrap { display: flex; flex-direction: column; gap: 2.5rem; padding: calc(var(--top-pad) + var(--top-pad-extra, 0px)) var(--gutter) 0; }
   .tl-rows { display: flex; flex-direction: column; gap: 2.5rem; }
@@ -4643,6 +4648,7 @@ function timeline() {
   const section = q("[data-timeline]");
   q("#plateClipPath").setAttribute("d", PLATE_CLIP);
   const rowsEl = q("[data-rows]");
+  rowsEl.classList.toggle("tl-rows--beside", Boolean(PROFILE.timeline.copyBeside));
   rowsEl.innerHTML = ENTRIES.map((e) => `
     <div class="tl-row tl-row--${e.frame}${e.align ? ` tl-row--${e.align}` : ""}">
       <div class="tl-layer" data-par="plate">

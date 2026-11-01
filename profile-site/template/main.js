@@ -1480,6 +1480,7 @@ function timeline() {
   const section = q("[data-timeline]");
   q("#plateClipPath").setAttribute("d", PLATE_CLIP);
   const rowsEl = q("[data-rows]");
+  rowsEl.classList.toggle("tl-rows--beside", Boolean(PROFILE.timeline.copyBeside));
   rowsEl.innerHTML = ENTRIES.map((e) => `
     <div class="tl-row tl-row--${e.frame}${e.align ? ` tl-row--${e.align}` : ""}">
       <div class="tl-layer" data-par="plate">
