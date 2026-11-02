@@ -265,11 +265,10 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .tl-plate { transition: filter var(--duration-plate) var(--ease-plate); }
 .tl-row--centre { height: 32.0833cqw; }
 .tl-row--side { height: 15.0694cqw; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  /* the other projects step back: their frames darken but stay solid, so the rail behind never shows through; their copy fades */
-  .tl-rows:has(.tl-plate:hover) .tl-row:not(:has(.tl-plate:hover)) .tl-plate { filter: brightness(0.3); }
-  .tl-rows:has(.tl-plate:hover) .tl-row:not(:has(.tl-plate:hover)) > :not(:has(.tl-plate)) { opacity: 0.3; }
-}
+/* the spotlight (set in main.js): the project being read keeps its colour; the others go grey
+   and dark but stay solid, so the rail behind never shows through, and their copy fades */
+.tl-rows.has-spot .tl-row:not(.is-spot) .tl-plate { filter: grayscale(1) brightness(0.4); }
+.tl-rows.has-spot .tl-row:not(.is-spot) > :not(:has(.tl-plate)) { opacity: 0.3; }
 .tl-layer { position: absolute; left: 0; right: 0; height: 100%; top: var(--py, 0px); pointer-events: none; }
 .tl-plate { position: absolute; top: 0; bottom: 0; pointer-events: auto; }
 .tl-row--centre .tl-plate { width: 49.3056cqw; left: 50%; transform: translateX(-50%); }

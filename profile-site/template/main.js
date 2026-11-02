@@ -1577,6 +1577,31 @@ function timeline() {
   }, { threshold: 0.2 });
   qa(".tl-slot video", rowsEl).forEach((v) => playing.observe(v));
 
+  // The spotlight: the project at the middle of the screen keeps its colour, the others go grey
+  // and their copy fades. A project under the mouse or holding keyboard focus takes the spotlight
+  // while it does. Nothing greys out until the first project has reached the middle.
+  const rowEls = qa(".tl-row", rowsEl);
+  let inView = null;
+  let pointed = null;
+  const spotlight = () => {
+    const lit = pointed || inView;
+    rowsEl.classList.toggle("has-spot", Boolean(lit));
+    for (const row of rowEls) row.classList.toggle("is-spot", row === lit);
+  };
+  // a thin band across the middle of the screen: the row crossing it is the one being read
+  const band = new IntersectionObserver((seen) => {
+    for (const { target, isIntersecting } of seen) if (isIntersecting) inView = target;
+    spotlight();
+  }, { rootMargin: "-45% 0px -45% 0px" });
+  for (const row of rowEls) {
+    band.observe(row);
+    const plate = q(".tl-plate", row);
+    plate.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { pointed = row; spotlight(); } });
+    plate.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && pointed === row) { pointed = null; spotlight(); } });
+    row.addEventListener("focusin", () => { pointed = row; spotlight(); });
+    row.addEventListener("focusout", () => { if (pointed === row) { pointed = null; spotlight(); } });
+  }
+
   qa(".tl-row", rowsEl).forEach((row, index) => {
     const entry = ENTRIES[index];
     const plateTravel = PARALLAX.plate[entry.frame];
