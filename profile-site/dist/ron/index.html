@@ -731,7 +731,7 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 <section class="foot" id="contact" data-foot aria-labelledby="ft-h">
   <div class="foot__panel"><canvas class="contours" data-contours="--footer-contour" aria-hidden="true"></canvas></div>
   
-  <div class="foot__logo" role="img" aria-label="Ron Lev Tabuchov" data-foot-logo style="--logo-mask: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDYgMjQiPjxkZWZzPjxtYXNrIGlkPSJyIj48cmVjdCB3aWR0aD0iMTA2IiBoZWlnaHQ9IjI0IiBmaWxsPSIjZmZmIi8+PHBhdGggZmlsbD0iIzAwMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNi4zNzcgMTgpIHNjYWxlKDAuMDE3MTQgLTAuMDE3MTQpIiBkPSJNNjkgMFY3MDBIMzY4UTQzNCA3MDAgNDgzLjAgNjc3LjBRNTMyIDY1NCA1NTkuNSA2MTIuNVE1ODcgNTcxIDU4NyA1MTNWNTAyUTU4NyA0MzcgNTU2LjAgMzk4LjBRNTI1IDM1OSA0ODEgMzQxVjMyNVE1MjAgMzIzIDU0Mi41IDI5OC4wUTU2NSAyNzMgNTY1IDIzMVYwSDQ0NVYyMTRRNDQ1IDIzOSA0MzEuNSAyNTQuNVE0MTggMjcwIDM4OCAyNzBIMTkwVjBaTTE5MCAzNzlIMzU2UTQwOCAzNzkgNDM3LjUgNDA2LjVRNDY3IDQzNCA0NjcgNDgwVjQ4OVE0NjcgNTM2IDQzOC4wIDU2My41UTQwOSA1OTEgMzU2IDU5MUgxOTBaIi8+PC9tYXNrPjwvZGVmcz48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMiIgZmlsbD0iIzAwMCIgbWFzaz0idXJsKCNyKSIvPjwvc3ZnPgo=')"></div>
+  <div class="foot__logo" role="img" aria-label="Ron Lev Tabuchov" data-foot-logo style="--logo-mask: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDYgMjQiPjxkZWZzPjxtYXNrIGlkPSJyIj48cmVjdCB3aWR0aD0iMTA2IiBoZWlnaHQ9IjI0IiBmaWxsPSIjZmZmIi8+PHBhdGggZmlsbD0iIzAwMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNi4zNzcgMTgpIHNjYWxlKDAuMDE3MTQgLTAuMDE3MTQpIiBkPSJNNjkgMFY3MDBIMzY4UTQzNCA3MDAgNDgzLjAgNjc3LjBRNTMyIDY1NCA1NTkuNSA2MTIuNVE1ODcgNTcxIDU4NyA1MTNWNTAyUTU4NyA0MzcgNTU2LjAgMzk4LjBRNTI1IDM1OSA0ODEgMzQxVjMyNVE1MjAgMzIzIDU0Mi41IDI5OC4wUTU2NSAyNzMgNTY1IDIzMVYwSDQ0NVYyMTRRNDQ1IDIzOSA0MzEuNSAyNTQuNVE0MTggMjcwIDM4OCAyNzBIMTkwVjBaTTE5MCAzNzlIMzU2UTQwOCAzNzkgNDM3LjUgNDA2LjVRNDY3IDQzNCA0NjcgNDgwVjQ4OVE0NjcgNTM2IDQzOC4wIDU2My41UTQwOSA1OTEgMzU2IDU5MUgxOTBaIi8+PC9tYXNrPjwvZGVmcz48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMiIgZmlsbD0iIzAwMCIgbWFzaz0idXJsKCNyKSIvPjwvc3ZnPg0K')"></div>
   <h2 id="ft-h" data-heading="let's build|together" data-stop="white"></h2>
   <nav class="foot__nav" aria-label="Footer">
     <ul>
@@ -3840,8 +3840,8 @@ function veil(onHandover) {
  * The cursor glitch for a hero without a 3D scene: around the cursor the cut-out drops
  * into a pixelated, accent-tinted copy of itself (shifted rows, scanlines, a glowing
  * blocky edge) that heals as the cursor moves on. On load the whole figure starts as
- * that copy and resolves from the top; on touch screens a slow sweep stands in for the
- * cursor. Everything is drawn on a canvas one cell per block, scaled up unsmoothed, and
+ * that copy and resolves from the top; on touch screens that opening reveal is all there
+ * is. Everything is drawn on a canvas one cell per block, scaled up unsmoothed, and
  * only by compositing, so a page opened from disk (a tainted canvas) works the same.
  */
 function glitchSweep(section, canvas, subject) {
@@ -3914,8 +3914,8 @@ function glitchSweep(section, canvas, subject) {
     const since = started === null ? 0 : now - started - HOLD;
     const resolved = since >= RESOLVE;
     const line = since <= 0 ? -1 : -0.08 + 1.16 * easeInOutSine(Math.min(1, since / RESOLVE));
-    let spot = pointer;
-    if (COARSE && resolved) spot = [GW * (0.5 + 0.28 * Math.sin(t * 0.55)), GH * (0.42 + 0.3 * Math.sin(t * 0.83))];
+    // Touch screens have no cursor: they get the opening reveal only, then the figure stays clean.
+    const spot = COARSE ? null : pointer;
 
     const keep = Math.exp(-dt / FADE);
     let any = !resolved;

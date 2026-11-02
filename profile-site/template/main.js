@@ -638,8 +638,8 @@ function veil(onHandover) {
  * The cursor glitch for a hero without a 3D scene: around the cursor the cut-out drops
  * into a pixelated, accent-tinted copy of itself (shifted rows, scanlines, a glowing
  * blocky edge) that heals as the cursor moves on. On load the whole figure starts as
- * that copy and resolves from the top; on touch screens a slow sweep stands in for the
- * cursor. Everything is drawn on a canvas one cell per block, scaled up unsmoothed, and
+ * that copy and resolves from the top; on touch screens that opening reveal is all there
+ * is. Everything is drawn on a canvas one cell per block, scaled up unsmoothed, and
  * only by compositing, so a page opened from disk (a tainted canvas) works the same.
  */
 function glitchSweep(section, canvas, subject) {
@@ -712,8 +712,8 @@ function glitchSweep(section, canvas, subject) {
     const since = started === null ? 0 : now - started - HOLD;
     const resolved = since >= RESOLVE;
     const line = since <= 0 ? -1 : -0.08 + 1.16 * easeInOutSine(Math.min(1, since / RESOLVE));
-    let spot = pointer;
-    if (COARSE && resolved) spot = [GW * (0.5 + 0.28 * Math.sin(t * 0.55)), GH * (0.42 + 0.3 * Math.sin(t * 0.83))];
+    // Touch screens have no cursor: they get the opening reveal only, then the figure stays clean.
+    const spot = COARSE ? null : pointer;
 
     const keep = Math.exp(-dt / FADE);
     let any = !resolved;
