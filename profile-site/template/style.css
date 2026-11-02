@@ -215,6 +215,7 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .map { position: absolute; left: 0; top: -4.5571px; width: 1438.43px; height: 809.1119px; }
 .map canvas, .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map svg { overflow: visible; }
+.map svg:not([data-compact]) .lbl--compact, .map svg[data-compact] .lbl--wide { display: none; }
 .trace { position: absolute; left: 0; top: 0; width: 1440px; height: 800px; pointer-events: none; }
 .season__copy { position: relative; z-index: 1; min-height: var(--season-h, 100lvh); display: flex; flex-direction: column; justify-content: space-between; gap: 4rem; padding: 4.8611cqw 1.5rem 2rem; }
 @media (min-width: 640px) { .season__copy { --season-gutter: max(2.2222cqw, var(--gutter-min, 0px)); padding: 4.8611cqw var(--season-gutter) var(--season-gutter); } }

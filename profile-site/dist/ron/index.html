@@ -343,6 +343,7 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .map { position: absolute; left: 0; top: -4.5571px; width: 1438.43px; height: 809.1119px; }
 .map canvas, .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map svg { overflow: visible; }
+.map svg:not([data-compact]) .lbl--compact, .map svg[data-compact] .lbl--wide { display: none; }
 .trace { position: absolute; left: 0; top: 0; width: 1440px; height: 800px; pointer-events: none; }
 .season__copy { position: relative; z-index: 1; min-height: var(--season-h, 100lvh); display: flex; flex-direction: column; justify-content: space-between; gap: 4rem; padding: 4.8611cqw 1.5rem 2rem; }
 @media (min-width: 640px) { .season__copy { --season-gutter: max(2.2222cqw, var(--gutter-min, 0px)); padding: 4.8611cqw var(--season-gutter) var(--season-gutter); } }
@@ -4168,20 +4169,45 @@ function networkSvg(network) {
   const d = `M${run.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L")}`;
   let length = 0;
   for (let i = 1; i < run.length; i += 1) length += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
-  const OFFSET = { top: [0, -40], bottom: [0, 58], left: [-34, 8], right: [34, 8] };
+  // Each label comes twice: one line at 24 units for wide screens, and for phones (where the
+  // map is scaled to under half) twice the size with a two-word label broken over two lines.
+  // fit() shows one set through svg[data-compact].
+  const label = (n, x, y, size, lines, cls) => {
+    const k = size / 24;
+    const lh = size * 1.1;
+    const side = n.side || "top";
+    const gap = 14 + 20 * k; // half a node plus air
+    const ox = side === "left" ? -gap : side === "right" ? gap : 0;
+    const first = side === "top" ? -(14 + 26 * k) - (lines.length - 1) * lh
+      : side === "bottom" ? 14 + 44 * k
+      : 8 * k - ((lines.length - 1) * lh) / 2;
+    const anchor = side === "left" ? "end" : side === "right" ? "start" : "middle";
+    const spans = lines.map((t, j) => `<tspan x="${x + ox}" y="${(y + first + j * lh).toFixed(1)}">${t.toUpperCase()}</tspan>`).join("");
+    return `<text class="${cls}" text-anchor="${anchor}" style="fill:var(${n.hub ? "--accent" : "--foreground-on-dark-muted"});font-family:var(--font-sans);font-weight:500" font-size="${size}" letter-spacing="${(1.5 * k).toFixed(2)}">${spans}</text>`;
+  };
+  // two lines, broken at the space that leaves the longest line shortest
+  const twoLines = (text) => {
+    const words = text.split(" ");
+    if (words.length < 2) return [text];
+    let best = null;
+    for (let i = 1; i < words.length; i += 1) {
+      const pair = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+      if (!best || Math.max(...pair.map((s) => s.length)) < Math.max(...best.map((s) => s.length))) best = pair;
+    }
+    return best;
+  };
   const nodes = network.nodes.map((n, i) => {
     const [x, y] = pts[i];
     const size = n.hub ? 44 : 28;
-    const [ox, oy] = OFFSET[n.side || "top"];
-    const anchor = n.side === "left" ? "end" : n.side === "right" ? "start" : "middle";
     return `<rect x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" style="fill:var(--surface-black);stroke:var(${n.hub ? "--accent" : "--foreground-on-dark"})" stroke-width="3"/>
       ${n.hub ? `<rect x="${x - 8}" y="${y - 8}" width="16" height="16" style="fill:var(--accent)"/>` : ""}
-      <text x="${x + ox}" y="${y + oy}" text-anchor="${anchor}" style="fill:var(${n.hub ? "--accent" : "--foreground-on-dark-muted"});font-family:var(--font-sans);font-weight:500" font-size="24" letter-spacing="1.5">${n.label.toUpperCase()}</text>`;
+      ${label(n, x, y, 24, [n.label], "lbl lbl--wide")}
+      ${label(n, x, y, 46, twoLines(n.label), "lbl lbl--compact")}`;
   }).join("");
   return {
     length,
     mask: `<path data-lap d="${d}" fill="none" stroke="#fff" stroke-width="${LAP_MASK_WIDTH}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${length + 60}" stroke-dashoffset="${60 + length}"/>`,
-    body: `<g>
+    body: `<g data-net>
       <path d="${d}" fill="none" style="stroke:var(--foreground-on-dark)" stroke-opacity="0.85" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" mask="url(#lapMask)"/>
       ${nodes}
@@ -4224,7 +4250,7 @@ function buildMap(svg, route) {
       <path d="${TRACK_RIBBON}" style="fill:var(--accent)" mask="url(#lapMask)"/>
     </g>
     <g id="markers">${turns}<path d="${FLAG_DIAMONDS}" style="fill:var(--map-mark)"/></g>`}`;
-  return { grid: q("[data-grid]", svg), ping: q("[data-ping]", svg), lap: q("[data-lap]", svg), lapLength: net ? net.length : LAP_LENGTH };
+  return { svg, net: q("[data-net]", svg), grid: q("[data-grid]", svg), ping: q("[data-ping]", svg), lap: q("[data-lap]", svg), lapLength: net ? net.length : LAP_LENGTH };
 }
 
 /** The lap: one 6-second pass, paced by the path's own curvature. */
@@ -4649,24 +4675,26 @@ function season() {
   const trace = lapTrace(q("[data-trace]"), map.lap, route, map.lapLength);
 
   // Fit: cover from 1024; below it the track box fills the width.
-  const TRACK_BOX = (() => {
+  const box = (x0, y0, x1, y1) => ({ x: x0 - 46, y: y0 - 46, width: x1 - x0 + 92, height: y1 - y0 + 92 });
+  const PATH_BOX = (() => {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const [x, y] of route.path) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-    // a network's labels sit outside its nodes: the box takes them in, so filling the width keeps them on screen
-    // (a label is 24 map units, about 9.5 stage units a character with its tracking)
-    for (const n of route.network?.nodes || []) {
-      const w = n.label.length * 9.5 + 20;
-      if (n.side === "left") x0 = Math.min(x0, n.x - w);
-      else if (n.side === "right") x1 = Math.max(x1, n.x + w);
-      else { x0 = Math.min(x0, n.x - w / 2); x1 = Math.max(x1, n.x + w / 2); }
-      if (n.side === "bottom") y1 = Math.max(y1, n.y + 40);
-      if (n.side === "top" || !n.side) y0 = Math.min(y0, n.y - 30);
-    }
-    return { x: x0 - 46, y: y0 - 46, width: x1 - x0 + 92, height: y1 - y0 + 92 };
+    return box(x0, y0, x1, y1);
   })();
+  // a network's labels sit outside its nodes: measure the drawn nodes and labels (map units)
+  // so filling the width keeps every label on screen, whichever label set is showing
+  const MAP_TO_STAGE = 1438.43 / 2560;
+  const trackBox = () => {
+    if (!map.net) return PATH_BOX;
+    const b = map.net.getBBox();
+    return box(b.x * MAP_TO_STAGE, b.y * MAP_TO_STAGE - 4.5571, (b.x + b.width) * MAP_TO_STAGE, (b.y + b.height) * MAP_TO_STAGE - 4.5571);
+  };
+  const phone = matchMedia("(max-width: 639px)");
   const fit = () => {
     const w = frameEl.clientWidth;
     const h = frameEl.clientHeight;
+    map.svg.toggleAttribute("data-compact", phone.matches);
+    const TRACK_BOX = trackBox();
     let s, tx, ty;
     if (matchMedia("(min-width: 1024px)").matches) {
       s = Math.max(w / 1440, h / 800);
@@ -4676,11 +4704,12 @@ function season() {
       s = w / TRACK_BOX.width;
       tx = w / 2 - (TRACK_BOX.x + TRACK_BOX.width / 2) * s;
       // a network sits low, under the copy at the top of the block
-      ty = h * (route.network ? 0.62 : 0.5) - (TRACK_BOX.y + TRACK_BOX.height / 2) * s;
+      ty = h * (route.network ? (phone.matches ? 0.6 : 0.62) : 0.5) - (TRACK_BOX.y + TRACK_BOX.height / 2) * s;
     }
     stage.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
   };
   new ResizeObserver(fit).observe(frameEl);
+  document.fonts?.ready.then(fit); // the labels' width depends on the loaded face
 
   // The lap, once, when the block arrives — never re-run, never reversed.
   const lap = new Spring(0).on((v) => trace.setLap(v));
