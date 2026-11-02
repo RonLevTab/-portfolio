@@ -418,7 +418,8 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
   .tl-wrap { display: flex; flex-direction: column; gap: 2.5rem; padding: calc(var(--top-pad) + var(--top-pad-extra, 0px)) var(--gutter) 0; }
   .tl-rows { display: flex; flex-direction: column; gap: 2.5rem; }
   .tl-row, .tl-row--centre, .tl-row--side { height: auto; display: flex; flex-direction: column; gap: 0.75rem; }
-  .tl-layer { position: relative; height: auto; }
+  /* stacked, the frame and its copy move as one: no parallax, so the copy never slides onto the frame */
+  .tl-layer { position: relative; height: auto; top: 0; }
   .tl-row .tl-plate, .tl-row--centre .tl-plate, .tl-row--side .tl-plate { position: relative; left: auto; right: auto; transform: none; width: 82%; aspect-ratio: 710 / 462; }
   .tl-row:nth-child(odd) .tl-plate { margin-right: auto; }
   .tl-row:nth-child(even) .tl-plate { margin-left: auto; }
