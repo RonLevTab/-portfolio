@@ -43,6 +43,18 @@
     "label": "Email",
     "href": "mailto:ronlevtab@gmail.com"
   },
+  "reach": {
+    "heading": "get in touch",
+    "line": "Send me a line, I read every one.",
+    "email": "ronlevtab@gmail.com",
+    "links": [
+      {
+        "label": "linkedin",
+        "cta": "message me on linkedin",
+        "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"
+      }
+    ]
+  },
   "socials": [
     {
       "label": "linkedin",

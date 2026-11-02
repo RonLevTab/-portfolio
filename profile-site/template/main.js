@@ -1780,12 +1780,61 @@ function deckPopup() {
 }
 
 /* ============================================================
+   Get in touch — a pop-up with the email and the profile links.
+   Every contact action on the page opens it (the mailto links and
+   the links to #contact), since a mailto does nothing on a phone
+   with no mail app set up.
+   ============================================================ */
+function reachPopup() {
+  const dialog = q("[data-reach]");
+  if (!dialog || typeof dialog.showModal !== "function") return;
+  const value = q("[data-reach-email]", dialog);
+  const copy = q("[data-reach-copy]", dialog);
+  const copyLabel = copy.textContent;
+  let opener = null;
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.('a[href^="mailto:"], a[href="#contact"]');
+    if (!a || dialog.contains(a)) return;
+    e.preventDefault();
+    opener = a;
+    // a frame later, so a menu sheet the link sat in has closed (and restarted the scroll) first
+    requestAnimationFrame(() => {
+      if (dialog.open) return;
+      dialog.showModal();
+      lenis?.stop();
+    });
+  }, true);
+  // a tap on the dimmed page around the box closes it, as do the close button and Escape
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  q("[data-reach-close]", dialog).addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    lenis?.start();
+    copy.textContent = copyLabel;
+    if (opener?.isConnected) opener.focus();
+  });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(value.textContent.trim());
+      copy.textContent = "copied";
+    } catch {
+      // no clipboard access: select the address so it can be copied by hand
+      const range = document.createRange();
+      range.selectNodeContents(value);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      copy.textContent = "selected";
+    }
+  });
+}
+
+/* ============================================================
    Boot
    ============================================================ */
 qa("[data-dissolve]").forEach(dissolve);
 qa("[data-contours]").forEach(contours);
 menuSheet();
 deckPopup();
+reachPopup();
 const entrance = heroEntrance();
 let sceneHandle = null;
 const ready = veil(() => {

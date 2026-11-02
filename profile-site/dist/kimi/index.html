@@ -284,7 +284,26 @@ html.is-locked { position: relative; overflow: hidden; height: 100%; }
 .deck[open] { animation: deck-in var(--duration-normal) var(--ease-entrance); }
 .deck iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
 @keyframes deck-in { from { opacity: 0; transform: scale(0.98); } }
-@media (prefers-reduced-motion: reduce) { .deck[open] { animation: none; } }
+/* Get in touch: a dark box over the dimmed page, the email and the profile links */
+.reach { width: min(calc(100vw - 2rem), 26rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 1px solid var(--accent); background: var(--surface-black); color: var(--foreground-on-dark); overflow: auto; }
+.reach::backdrop { background: rgb(9 10 11 / 0.82); backdrop-filter: blur(8px); }
+.reach[open] { animation: deck-in var(--duration-normal) var(--ease-entrance); }
+.reach__in { position: relative; display: grid; gap: 1.25rem; padding: 1.75rem 1.5rem 1.5rem; }
+.reach__h { padding-right: 3rem; font-family: var(--font-display); font-weight: 700; font-size: 2.5rem; line-height: 0.95; text-transform: uppercase; color: var(--accent); }
+.reach__line { margin-top: -0.5rem; font-size: 1rem; text-transform: uppercase; color: var(--foreground-on-dark-muted); }
+.reach__row { display: grid; justify-items: start; gap: 0.6rem; padding-top: 1.1rem; border-top: 1px solid var(--foreground-on-dark-faint); }
+.reach__label { font-size: 0.875rem; text-transform: uppercase; color: var(--foreground-on-dark-muted); }
+.reach__value { font-size: 1.25rem; overflow-wrap: anywhere; user-select: all; }
+.reach__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.reach__btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-size: 1rem; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-entrance), color var(--duration-fast) var(--ease-entrance); }
+.reach__btn--fill { background: var(--accent); color: var(--surface-black); }
+@media (hover: hover) { .reach__btn:hover { background: var(--accent); color: var(--surface-black); } .reach__btn--fill:hover { background: transparent; color: var(--accent); } }
+.reach__btn:focus-visible, .reach__close:focus-visible { outline: 2px solid var(--foreground-on-dark); outline-offset: 2px; }
+.reach__close { position: absolute; top: 1rem; right: 1rem; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; cursor: pointer; }
+.reach__close i { position: absolute; left: 0.625rem; top: 50%; width: 1.5rem; height: 1px; background: var(--foreground-on-dark); }
+.reach__close i:first-child { transform: rotate(45deg); }
+.reach__close i:last-child { transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .deck[open], .reach[open] { animation: none; } .reach__btn { transition: none; } }
 @media (min-width: 1280px) { .socials { gap: 3.6875rem; } }
 
 /* chamfered call to action, hero */
@@ -418,7 +437,8 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
   .tl-wrap { display: flex; flex-direction: column; gap: 2.5rem; padding: calc(var(--top-pad) + var(--top-pad-extra, 0px)) var(--gutter) 0; }
   .tl-rows { display: flex; flex-direction: column; gap: 2.5rem; }
   .tl-row, .tl-row--centre, .tl-row--side { height: auto; display: flex; flex-direction: column; gap: 0.75rem; }
-  .tl-layer { position: relative; height: auto; }
+  /* stacked, the frame and its copy move as one: no parallax, so the copy never slides onto the frame */
+  .tl-layer { position: relative; height: auto; top: 0; }
   .tl-row .tl-plate, .tl-row--centre .tl-plate, .tl-row--side .tl-plate { position: relative; left: auto; right: auto; transform: none; width: 82%; aspect-ratio: 710 / 462; }
   .tl-row:nth-child(odd) .tl-plate { margin-right: auto; }
   .tl-row:nth-child(even) .tl-plate { margin-left: auto; }
@@ -3850,8 +3870,8 @@ function veil(onHandover) {
  * The cursor glitch for a hero without a 3D scene: around the cursor the cut-out drops
  * into a pixelated, accent-tinted copy of itself (shifted rows, scanlines, a glowing
  * blocky edge) that heals as the cursor moves on. On load the whole figure starts as
- * that copy and resolves from the top; on touch screens a slow sweep stands in for the
- * cursor. Everything is drawn on a canvas one cell per block, scaled up unsmoothed, and
+ * that copy and resolves from the top; on touch screens that opening reveal is all there
+ * is. Everything is drawn on a canvas one cell per block, scaled up unsmoothed, and
  * only by compositing, so a page opened from disk (a tainted canvas) works the same.
  */
 function glitchSweep(section, canvas, subject) {
@@ -3924,8 +3944,8 @@ function glitchSweep(section, canvas, subject) {
     const since = started === null ? 0 : now - started - HOLD;
     const resolved = since >= RESOLVE;
     const line = since <= 0 ? -1 : -0.08 + 1.16 * easeInOutSine(Math.min(1, since / RESOLVE));
-    let spot = pointer;
-    if (COARSE && resolved) spot = [GW * (0.5 + 0.28 * Math.sin(t * 0.55)), GH * (0.42 + 0.3 * Math.sin(t * 0.83))];
+    // Touch screens have no cursor: they get the opening reveal only, then the figure stays clean.
+    const spot = COARSE ? null : pointer;
 
     const keep = Math.exp(-dt / FADE);
     let any = !resolved;
@@ -4992,12 +5012,61 @@ function deckPopup() {
 }
 
 /* ============================================================
+   Get in touch — a pop-up with the email and the profile links.
+   Every contact action on the page opens it (the mailto links and
+   the links to #contact), since a mailto does nothing on a phone
+   with no mail app set up.
+   ============================================================ */
+function reachPopup() {
+  const dialog = q("[data-reach]");
+  if (!dialog || typeof dialog.showModal !== "function") return;
+  const value = q("[data-reach-email]", dialog);
+  const copy = q("[data-reach-copy]", dialog);
+  const copyLabel = copy.textContent;
+  let opener = null;
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.('a[href^="mailto:"], a[href="#contact"]');
+    if (!a || dialog.contains(a)) return;
+    e.preventDefault();
+    opener = a;
+    // a frame later, so a menu sheet the link sat in has closed (and restarted the scroll) first
+    requestAnimationFrame(() => {
+      if (dialog.open) return;
+      dialog.showModal();
+      lenis?.stop();
+    });
+  }, true);
+  // a tap on the dimmed page around the box closes it, as do the close button and Escape
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  q("[data-reach-close]", dialog).addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    lenis?.start();
+    copy.textContent = copyLabel;
+    if (opener?.isConnected) opener.focus();
+  });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(value.textContent.trim());
+      copy.textContent = "copied";
+    } catch {
+      // no clipboard access: select the address so it can be copied by hand
+      const range = document.createRange();
+      range.selectNodeContents(value);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      copy.textContent = "selected";
+    }
+  });
+}
+
+/* ============================================================
    Boot
    ============================================================ */
 qa("[data-dissolve]").forEach(dissolve);
 qa("[data-contours]").forEach(contours);
 menuSheet();
 deckPopup();
+reachPopup();
 const entrance = heroEntrance();
 let sceneHandle = null;
 const ready = veil(() => {

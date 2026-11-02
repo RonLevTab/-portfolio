@@ -156,7 +156,26 @@ html.is-locked { position: relative; overflow: hidden; height: 100%; }
 .deck[open] { animation: deck-in var(--duration-normal) var(--ease-entrance); }
 .deck iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
 @keyframes deck-in { from { opacity: 0; transform: scale(0.98); } }
-@media (prefers-reduced-motion: reduce) { .deck[open] { animation: none; } }
+/* Get in touch: a dark box over the dimmed page, the email and the profile links */
+.reach { width: min(calc(100vw - 2rem), 26rem); max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 1px solid var(--accent); background: var(--surface-black); color: var(--foreground-on-dark); overflow: auto; }
+.reach::backdrop { background: rgb(9 10 11 / 0.82); backdrop-filter: blur(8px); }
+.reach[open] { animation: deck-in var(--duration-normal) var(--ease-entrance); }
+.reach__in { position: relative; display: grid; gap: 1.25rem; padding: 1.75rem 1.5rem 1.5rem; }
+.reach__h { padding-right: 3rem; font-family: var(--font-display); font-weight: 700; font-size: 2.5rem; line-height: 0.95; text-transform: uppercase; color: var(--accent); }
+.reach__line { margin-top: -0.5rem; font-size: 1rem; text-transform: uppercase; color: var(--foreground-on-dark-muted); }
+.reach__row { display: grid; justify-items: start; gap: 0.6rem; padding-top: 1.1rem; border-top: 1px solid var(--foreground-on-dark-faint); }
+.reach__label { font-size: 0.875rem; text-transform: uppercase; color: var(--foreground-on-dark-muted); }
+.reach__value { font-size: 1.25rem; overflow-wrap: anywhere; user-select: all; }
+.reach__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.reach__btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-size: 1rem; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-entrance), color var(--duration-fast) var(--ease-entrance); }
+.reach__btn--fill { background: var(--accent); color: var(--surface-black); }
+@media (hover: hover) { .reach__btn:hover { background: var(--accent); color: var(--surface-black); } .reach__btn--fill:hover { background: transparent; color: var(--accent); } }
+.reach__btn:focus-visible, .reach__close:focus-visible { outline: 2px solid var(--foreground-on-dark); outline-offset: 2px; }
+.reach__close { position: absolute; top: 1rem; right: 1rem; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; cursor: pointer; }
+.reach__close i { position: absolute; left: 0.625rem; top: 50%; width: 1.5rem; height: 1px; background: var(--foreground-on-dark); }
+.reach__close i:first-child { transform: rotate(45deg); }
+.reach__close i:last-child { transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .deck[open], .reach[open] { animation: none; } .reach__btn { transition: none; } }
 @media (min-width: 1280px) { .socials { gap: 3.6875rem; } }
 
 /* chamfered call to action, hero */

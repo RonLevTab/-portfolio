@@ -235,6 +235,26 @@
 })();
 </script>
 {% if p.hero.trailer.deck %}<dialog class="deck" data-deck-dialog aria-label="{{ p.hero.trailer.label }}"><iframe title="{{ p.hero.trailer.label }}" allow="fullscreen"></iframe></dialog>
+{% endif %}{% if p.reach %}<dialog class="reach" data-reach aria-labelledby="reach-h">
+  <div class="reach__in">
+    <button class="reach__close" type="button" aria-label="Close" data-reach-close><i></i><i></i></button>
+    <h2 class="reach__h" id="reach-h">{{ p.reach.heading }}</h2>
+    {% if p.reach.line %}<p class="reach__line">{{ p.reach.line }}</p>{% endif %}
+    <div class="reach__row">
+      <span class="reach__label">email</span>
+      <span class="reach__value" data-reach-email>{{ p.reach.email }}</span>
+      <div class="reach__actions">
+        <a class="reach__btn reach__btn--fill" href="mailto:{{ p.reach.email }}">open mail</a>
+        <button class="reach__btn" type="button" data-reach-copy>copy email</button>
+      </div>
+    </div>
+    {% for l in p.reach.links %}<div class="reach__row">
+      <span class="reach__label">{{ l.label }}</span>
+      <a class="reach__btn" href="{{ l.href }}" target="_blank" rel="noopener">{{ l.cta }}</a>
+    </div>
+    {% endfor %}
+  </div>
+</dialog>
 {% endif %}<script type="module" onerror="window.__kimiFail && window.__kimiFail()">
 const PROFILE = {{ profile_json }};
 {{ script }}
