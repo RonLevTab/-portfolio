@@ -19,10 +19,6 @@
   },
   "nav": [
     {
-      "label": "work",
-      "href": "#work"
-    },
-    {
       "label": "projects",
       "href": "#projects"
     },
@@ -59,10 +55,6 @@
     {
       "label": "linkedin",
       "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"
-    },
-    {
-      "label": "inst",
-      "href": "https://www.instagram.com/ronlevtab/"
     },
     {
       "label": "email",
