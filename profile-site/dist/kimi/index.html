@@ -159,7 +159,7 @@ html.is-locked { position: relative; overflow: hidden; height: 100%; }
 .layer__shade { position: absolute; inset: 0; background: var(--surface-black); opacity: 0; pointer-events: none; }
 
 /* ---------- chequered dissolve ---------- */
-.dissolve { position: absolute; left: 0; right: 0; top: 0; height: 34svh; pointer-events: none; z-index: 10; }
+.dissolve { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 34svh; pointer-events: none; z-index: 10; }
 .dissolve--over { z-index: 30; }
 @media (max-width: 639px) { .dissolve, .dissolve--over { z-index: 0; } }
 
@@ -371,6 +371,72 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .splate__line { position: relative; align-self: center; padding: 0 var(--plate-stats-left, 1.1111cqw); text-transform: uppercase; line-height: 1.15; font-size: var(--plate-body, max(0.9722cqw, var(--type-min, 0px))); }
 .splate__line .tx { column-gap: 0.25em; }
 
+/* ---------- track: every project a checkpoint on one lap, driven by the scroll ----------
+   The section is tall; its pin holds the screen while the scroll runs the lap. Wide: the
+   heading and the circuit on the left, the project at the current checkpoint on the right.
+   Narrow: heading, circuit, then the project, one under the other. The circuit is the
+   season's, drawn on its 1440 x 800 stage (map, dots, lap canvas), fitted into .trk__map. */
+.trk { container-type: inline-size; position: relative; isolation: isolate; background: var(--surface-black); color: var(--foreground-on-dark);
+  height: calc(100svh + (var(--steps) + var(--tail, 0.5)) * var(--step-h)); --step-h: 70svh; --gutter: max(2.2222cqw, 24px); }
+.trk__pin { position: sticky; top: 0; z-index: 1; height: 100svh; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 48cqw); grid-template-rows: auto minmax(0, 1fr); column-gap: 4cqw; padding: calc(var(--gutter) * 1.25) var(--gutter); }
+.trk h2 { position: relative; z-index: 2; grid-column: 1; grid-row: 1; display: flex; flex-direction: column; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.95; color: var(--accent); font-size: max(3.8194cqw, 40px); }
+.trk h2 .hl { justify-content: flex-start; }
+.trk__map { grid-column: 1; grid-row: 2; position: relative; min-height: 0; overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 62%, transparent); mask-image: radial-gradient(ellipse closest-side, #000 62%, transparent); }
+/* the checkpoints: real buttons over the drawing, one per project; a press drives to it.
+   They sit in the stage's own units and are scaled back by --inv, so they keep their size. */
+.trk__cps li { position: absolute; transform: translate(-50%, -50%) scale(var(--inv, 1)); }
+.trk__cp { position: relative; display: grid; place-items: center; width: 1.875rem; height: 1.875rem; background: var(--surface-black); color: var(--foreground-on-dark-muted); box-shadow: inset 0 0 0 1.5px var(--foreground-on-dark-faint);
+  transition: background-color var(--duration-normal) var(--ease-entrance), box-shadow var(--duration-normal) var(--ease-entrance), transform var(--duration-normal) var(--ease-entrance); }
+.trk__cp::before { content: ""; position: absolute; inset: -0.75rem; }
+.trk__cp:hover, .trk__cp:focus-visible { transform: scale(1.3); outline: none; }
+.trk__cp svg { width: 55%; height: 55%; }
+.trk__cp:hover { color: var(--foreground-on-dark); }
+.trk__cp:focus-visible { color: var(--foreground-on-dark); box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 3px var(--surface-black), 0 0 0 4px var(--accent); }
+.trk__cp.is-passed { color: var(--foreground-on-dark); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.trk__cp.is-current { background: var(--accent); color: var(--surface-black); box-shadow: 0 0 0 0.3rem var(--accent-muted), 0 0 1.25rem var(--accent); transform: scale(1.2); }
+/* the cards share one cell, so the column is as tall as the tallest; one shows at a time */
+.trk__cards { position: relative; z-index: 2; grid-column: 2; grid-row: 1 / -1; align-self: center; display: grid; grid-template-columns: minmax(0, 1fr); }
+.trk__card { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 1rem; min-width: 0; min-height: 0; opacity: 0; transform: translateY(0.75rem); pointer-events: none;
+  transition: opacity 180ms ease-out, transform 180ms ease-out; }
+.trk__card.is-on { opacity: 1; transform: none; pointer-events: auto; transition: opacity 450ms var(--ease-entrance) 160ms, transform 450ms var(--ease-entrance) 160ms; }
+.trk__card--intro { justify-content: center; }
+/* the finish: once the lap crosses the line, the last word, then the page scrolls on */
+.trk__card--outro { justify-content: center; }
+.trk__title { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.95; color: var(--accent); font-size: max(3.8194cqw, 40px); }
+.trk__eyebrow { display: flex; flex-wrap: wrap; gap: 0.35em 0.6em; font-size: var(--type-eyebrow); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--foreground-on-dark-muted); }
+.trk__eyebrow b { color: var(--accent); font-weight: 700; }
+.trk__eyebrow span { white-space: nowrap; }
+.trk__frame { position: relative; flex: 0 1 auto; min-height: 0; max-height: 62svh; aspect-ratio: 1420 / 1016; overflow: hidden; background: var(--surface-black); box-shadow: 0 0 0 1px var(--timeline-outline); }
+.trk__frame img, .trk__frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* a film with sound: muted until the speaker is pressed */
+.trk__sound { position: absolute; right: 0.75rem; bottom: 0.75rem; z-index: 1; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: var(--foreground-on-dark); background: rgb(9 10 11 / 0.72); box-shadow: inset 0 0 0 1px var(--accent-muted);
+  transition: color var(--duration-fast) var(--ease-entrance), box-shadow var(--duration-fast) var(--ease-entrance); }
+.trk__sound svg { width: 1.125rem; height: 1.125rem; }
+.trk__sound:hover, .trk__sound:focus-visible { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); outline: none; }
+.trk__sound[aria-pressed="true"] { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.trk__sound-on, .trk__sound[aria-pressed="true"] .trk__sound-off { display: none; }
+.trk__sound[aria-pressed="true"] .trk__sound-on { display: block; }
+.trk__copy { text-transform: uppercase; line-height: 1.1; font-size: max(1.25cqw, 17px); }
+.trk__copy b { font-weight: 700; }
+.trk__links { display: flex; flex-wrap: wrap; column-gap: 1.25rem; margin-top: -0.4rem; }
+.trk__hint { display: flex; align-items: center; gap: 0.5em; font-size: var(--type-eyebrow); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.trk__hint .arrow { width: 0.9em; transform: rotate(90deg); }
+@media (max-width: 1023px) {
+  .trk { --step-h: 60svh; }
+  .trk__pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); row-gap: 0.875rem; padding: 1.25rem var(--gutter) 1.5rem; }
+  .trk h2 { flex-direction: row; flex-wrap: wrap; column-gap: 0.28em; font-size: max(6.6667cqw, 40px); }
+  .trk__map { grid-row: 2; height: 26svh; }
+  .trk__cards { grid-column: 1; grid-row: 3; align-self: stretch; justify-self: center; width: 100%; max-width: 36rem; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .trk__card { gap: 0.75rem; }
+  .trk__card--intro, .trk__card--outro { justify-content: flex-start; padding-top: 0.5rem; }
+  .trk__copy { font-size: 16px; }
+  .trk__cp { width: 1.5rem; height: 1.5rem; }
+  .trk__cp svg { width: 60%; height: 60%; }
+}
+
+@media (prefers-reduced-motion: reduce) { .trk__card, .trk__cp { transition: none; } }
+
 /* ---------- timeline ---------- */
 .timeline { container-type: inline-size; position: relative; isolation: isolate; width: 100%; background: var(--surface-black); color: var(--foreground-on-dark); padding-bottom: var(--bottom-pad);
   --gutter: max(2.2222cqw, var(--gutter-min, 0px)); --bottom-pad: 10.4167cqw; --bottom-pad-narrow: 5cqw; --top-pad: 11.7361cqw; --rail-top: 0px; }
@@ -471,7 +537,10 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .paddock__intro { position: absolute; z-index: 20; left: var(--intro-left, 2.2222cqw); bottom: var(--intro-bottom, calc(var(--band-h) + 2.2222cqw)); width: max(23.4722cqw, var(--intro-min-w, 0px)); display: flex; flex-direction: column; align-items: flex-start; gap: var(--intro-gap, 2.7778cqw); }
 .paddock__report { text-transform: uppercase; line-height: 1.1; font-size: max(1.25cqw, var(--copy-min-size, 0px)); }
 .paddock__report .tx { column-gap: 0.22em; }
-@media (max-width: 639px) { .paddock__report { color: var(--foreground-on-dark); } }
+@media (max-width: 639px) { .paddock__report { color: var(--foreground-on-dark); text-align: center; }
+  .paddock__report .tx { justify-content: center; }
+  /* phones: the closing line and its button sit centred under the portrait */
+  .paddock__intro { left: 24px; right: 24px; width: auto; max-width: 420px; margin-inline: auto; align-items: center; } }
 .chamfer { position: relative; display: block; height: var(--cta-h); width: calc(var(--cta-h) * 4.34); color: var(--accent); }
 .chamfer svg.chamfer__frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .chamfer .cta__label { white-space: nowrap; position: absolute; top: 0; bottom: 0; left: calc(var(--cta-h) * 24 / 50); display: flex; align-items: center; gap: calc(var(--cta-h) * 32 / 50); font-size: calc(var(--cta-h) * 20 / 50); }
@@ -516,7 +585,8 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 /* ---------- footer ---------- */
 .foot { container-type: inline-size; position: relative; isolation: isolate; min-height: var(--foot-h, 100lvh); width: 100%; overflow: hidden; background: var(--accent); --G: var(--foot-gutter, 2.2222cqw); --cta-h: 3.4722cqw; }
 @media (max-width: 1023px) { .foot { --type-min: 13px; --foot-bottom-min: 5cqw; --head-min: 6.6667cqw; --head-w-min: 44cqw; --foot-head-min: 6.6667cqw; } }
-@media (min-width: 640px) and (max-width: 1023px) { .foot { --foot-h: 104cqw; --fig-scale: 0.87; --fig-shift: 3%; --logo-w: 106px; --logo-h: 24px; --nav-size: 36px; --nav-gap: 12px; --nav-row: 34px; --cta-left: 50%; --cta-shift: -50%; --foot-copy-min: 200px; --cta-h: 50px; } }
+@media (min-width: 640px) and (max-width: 1023px) { .foot { --foot-h: 104cqw; --fig-scale: 0.87; --fig-shift: 3%; --logo-w: 106px; --logo-h: 24px; --nav-size: 36px; --nav-gap: 12px; --nav-row: 34px; --cta-left: 50%; --cta-shift: -50%; --foot-copy-min: 200px; --cta-h: 50px;
+  --copy-bottom: calc(max(2.2222cqw, var(--foot-bottom-min, 0px)) + var(--cta-h) + 20px); --social-bottom: var(--copy-bottom); } }
 @media (max-width: 639px) { .foot { --foot-gutter: 24px; --foot-h: 680px; --nav-mid: 282px; --cta-bottom: 73px; --social-bottom: 151px; --social-left: 24px; --social-right: auto; --social-min-w: auto; --logo-w: 106px; --logo-h: 24px; --nav-size: 30px; --nav-gap: 18px; --nav-row: auto; --nav-w: calc(100cqw - 48px); --cta-left: 24px; --cta-w: calc(100cqw - 48px); --foot-head-left: 24px; --foot-head-right: auto; --foot-head-top: 78px; --cta-h: 50px; --foot-copy-min: 212px; --foot-head-min: 40px; --head-w-min: 240px; } }
 .foot__panel { position: absolute; inset: 1.1111cqw; overflow: hidden; background: var(--surface-black); color: var(--foreground-on-dark); }
 .foot__figure { position: absolute; inset: 0; z-index: 10; transform-origin: bottom; scale: var(--fig-scale, 1); translate: var(--fig-shift, 0); pointer-events: none; }
@@ -543,10 +613,10 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 @media (min-width: 1024px) { .foot__note { display: flex; } }
 .foot__statement { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.95; font-size: 3.3333cqw; color: var(--foreground-on-dark); text-wrap: balance; }
 .foot__line { max-width: 30cqw; font-size: max(1.1111cqw, var(--type-min, 0px)); line-height: 1.4; color: var(--foreground-on-dark-muted); text-wrap: balance; }
-.foot__copy { left: var(--G); bottom: max(2.2222cqw, var(--foot-bottom-min, 0px)); width: max(max(15.2778cqw, var(--type-min, 0px)), var(--foot-copy-min, 0px)); font-size: max(0.9722cqw, var(--type-min, 0px)); text-transform: uppercase; line-height: 1.1; color: var(--foreground-on-dark-faint); }
+.foot__copy { left: var(--G); bottom: var(--copy-bottom, max(2.2222cqw, var(--foot-bottom-min, 0px))); width: max(max(15.2778cqw, var(--type-min, 0px)), var(--foot-copy-min, 0px)); font-size: max(0.9722cqw, var(--type-min, 0px)); text-transform: uppercase; line-height: 1.1; color: var(--foreground-on-dark-faint); }
 .foot__cta { left: var(--cta-left, 40.4861cqw); bottom: var(--cta-bottom, max(2.2222cqw, var(--foot-bottom-min, 0px))); translate: var(--cta-shift, 0) 0; }
-.foot__social { right: var(--social-right, var(--G)); left: var(--social-left, auto); bottom: var(--social-bottom, max(2.2222cqw, var(--foot-bottom-min, 0px))); width: var(--social-min-w, max(14.3056cqw, var(--type-min, 0px))); display: flex; justify-content: space-between; gap: 1.5rem; font-size: max(0.9722cqw, var(--type-min, 0px)); text-transform: uppercase; color: var(--foreground-on-dark); }
-@media (max-width: 639px) { .foot__social { width: auto; } }
+.foot__social { right: var(--social-right, var(--G)); left: var(--social-left, auto); bottom: var(--social-bottom, max(2.2222cqw, var(--foot-bottom-min, 0px))); width: auto; min-width: var(--social-min-w, max(14.3056cqw, var(--type-min, 0px))); display: flex; justify-content: space-between; gap: max(2.2222cqw, 1.5rem); font-size: max(0.9722cqw, var(--type-min, 0px)); text-transform: uppercase; color: var(--foreground-on-dark); }
+@media (max-width: 639px) { .foot__social { width: auto; left: 24px; right: 24px; justify-content: center; } }
 
 @media (prefers-reduced-motion: reduce) { .tl-fill { transition: none; } }
 
@@ -680,6 +750,7 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
     <div class="layer__shade" data-pin-shade></div>
   </div>
 
+  
   <!-- 2 · the season block -->
   <div class="layer" style="z-index:10" data-pin>
     <div class="layer__inner" data-pin-inner>
@@ -719,7 +790,11 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
     </div>
     <div class="layer__shade" data-pin-shade></div>
   </div>
+  
 
+  
+
+  
   <!-- 3 · the timeline -->
   <div class="layer layer--last">
     <section class="timeline" id="timeline" data-timeline aria-labelledby="tl-h">
@@ -731,6 +806,7 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
       </div>
     </section>
   </div>
+  
 </div>
 
 <!-- 4 · the paddock block -->
@@ -4249,18 +4325,20 @@ function buildMap(svg, route) {
 }
 
 /** The lap: one 6-second pass, paced by the path's own curvature. */
-function lapTrace(canvas, lapMaskPath, route, lapLength) {
+function lapTrace(canvas, lapMaskPath, route, lapLength, minRatio = 1) {
   const CIRCUIT = route.path;
   const MARKERS = route.markers;
-  const ratio = Math.min(devicePixelRatio || 1, COARSE ? 1 : 2);
+  // minRatio: a canvas the track zooms into is drawn finer than the screen needs at rest
+  const ratio = COARSE ? 1 : Math.min(Math.max(devicePixelRatio || 1, minRatio), 2);
   canvas.width = 1440 * ratio;
   canvas.height = 800 * ratio;
   const context = canvas.getContext("2d");
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   const palette = { accent: ACCENT_RGB, white: WHITE_RGB, bright: BRIGHT_RGB };
 
-  const LINE_WIDTH = 5.9;
-  const GLOW_WIDTH = 15;
+  // let: the track (setScale) thickens the line where its stage is drawn small
+  let LINE_WIDTH = 5.9;
+  let GLOW_WIDTH = 15;
   const HEAD_UNITS = 210;
   const MARKER_POP_UNITS = 90;
   const CORNER_BRAKE = 9;
@@ -4360,20 +4438,27 @@ function lapTrace(canvas, lapMaskPath, route, lapLength) {
 
   let heat = 1;
   let lap = 0;
+  let fixed = null; // a distance set directly (the track's scroll), in place of the timed lap
   const render = () => {
-    const distance = distanceAtTime(lap);
+    const distance = fixed ?? distanceAtTime(lap);
     const points = trailUpTo(distance);
-    lapMaskPath.setAttribute("stroke-dashoffset", `${60 + (1 - distance / TOTAL) * lapLength}`);
+    // the track's head (a distance set directly) leads: the lit ribbon stops just behind its glow
+    const lead = fixed !== null;
+    const litTo = lead ? Math.max(0, distance - LINE_WIDTH) : distance;
+    lapMaskPath.setAttribute("stroke-dashoffset", `${60 + (1 - litTo / TOTAL) * lapLength}`);
     context.clearRect(0, 0, 1440, 800);
     if (points.length > 1) {
       drawTrail(points, 1, 0.6, true, heat);
       const [tx, ty] = points[points.length - 1];
+      // on the track the head keeps its glow while it holds, a little larger, on the tip
+      const glow = lead ? Math.max(heat, 0.75) : heat;
+      const reach = LINE_WIDTH * (lead ? 3.4 : 2.6);
       context.save(); context.globalCompositeOperation = "lighter";
-      const spark = context.createRadialGradient(tx, ty, 0, tx, ty, LINE_WIDTH * 2.6);
-      spark.addColorStop(0, rgba(palette.white, 0.85 * heat));
-      spark.addColorStop(0.35, rgba(palette.bright, 0.4 * heat));
+      const spark = context.createRadialGradient(tx, ty, 0, tx, ty, reach);
+      spark.addColorStop(0, rgba(palette.white, 0.85 * glow));
+      spark.addColorStop(0.35, rgba(palette.bright, 0.4 * glow));
       spark.addColorStop(1, rgba(palette.accent, 0));
-      context.fillStyle = spark; context.beginPath(); context.arc(tx, ty, LINE_WIDTH * 2.6, 0, Math.PI * 2); context.fill();
+      context.fillStyle = spark; context.beginPath(); context.arc(tx, ty, reach, 0, Math.PI * 2); context.fill();
       context.restore();
     }
     // Punch the finish out of everything just drawn, so the glow stops at the flag like the ribbon.
@@ -4399,8 +4484,11 @@ function lapTrace(canvas, lapMaskPath, route, lapLength) {
   };
   render();
   return {
+    total: TOTAL,
     setLap(v) { lap = v; render(); },
     setHeat(v) { heat = v; render(); },
+    setDistance(v) { fixed = v; render(); },
+    setScale(k) { LINE_WIDTH = 5.9 * k; GLOW_WIDTH = 15 * k; render(); },
   };
 }
 
@@ -4423,9 +4511,9 @@ function fieldDots() {
 }
 
 /** The halftone: 8,004 dots baked once, the lit ones squared up into a chequer. */
-function halftone(canvas, section) {
-  // season.map.dots "field": the same lattice, but an abstract field that thins out to the edges
-  const D = PROFILE.season.map?.dots === "field" ? fieldDots() : DOTS;
+function halftone(canvas, section, field = PROFILE.season?.map?.dots === "field", minRatio = 1) {
+  // season.map.dots "field" (and the track): the same lattice, but an abstract field that thins out to the edges
+  const D = field ? fieldDots() : DOTS;
   const MAX_RATIO = COARSE ? 1 : 2;
   const MIN_LEVEL = 0.02;
   const WAVE_ANGLE = (-20 * Math.PI) / 180;
@@ -4515,7 +4603,7 @@ function halftone(canvas, section) {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
-    const ratio = Math.min(devicePixelRatio || 1, MAX_RATIO);
+    const ratio = Math.min(Math.max(devicePixelRatio || 1, minRatio), MAX_RATIO);
     const w = Math.round(width * ratio);
     const h = Math.round(height * ratio);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -4774,9 +4862,237 @@ function season() {
 }
 
 /* ============================================================
+   2 — The lap: every project a checkpoint on one circuit
+   ============================================================ */
+const attr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+// A checkpoint's pictogram (track.checkpoints[].icon): Lucide icons (ISC licence), 24 x 24, stroked.
+const TRACK_ICONS = {
+  "messages-square": '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/>',
+  sprout: '<path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/>',
+  box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  "file-search": '<path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3"/><path d="m9 18-1.5-1.5"/><circle cx="5" cy="14" r="3"/>',
+  scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  camera: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
+  "file-pen-line": '<path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/>',
+  "map-pin": '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  "calendar-check": '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+  mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  gavel: '<path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381"/><path d="m16 16 6-6"/><path d="m21.5 10.5-8-8"/><path d="m8 8 6-6"/><path d="m8.5 7.5 8 8"/>',
+  "git-compare": '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/>',
+  truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+};
+const trackIcon = (name) => (TRACK_ICONS[name] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRACK_ICONS[name]}</svg>` : "");
+
+function track() {
+  const T = PROFILE.track;
+  const N = T.checkpoints.length;
+  const section = q("[data-track]");
+  const pin = q(".trk__pin", section);
+  const region = q("[data-track-map]", section);
+  const stage = q("[data-track-stage]", section);
+  const cpsEl = q("[data-track-cps]", section);
+
+  // The lap runs the season's circuit (stage units, a point every 3 units) from its start line.
+  const path = CIRCUIT_PATH;
+  const cum = [0];
+  for (let i = 1; i < path.length; i += 1) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  const TOTAL = cum[cum.length - 1];
+  const pointAt = (dd) => {
+    let lo = 0, hi = cum.length - 1;
+    while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= dd) lo = mid; else hi = mid; }
+    const r = (dd - cum[lo]) / (cum[hi] - cum[lo] || 1);
+    return [path[lo][0] + (path[hi][0] - path[lo][0]) * r, path[lo][1] + (path[hi][1] - path[lo][1]) * r];
+  };
+
+  // The checkpoints, evenly along the lap; the last one leaves a short run to the flag.
+  const dist = T.checkpoints.map((_, i) => (TOTAL * (i + 1)) / (N + 1));
+  const markers = dist.map((dd) => { const [x, y] = pointAt(dd); return { x, y, d: dd }; });
+  // the finish line pops like a checkpoint when the lap crosses it
+  if (T.outro) { const [fx, fy] = pointAt(TOTAL); markers.push({ x: fx, y: fy, d: TOTAL - 0.5 }); }
+
+  // Drawn as the season draws it: the ribbon and its lit copy under the lap mask, the flag, the
+  // turn marks, the grid and rings, and the dot map; the lap canvas pops each checkpoint it passes.
+  const route = { path, markers, network: null };
+  const map = buildMap(q("[data-track-mapsvg]", section), route);
+  qa("#grid rect", map.svg).forEach((el) => el.remove()); // the frame's corner marks: this frame is fitted, not full bleed
+  // The lit ribbon ends exactly at the head: its mask runs the lap's own polyline (in map
+  // units) with a flat end, where the season's timed lap used a separate centreline and a round
+  // cap, which ran visibly ahead of a head that stops at each checkpoint.
+  map.lap.setAttribute("d", `M${path.map(([x, y]) => artboardToMap(x, y).map((v) => v.toFixed(2)).join(" ")).join("L")}`);
+  const lapLength = map.lap.getTotalLength();
+  map.lap.setAttribute("stroke-linecap", "butt");
+  map.lap.setAttribute("stroke-dasharray", `${lapLength + 60}`);
+  map.lap.setAttribute("stroke-dashoffset", `${lapLength + 60}`);
+  const trace = lapTrace(q("[data-track-trace]", section), map.lap, route, lapLength, 2);
+  const dots = halftone(q("[data-track-dots]", section), pin, false, 2);
+  dots.arm();
+
+  // The checkpoint buttons, in stage units over the drawing.
+  cpsEl.innerHTML = T.checkpoints.map((c, i) => `<li style="left:${markers[i].x.toFixed(1)}px;top:${markers[i].y.toFixed(1)}px"><button class="trk__cp" type="button" aria-label="${attr(c.lead.replace(/\.$/, ""))}">${trackIcon(c.icon)}</button></li>`).join("");
+  const cpButtons = qa(".trk__cp", cpsEl);
+
+  // The camera: zoomed in on the head from the start line on, following it, so only the stretch
+  // around the current project shows. After the flag it pulls back to the whole circuit
+  // (contained in the map region, with room for the checkpoints).
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of path) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const FOLLOW_SPAN = 340; // stage units across the region's shorter side while following
+  const cam = { w: 0, h: 0, full: 1, follow: 1, zoom: 1, at: pointAt(0) };
+  let lastK = 0;
+  const place = () => {
+    const { w, h, zoom } = cam;
+    if (!w || !h) return;
+    const s = cam.full + (cam.follow - cam.full) * zoom;
+    const cx = (x0 + x1) / 2 + (cam.at[0] - (x0 + x1) / 2) * zoom;
+    const cy = (y0 + y1) / 2 + (cam.at[1] - (y0 + y1) / 2) * zoom;
+    stage.style.transform = `translate(${(w / 2 - cx * s).toFixed(2)}px, ${(h / 2 - cy * s).toFixed(2)}px) scale(${s.toFixed(5)})`;
+    stage.style.setProperty("--inv", (1 / s).toFixed(4));
+    // drawn small, the lap's head keeps at least 2.6 screen px
+    const k = Math.round(Math.max(1, 2.6 / (5.9 * s)) * 20) / 20;
+    if (k !== lastK) { lastK = k; trace.setScale(k); }
+  };
+  const fit = () => {
+    cam.w = region.clientWidth;
+    cam.h = region.clientHeight;
+    if (!cam.w || !cam.h) return;
+    const mx = cam.w < 640 ? 24 : 40;
+    const my = 22;
+    // 0.84: the whole circuit sits inside the clear middle of the region's fading edge
+    cam.full = 0.84 * Math.min((cam.w - 2 * mx) / (x1 - x0), (cam.h - 2 * my) / (y1 - y0));
+    cam.follow = Math.max(cam.full, Math.min(cam.w, cam.h) / FOLLOW_SPAN);
+    place();
+  };
+  new ResizeObserver(fit).observe(region);
+  document.fonts?.ready.then(fit);
+
+  // The grid's crawl, the hub's ping and the dot map, paused off screen.
+  let clock = 0;
+  let prev = 0;
+  inViewLoop(section, 0, (time) => {
+    const dt = prev ? Math.min(100, time - prev) : 0;
+    prev = time;
+    if (!REDUCED) clock += dt;
+    map.grid.setAttribute("stroke-dashoffset", `${((clock % 7000) / 7000) * 20.5}`);
+    const v = easeOutQuad((clock % 4200) / 4200);
+    map.ping.setAttribute("r", `${HUB.r + v * 86}`);
+    map.ping.setAttribute("opacity", `${0.4 * (1 - v) ** 2}`);
+    dots.frame();
+  });
+  setInterval(() => { prev = 0; }, 1000);
+
+  // The cards: the one at the current checkpoint shows; its loop plays while the block is on screen.
+  if (REDUCED) qa("video", section).forEach((v) => {
+    const img = mk("img");
+    img.src = v.poster; img.alt = v.getAttribute("aria-label") || ""; img.width = 1420; img.height = 1016;
+    v.replaceWith(img);
+  });
+  if (REDUCED) qa("[data-sound]", section).forEach((b) => b.remove());
+  // A film with sound plays muted until its speaker is pressed; leaving the project mutes it again.
+  const sounds = qa("[data-sound]", section).map((button) => {
+    const video = q("video", button.closest(".trk__frame"));
+    const set = (on) => {
+      video.muted = !on;
+      button.setAttribute("aria-pressed", String(on));
+      button.setAttribute("aria-label", on ? "Turn the sound off" : "Turn the sound on");
+    };
+    button.addEventListener("click", () => {
+      set(video.muted);
+      if (!video.muted && video.paused) video.play().catch(() => {});
+    });
+    return set;
+  });
+  const cards = new Map(qa("[data-card]", section).map((c) => [Number(c.dataset.card), c]));
+  let current = -1;
+  let inView = false;
+  const playCurrent = () => {
+    for (const [i, c] of cards) {
+      const v = q("video", c);
+      if (!v) continue;
+      if (i === current && inView) v.play().catch(() => {});
+      else v.pause();
+    }
+  };
+  const show = (k) => {
+    current = k;
+    sounds.forEach((set) => set(false));
+    for (const [i, c] of cards) {
+      c.classList.toggle("is-on", i === k);
+      c.inert = i !== k;
+    }
+    const nextCard = cards.get(k + 1);
+    const next = nextCard && q("video", nextCard);
+    if (next) next.preload = "auto";
+    const done = k === -2 ? N : k; // -2: between the last project and the finish, every one passed
+    cpButtons.forEach((b, i) => {
+      b.classList.toggle("is-passed", i < done);
+      b.classList.toggle("is-current", i === k);
+      if (i === k) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
+    playCurrent();
+  };
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; playCurrent(); }).observe(section);
+
+  // The scroll runs the lap: each project gets one step; the first part of a step drives to its
+  // checkpoint, the rest holds there. Half a step at the end runs on to the flag.
+  const TRAVEL = 0.45;
+  // After the last project the lap runs on to the flag. With a finish card (track.outro) that run
+  // is a whole step: the first half drives to the line, then the card holds over the whole circuit.
+  const OUTRO = Boolean(T.outro);
+  const TAIL = OUTRO ? 1 : 0.5; // matches --tail in .trk's height
+  const UNITS = N + TAIL;
+  const at = (p) => {
+    const t = clamp01(p) * UNITS;
+    if (t >= N) {
+      const u = clamp01((t - N) / (OUTRO ? 0.5 : TAIL));
+      // the last project clears as the lap leaves it; the finish card arrives at the line
+      return { dd: dist[N - 1] + (TOTAL - dist[N - 1]) * easeInOutSine(u), on: !OUTRO ? N - 1 : u >= 0.9 ? N : u > 0.15 ? -2 : N - 1 };
+    }
+    const k = Math.floor(t);
+    const m = clamp01((t - k) / TRAVEL);
+    const from = k ? dist[k - 1] : 0;
+    return { dd: from + (dist[k] - from) * easeInOutSine(m), on: m >= 0.9 ? k : k - 1 };
+  };
+  // the head runs hot while it moves and cools while it holds at a checkpoint
+  const heat = new Spring(1).on((v) => trace.setHeat(v));
+  let cooling = 0;
+  let lastD = -1;
+  // zoomed in all the way round, back out to the whole circuit on the run to the flag
+  const zoomAt = (p) => 1 - easeInOutSine(clamp01((clamp01(p) * UNITS - N) / (OUTRO ? 0.6 : TAIL)));
+  const drive = (p) => {
+    const { dd, on } = at(p);
+    cam.zoom = zoomAt(p);
+    cam.at = pointAt(dd);
+    place();
+    if (Math.abs(dd - lastD) > 0.05) {
+      lastD = dd;
+      trace.setDistance(dd);
+      if (heat.target !== 1) heat.to(1, C.TYPE);
+      clearTimeout(cooling);
+      cooling = setTimeout(() => heat.to(0.3, C.LABEL), 200);
+    }
+    if (on !== current) show(on);
+  };
+  scrub(section, "top top", "bottom bottom", drive, C.TRIGGER);
+
+  // A checkpoint press drives the page to that project's hold.
+  const goTo = (i) => {
+    const top = section.getBoundingClientRect().top + scrollY;
+    const y = top + ((i + (1 + TRAVEL) / 2) / UNITS) * (section.offsetHeight - innerHeight);
+    if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+    else scrollTo({ top: y, behavior: REDUCED ? "auto" : "smooth" });
+  };
+  cpButtons.forEach((b, i) => b.addEventListener("click", () => goTo(i)));
+
+  const h2 = heading(q("h2", section));
+  gate(q("h2", section), { mode: "forward" }, (on) => (on ? h2.play() : h2.reset()));
+}
+
+/* ============================================================
    3 — From karts to F1
    ============================================================ */
-const ENTRIES = PROFILE.timeline.entries;
+const ENTRIES = PROFILE.timeline?.entries || [];
 const PARALLAX = { plate: { side: 60, centre: 20 }, copy: 110 };
 
 function timeline() {
@@ -4788,7 +5104,7 @@ function timeline() {
   // A plate shows a silent loop (its image is the poster), an image, or a typeset plate.
   const media = (e) => {
     const fit = `style="object-position:${e.position || "50% 50%"}"`;
-    if (e.video && !REDUCED) return `<div class="tl-slot"><video src="${asset(e.video)}" poster="${asset(e.image)}" width="1420" height="1016" muted loop playsinline preload="none" aria-label="${e.alt}" ${fit}></video></div>`;
+    if (e.video && !REDUCED) return `<div class="tl-slot"><video src="${asset(e.video)}" poster="${asset(e.image)}" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="${e.alt}" ${fit}></video></div>`;
     if (e.image) return `<div class="tl-slot"><img src="${asset(e.image)}" width="1420" height="1016" alt="${e.alt}" ${fit}></div>`;
     return `<div class="tl-type" role="img" aria-label="${e.alt}"><span>${e.plate}</span>${e.plateSub ? `<small>${e.plateSub}</small>` : ""}</div>`;
   };
@@ -5133,8 +5449,9 @@ const ready = veil(() => {
   sceneHandle?.beginRise();
 });
 sceneHandle = heroScene(ready);
-season();
-timeline();
+if (PROFILE.season) season();
+if (PROFILE.track) track();
+if (PROFILE.timeline) timeline();
 paddock();
 footer();
 

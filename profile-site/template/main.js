@@ -1011,18 +1011,20 @@ function buildMap(svg, route) {
 }
 
 /** The lap: one 6-second pass, paced by the path's own curvature. */
-function lapTrace(canvas, lapMaskPath, route, lapLength) {
+function lapTrace(canvas, lapMaskPath, route, lapLength, minRatio = 1) {
   const CIRCUIT = route.path;
   const MARKERS = route.markers;
-  const ratio = Math.min(devicePixelRatio || 1, COARSE ? 1 : 2);
+  // minRatio: a canvas the track zooms into is drawn finer than the screen needs at rest
+  const ratio = COARSE ? 1 : Math.min(Math.max(devicePixelRatio || 1, minRatio), 2);
   canvas.width = 1440 * ratio;
   canvas.height = 800 * ratio;
   const context = canvas.getContext("2d");
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   const palette = { accent: ACCENT_RGB, white: WHITE_RGB, bright: BRIGHT_RGB };
 
-  const LINE_WIDTH = 5.9;
-  const GLOW_WIDTH = 15;
+  // let: the track (setScale) thickens the line where its stage is drawn small
+  let LINE_WIDTH = 5.9;
+  let GLOW_WIDTH = 15;
   const HEAD_UNITS = 210;
   const MARKER_POP_UNITS = 90;
   const CORNER_BRAKE = 9;
@@ -1122,20 +1124,27 @@ function lapTrace(canvas, lapMaskPath, route, lapLength) {
 
   let heat = 1;
   let lap = 0;
+  let fixed = null; // a distance set directly (the track's scroll), in place of the timed lap
   const render = () => {
-    const distance = distanceAtTime(lap);
+    const distance = fixed ?? distanceAtTime(lap);
     const points = trailUpTo(distance);
-    lapMaskPath.setAttribute("stroke-dashoffset", `${60 + (1 - distance / TOTAL) * lapLength}`);
+    // the track's head (a distance set directly) leads: the lit ribbon stops just behind its glow
+    const lead = fixed !== null;
+    const litTo = lead ? Math.max(0, distance - LINE_WIDTH) : distance;
+    lapMaskPath.setAttribute("stroke-dashoffset", `${60 + (1 - litTo / TOTAL) * lapLength}`);
     context.clearRect(0, 0, 1440, 800);
     if (points.length > 1) {
       drawTrail(points, 1, 0.6, true, heat);
       const [tx, ty] = points[points.length - 1];
+      // on the track the head keeps its glow while it holds, a little larger, on the tip
+      const glow = lead ? Math.max(heat, 0.75) : heat;
+      const reach = LINE_WIDTH * (lead ? 3.4 : 2.6);
       context.save(); context.globalCompositeOperation = "lighter";
-      const spark = context.createRadialGradient(tx, ty, 0, tx, ty, LINE_WIDTH * 2.6);
-      spark.addColorStop(0, rgba(palette.white, 0.85 * heat));
-      spark.addColorStop(0.35, rgba(palette.bright, 0.4 * heat));
+      const spark = context.createRadialGradient(tx, ty, 0, tx, ty, reach);
+      spark.addColorStop(0, rgba(palette.white, 0.85 * glow));
+      spark.addColorStop(0.35, rgba(palette.bright, 0.4 * glow));
       spark.addColorStop(1, rgba(palette.accent, 0));
-      context.fillStyle = spark; context.beginPath(); context.arc(tx, ty, LINE_WIDTH * 2.6, 0, Math.PI * 2); context.fill();
+      context.fillStyle = spark; context.beginPath(); context.arc(tx, ty, reach, 0, Math.PI * 2); context.fill();
       context.restore();
     }
     // Punch the finish out of everything just drawn, so the glow stops at the flag like the ribbon.
@@ -1161,8 +1170,11 @@ function lapTrace(canvas, lapMaskPath, route, lapLength) {
   };
   render();
   return {
+    total: TOTAL,
     setLap(v) { lap = v; render(); },
     setHeat(v) { heat = v; render(); },
+    setDistance(v) { fixed = v; render(); },
+    setScale(k) { LINE_WIDTH = 5.9 * k; GLOW_WIDTH = 15 * k; render(); },
   };
 }
 
@@ -1185,9 +1197,9 @@ function fieldDots() {
 }
 
 /** The halftone: 8,004 dots baked once, the lit ones squared up into a chequer. */
-function halftone(canvas, section) {
-  // season.map.dots "field": the same lattice, but an abstract field that thins out to the edges
-  const D = PROFILE.season.map?.dots === "field" ? fieldDots() : DOTS;
+function halftone(canvas, section, field = PROFILE.season?.map?.dots === "field", minRatio = 1) {
+  // season.map.dots "field" (and the track): the same lattice, but an abstract field that thins out to the edges
+  const D = field ? fieldDots() : DOTS;
   const MAX_RATIO = COARSE ? 1 : 2;
   const MIN_LEVEL = 0.02;
   const WAVE_ANGLE = (-20 * Math.PI) / 180;
@@ -1277,7 +1289,7 @@ function halftone(canvas, section) {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
-    const ratio = Math.min(devicePixelRatio || 1, MAX_RATIO);
+    const ratio = Math.min(Math.max(devicePixelRatio || 1, minRatio), MAX_RATIO);
     const w = Math.round(width * ratio);
     const h = Math.round(height * ratio);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -1536,9 +1548,237 @@ function season() {
 }
 
 /* ============================================================
+   2 — The lap: every project a checkpoint on one circuit
+   ============================================================ */
+const attr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+// A checkpoint's pictogram (track.checkpoints[].icon): Lucide icons (ISC licence), 24 x 24, stroked.
+const TRACK_ICONS = {
+  "messages-square": '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/>',
+  sprout: '<path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/>',
+  box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  "file-search": '<path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3"/><path d="m9 18-1.5-1.5"/><circle cx="5" cy="14" r="3"/>',
+  scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  camera: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
+  "file-pen-line": '<path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/>',
+  "map-pin": '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  "calendar-check": '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+  mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  gavel: '<path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381"/><path d="m16 16 6-6"/><path d="m21.5 10.5-8-8"/><path d="m8 8 6-6"/><path d="m8.5 7.5 8 8"/>',
+  "git-compare": '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/>',
+  truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+};
+const trackIcon = (name) => (TRACK_ICONS[name] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRACK_ICONS[name]}</svg>` : "");
+
+function track() {
+  const T = PROFILE.track;
+  const N = T.checkpoints.length;
+  const section = q("[data-track]");
+  const pin = q(".trk__pin", section);
+  const region = q("[data-track-map]", section);
+  const stage = q("[data-track-stage]", section);
+  const cpsEl = q("[data-track-cps]", section);
+
+  // The lap runs the season's circuit (stage units, a point every 3 units) from its start line.
+  const path = CIRCUIT_PATH;
+  const cum = [0];
+  for (let i = 1; i < path.length; i += 1) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  const TOTAL = cum[cum.length - 1];
+  const pointAt = (dd) => {
+    let lo = 0, hi = cum.length - 1;
+    while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= dd) lo = mid; else hi = mid; }
+    const r = (dd - cum[lo]) / (cum[hi] - cum[lo] || 1);
+    return [path[lo][0] + (path[hi][0] - path[lo][0]) * r, path[lo][1] + (path[hi][1] - path[lo][1]) * r];
+  };
+
+  // The checkpoints, evenly along the lap; the last one leaves a short run to the flag.
+  const dist = T.checkpoints.map((_, i) => (TOTAL * (i + 1)) / (N + 1));
+  const markers = dist.map((dd) => { const [x, y] = pointAt(dd); return { x, y, d: dd }; });
+  // the finish line pops like a checkpoint when the lap crosses it
+  if (T.outro) { const [fx, fy] = pointAt(TOTAL); markers.push({ x: fx, y: fy, d: TOTAL - 0.5 }); }
+
+  // Drawn as the season draws it: the ribbon and its lit copy under the lap mask, the flag, the
+  // turn marks, the grid and rings, and the dot map; the lap canvas pops each checkpoint it passes.
+  const route = { path, markers, network: null };
+  const map = buildMap(q("[data-track-mapsvg]", section), route);
+  qa("#grid rect", map.svg).forEach((el) => el.remove()); // the frame's corner marks: this frame is fitted, not full bleed
+  // The lit ribbon ends exactly at the head: its mask runs the lap's own polyline (in map
+  // units) with a flat end, where the season's timed lap used a separate centreline and a round
+  // cap, which ran visibly ahead of a head that stops at each checkpoint.
+  map.lap.setAttribute("d", `M${path.map(([x, y]) => artboardToMap(x, y).map((v) => v.toFixed(2)).join(" ")).join("L")}`);
+  const lapLength = map.lap.getTotalLength();
+  map.lap.setAttribute("stroke-linecap", "butt");
+  map.lap.setAttribute("stroke-dasharray", `${lapLength + 60}`);
+  map.lap.setAttribute("stroke-dashoffset", `${lapLength + 60}`);
+  const trace = lapTrace(q("[data-track-trace]", section), map.lap, route, lapLength, 2);
+  const dots = halftone(q("[data-track-dots]", section), pin, false, 2);
+  dots.arm();
+
+  // The checkpoint buttons, in stage units over the drawing.
+  cpsEl.innerHTML = T.checkpoints.map((c, i) => `<li style="left:${markers[i].x.toFixed(1)}px;top:${markers[i].y.toFixed(1)}px"><button class="trk__cp" type="button" aria-label="${attr(c.lead.replace(/\.$/, ""))}">${trackIcon(c.icon)}</button></li>`).join("");
+  const cpButtons = qa(".trk__cp", cpsEl);
+
+  // The camera: zoomed in on the head from the start line on, following it, so only the stretch
+  // around the current project shows. After the flag it pulls back to the whole circuit
+  // (contained in the map region, with room for the checkpoints).
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of path) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const FOLLOW_SPAN = 340; // stage units across the region's shorter side while following
+  const cam = { w: 0, h: 0, full: 1, follow: 1, zoom: 1, at: pointAt(0) };
+  let lastK = 0;
+  const place = () => {
+    const { w, h, zoom } = cam;
+    if (!w || !h) return;
+    const s = cam.full + (cam.follow - cam.full) * zoom;
+    const cx = (x0 + x1) / 2 + (cam.at[0] - (x0 + x1) / 2) * zoom;
+    const cy = (y0 + y1) / 2 + (cam.at[1] - (y0 + y1) / 2) * zoom;
+    stage.style.transform = `translate(${(w / 2 - cx * s).toFixed(2)}px, ${(h / 2 - cy * s).toFixed(2)}px) scale(${s.toFixed(5)})`;
+    stage.style.setProperty("--inv", (1 / s).toFixed(4));
+    // drawn small, the lap's head keeps at least 2.6 screen px
+    const k = Math.round(Math.max(1, 2.6 / (5.9 * s)) * 20) / 20;
+    if (k !== lastK) { lastK = k; trace.setScale(k); }
+  };
+  const fit = () => {
+    cam.w = region.clientWidth;
+    cam.h = region.clientHeight;
+    if (!cam.w || !cam.h) return;
+    const mx = cam.w < 640 ? 24 : 40;
+    const my = 22;
+    // 0.84: the whole circuit sits inside the clear middle of the region's fading edge
+    cam.full = 0.84 * Math.min((cam.w - 2 * mx) / (x1 - x0), (cam.h - 2 * my) / (y1 - y0));
+    cam.follow = Math.max(cam.full, Math.min(cam.w, cam.h) / FOLLOW_SPAN);
+    place();
+  };
+  new ResizeObserver(fit).observe(region);
+  document.fonts?.ready.then(fit);
+
+  // The grid's crawl, the hub's ping and the dot map, paused off screen.
+  let clock = 0;
+  let prev = 0;
+  inViewLoop(section, 0, (time) => {
+    const dt = prev ? Math.min(100, time - prev) : 0;
+    prev = time;
+    if (!REDUCED) clock += dt;
+    map.grid.setAttribute("stroke-dashoffset", `${((clock % 7000) / 7000) * 20.5}`);
+    const v = easeOutQuad((clock % 4200) / 4200);
+    map.ping.setAttribute("r", `${HUB.r + v * 86}`);
+    map.ping.setAttribute("opacity", `${0.4 * (1 - v) ** 2}`);
+    dots.frame();
+  });
+  setInterval(() => { prev = 0; }, 1000);
+
+  // The cards: the one at the current checkpoint shows; its loop plays while the block is on screen.
+  if (REDUCED) qa("video", section).forEach((v) => {
+    const img = mk("img");
+    img.src = v.poster; img.alt = v.getAttribute("aria-label") || ""; img.width = 1420; img.height = 1016;
+    v.replaceWith(img);
+  });
+  if (REDUCED) qa("[data-sound]", section).forEach((b) => b.remove());
+  // A film with sound plays muted until its speaker is pressed; leaving the project mutes it again.
+  const sounds = qa("[data-sound]", section).map((button) => {
+    const video = q("video", button.closest(".trk__frame"));
+    const set = (on) => {
+      video.muted = !on;
+      button.setAttribute("aria-pressed", String(on));
+      button.setAttribute("aria-label", on ? "Turn the sound off" : "Turn the sound on");
+    };
+    button.addEventListener("click", () => {
+      set(video.muted);
+      if (!video.muted && video.paused) video.play().catch(() => {});
+    });
+    return set;
+  });
+  const cards = new Map(qa("[data-card]", section).map((c) => [Number(c.dataset.card), c]));
+  let current = -1;
+  let inView = false;
+  const playCurrent = () => {
+    for (const [i, c] of cards) {
+      const v = q("video", c);
+      if (!v) continue;
+      if (i === current && inView) v.play().catch(() => {});
+      else v.pause();
+    }
+  };
+  const show = (k) => {
+    current = k;
+    sounds.forEach((set) => set(false));
+    for (const [i, c] of cards) {
+      c.classList.toggle("is-on", i === k);
+      c.inert = i !== k;
+    }
+    const nextCard = cards.get(k + 1);
+    const next = nextCard && q("video", nextCard);
+    if (next) next.preload = "auto";
+    const done = k === -2 ? N : k; // -2: between the last project and the finish, every one passed
+    cpButtons.forEach((b, i) => {
+      b.classList.toggle("is-passed", i < done);
+      b.classList.toggle("is-current", i === k);
+      if (i === k) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
+    playCurrent();
+  };
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; playCurrent(); }).observe(section);
+
+  // The scroll runs the lap: each project gets one step; the first part of a step drives to its
+  // checkpoint, the rest holds there. Half a step at the end runs on to the flag.
+  const TRAVEL = 0.45;
+  // After the last project the lap runs on to the flag. With a finish card (track.outro) that run
+  // is a whole step: the first half drives to the line, then the card holds over the whole circuit.
+  const OUTRO = Boolean(T.outro);
+  const TAIL = OUTRO ? 1 : 0.5; // matches --tail in .trk's height
+  const UNITS = N + TAIL;
+  const at = (p) => {
+    const t = clamp01(p) * UNITS;
+    if (t >= N) {
+      const u = clamp01((t - N) / (OUTRO ? 0.5 : TAIL));
+      // the last project clears as the lap leaves it; the finish card arrives at the line
+      return { dd: dist[N - 1] + (TOTAL - dist[N - 1]) * easeInOutSine(u), on: !OUTRO ? N - 1 : u >= 0.9 ? N : u > 0.15 ? -2 : N - 1 };
+    }
+    const k = Math.floor(t);
+    const m = clamp01((t - k) / TRAVEL);
+    const from = k ? dist[k - 1] : 0;
+    return { dd: from + (dist[k] - from) * easeInOutSine(m), on: m >= 0.9 ? k : k - 1 };
+  };
+  // the head runs hot while it moves and cools while it holds at a checkpoint
+  const heat = new Spring(1).on((v) => trace.setHeat(v));
+  let cooling = 0;
+  let lastD = -1;
+  // zoomed in all the way round, back out to the whole circuit on the run to the flag
+  const zoomAt = (p) => 1 - easeInOutSine(clamp01((clamp01(p) * UNITS - N) / (OUTRO ? 0.6 : TAIL)));
+  const drive = (p) => {
+    const { dd, on } = at(p);
+    cam.zoom = zoomAt(p);
+    cam.at = pointAt(dd);
+    place();
+    if (Math.abs(dd - lastD) > 0.05) {
+      lastD = dd;
+      trace.setDistance(dd);
+      if (heat.target !== 1) heat.to(1, C.TYPE);
+      clearTimeout(cooling);
+      cooling = setTimeout(() => heat.to(0.3, C.LABEL), 200);
+    }
+    if (on !== current) show(on);
+  };
+  scrub(section, "top top", "bottom bottom", drive, C.TRIGGER);
+
+  // A checkpoint press drives the page to that project's hold.
+  const goTo = (i) => {
+    const top = section.getBoundingClientRect().top + scrollY;
+    const y = top + ((i + (1 + TRAVEL) / 2) / UNITS) * (section.offsetHeight - innerHeight);
+    if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+    else scrollTo({ top: y, behavior: REDUCED ? "auto" : "smooth" });
+  };
+  cpButtons.forEach((b, i) => b.addEventListener("click", () => goTo(i)));
+
+  const h2 = heading(q("h2", section));
+  gate(q("h2", section), { mode: "forward" }, (on) => (on ? h2.play() : h2.reset()));
+}
+
+/* ============================================================
    3 — From karts to F1
    ============================================================ */
-const ENTRIES = PROFILE.timeline.entries;
+const ENTRIES = PROFILE.timeline?.entries || [];
 const PARALLAX = { plate: { side: 60, centre: 20 }, copy: 110 };
 
 function timeline() {
@@ -1550,7 +1790,7 @@ function timeline() {
   // A plate shows a silent loop (its image is the poster), an image, or a typeset plate.
   const media = (e) => {
     const fit = `style="object-position:${e.position || "50% 50%"}"`;
-    if (e.video && !REDUCED) return `<div class="tl-slot"><video src="${asset(e.video)}" poster="${asset(e.image)}" width="1420" height="1016" muted loop playsinline preload="none" aria-label="${e.alt}" ${fit}></video></div>`;
+    if (e.video && !REDUCED) return `<div class="tl-slot"><video src="${asset(e.video)}" poster="${asset(e.image)}" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="${e.alt}" ${fit}></video></div>`;
     if (e.image) return `<div class="tl-slot"><img src="${asset(e.image)}" width="1420" height="1016" alt="${e.alt}" ${fit}></div>`;
     return `<div class="tl-type" role="img" aria-label="${e.alt}"><span>${e.plate}</span>${e.plateSub ? `<small>${e.plateSub}</small>` : ""}</div>`;
   };
@@ -1895,7 +2135,8 @@ const ready = veil(() => {
   sceneHandle?.beginRise();
 });
 sceneHandle = heroScene(ready);
-season();
-timeline();
+if (PROFILE.season) season();
+if (PROFILE.track) track();
+if (PROFILE.timeline) timeline();
 paddock();
 footer();

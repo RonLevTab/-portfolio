@@ -48,6 +48,16 @@
         "label": "linkedin",
         "cta": "message me on linkedin",
         "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"
+      },
+      {
+        "label": "github",
+        "cta": "see my code",
+        "href": "https://github.com/RonLevTab"
+      },
+      {
+        "label": "x",
+        "cta": "follow on x",
+        "href": "https://x.com/RonLevTab"
       }
     ]
   },
@@ -55,6 +65,14 @@
     {
       "label": "linkedin",
       "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"
+    },
+    {
+      "label": "github",
+      "href": "https://github.com/RonLevTab"
+    },
+    {
+      "label": "x",
+      "href": "https://x.com/RonLevTab"
     },
     {
       "label": "email",
@@ -141,156 +159,157 @@
     "idAbove": true,
     "glitch": true
   },
-  "season": {
-    "id": "work",
-    "heading": "the work|so far",
-    "intro": "A full cycle: from Python and data analysis to AI agents, and back to the basics with every new project.",
-    "badge": [
-      "AI",
-      "/ live"
-    ],
-    "map": {
-      "type": "network",
-      "closed": true,
-      "nodes": [
-        {"x": 468, "y": 400, "label": "python", "side": "left"},
-        {"x": 530, "y": 292, "label": "data analysis", "side": "left"},
-        {"x": 593, "y": 183, "label": "dashboarding", "side": "left"},
-        {"x": 718, "y": 183, "label": "data storytelling", "side": "top"},
-        {"x": 843, "y": 183, "label": "nlp research", "side": "right"},
-        {"x": 906, "y": 292, "label": "machine learning", "side": "right"},
-        {"x": 968, "y": 400, "label": "neural networks", "side": "right"},
-        {"x": 906, "y": 508, "label": "computer vision", "side": "right"},
-        {"x": 843, "y": 617, "label": "robotics ai", "side": "right"},
-        {"x": 718, "y": 617, "label": "reinforcement learning", "side": "bottom"},
-        {"x": 593, "y": 617, "label": "claude code", "side": "left"},
-        {"x": 530, "y": 508, "label": "ai agents", "side": "left", "hub": true}
-      ],
-      "dots": "field"
-    },
-    "line": "AI that ships."
-  },
-  "timeline": {
+  "track": {
     "id": "projects",
     "heading": "selected|projects",
-    "entries": [
+    "intro": "One lap through my work. Scroll to drive it.",
+    "sectors": ["building", "savant contest", "triglobal", "university", "website design"],
+    "outro": {
+      "eyebrow": "finish",
+      "title": "lap complete",
+      "line": "The next lap is open. If you have work that should run on its own, let's build it.",
+      "links": [
+        {
+          "label": "get in touch",
+          "href": "#contact"
+        },
+        {
+          "label": "github",
+          "href": "https://github.com/RonLevTab"
+        }
+      ]
+    },
+    "checkpoints": [
       {
-        "frame": "centre",
-        "image": "work/loops/petaron.jpg",
-        "video": "work/loops/petaron.mp4",
+        "sector": 0,
+        "icon": "truck",
         "lead": "Petaron.ai.",
         "copy": "Co-founder. It started as a university project and became a business: an AI agent that turns freight orders from email and PDF into TMS orders.",
-        "width": 278,
+        "image": "work/loops/petaron.jpg",
+        "video": "work/loops/petaron.mp4",
         "alt": "The Petaron review page tracing a value back to the email",
-        "link": {
-          "label": "petaron.ai",
-          "href": "https://petaron.ai"
-        }
+        "link": {"label": "petaron.ai", "href": "https://petaron.ai"}
       },
       {
-        "frame": "centre",
-        "image": "work/loops/npec.jpg",
-        "video": "work/loops/npec.mp4",
-        "lead": "NPEC root phenotyping.",
-        "copy": "A U-Net segments plant roots in petri dishes, measures each root, and a PID-controlled robot moves a pipette to every root tip.",
-        "width": 278,
-        "alt": "Roots segmented in a petri dish, then the simulated robot"
+        "sector": 0,
+        "icon": "calendar-check",
+        "lead": "Orli Clinic.",
+        "copy": "Product and build: booking for clinics on Optima, run by AI agents. On the website a chat answers only from the clinic's own facts and books inside the conversation; on the phone an agent picks up when no one can, books into the calendar and confirms by text.",
+        "image": "work/loops/orli.jpg",
+        "video": "work/loops/orli.mp4",
+        "alt": "Orli, patient self-booking for clinics",
+        "link": {"label": "visit", "href": "https://orliclinic.com"}
       },
       {
-        "frame": "centre",
-        "image": "work/chatbot.jpg",
-        "lead": "Chatbots and SMEs.",
-        "copy": "Mixed-methods research on what drives satisfaction with the chatbots SMEs use.",
-        "width": 278,
-        "alt": "The research poster on consumer satisfaction with chatbots",
-        "link": {
-          "label": "view the poster",
-          "href": "https://www.canva.com/design/DAGU2V2CBi0/Fzs_y22nyxQSQWxFpUPQvA/view"
-        }
+        "sector": 1,
+        "icon": "mail",
+        "lead": "SUB-Qperator.",
+        "copy": "One Savant request reads a freight desk's whole mailbox, 1.76M tokens. Each order then follows the customer's habits and cites every value.",
+        "image": "work/savant/qperator.jpg",
+        "video": "work/savant/qperator.mp4",
+        "sound": true,
+        "aspect": "16 / 9",
+        "alt": "The SUB-Qperator film: one Savant request reads a freight desk's whole mailbox, then fills in each order",
+        "links": [{"label": "github", "href": "https://github.com/RonLevTab/sub-qperator"}, {"label": "on x", "href": "https://x.com/RonLevTab/status/2132658953733431443"}]
       },
       {
-        "frame": "centre",
+        "sector": 2,
+        "icon": "box",
+        "lead": "Volume from one photo.",
+        "copy": "Chained vision models find, segment and measure the furniture in a room photo, so a move can be quoted from a picture.",
         "image": "work/loops/volume.jpg",
         "video": "work/loops/volume.mp4",
-        "lead": "Volume from one photo.",
-        "copy": "TriGlobal: chained vision models find, segment and measure the furniture in a room photo, so a move can be quoted from a picture.",
-        "width": 278,
         "alt": "Furniture detected, segmented and measured in an office photo"
       },
       {
-        "frame": "centre",
-        "image": "work/loops/quote-review.jpg",
-        "video": "work/loops/quote-review.mp4",
-        "lead": "Quote review agent.",
-        "copy": "TriGlobal: checks every moving quote a customer uploads, live in production.",
-        "width": 278,
-        "alt": "499 quotes reviewed by the agent"
+        "sector": 1,
+        "icon": "gavel",
+        "lead": "Table Judge.",
+        "copy": "A tabletop-game judge that knows who's talking: Savant reads the whole rulebook and everything said at the table in one request, 3.5M tokens in testing.",
+        "image": "work/savant/tablejudge.jpg",
+        "video": "work/savant/tablejudge.mp4",
+        "sound": true,
+        "aspect": "16 / 9",
+        "alt": "The Table Judge film: the judge listens to a Dungeons & Dragons table and rules with the sentence that decides it",
+        "links": [{"label": "github", "href": "https://github.com/RonLevTab/table-judge"}, {"label": "on x", "href": "https://x.com/RonLevTab/status/2132654643482116278"}]
       },
       {
-        "frame": "centre",
+        "sector": 2,
+        "icon": "scale",
+        "lead": "Quote comparison agent.",
+        "copy": "Lays moving quotes side by side, including what each one leaves out.",
         "image": "work/loops/quote-compare.jpg",
         "video": "work/loops/quote-compare.mp4",
-        "lead": "Quote comparison agent.",
-        "copy": "TriGlobal: lays moving quotes side by side, including what each one leaves out.",
-        "width": 278,
         "alt": "A real quote comparison report"
       },
       {
-        "frame": "centre",
-        "image": "work/loops/proof-move.jpg",
-        "video": "work/loops/proof-move.mp4",
-        "lead": "Proof of move agent.",
-        "copy": "TriGlobal: checks whether a review photo really proves the move happened.",
-        "width": 278,
-        "alt": "The proof of move agent's confusion matrix"
+        "sector": 1,
+        "icon": "git-compare",
+        "lead": "CrossCode.",
+        "copy": "Flags where a repo's CLAUDE.md says one thing and the code does another, with the whole repo in one Savant request, tested at 2.6M tokens.",
+        "image": "work/savant/crosscode.jpg",
+        "video": "work/savant/crosscode.mp4",
+        "sound": true,
+        "aspect": "16 / 9",
+        "alt": "The CrossCode film: a pull request fails where the code no longer matches the repo's written rules",
+        "links": [{"label": "github", "href": "https://github.com/RonLevTab/crosscode"}, {"label": "on x", "href": "https://x.com/RonLevTab/status/2132637816614191529"}]
       },
       {
-        "frame": "centre",
+        "sector": 2,
+        "icon": "file-pen-line",
+        "lead": "Portal remark agent.",
+        "copy": "Writes the change log when a partner's regions, destinations or price change.",
         "image": "work/loops/portal-remark.jpg",
         "video": "work/loops/portal-remark.mp4",
-        "lead": "Portal remark agent.",
-        "copy": "TriGlobal: writes the change log when a partner's regions, destinations or price change.",
-        "width": 278,
         "alt": "A portal remark drafted by the agent"
       },
       {
-        "frame": "centre",
+        "sector": 3,
+        "icon": "sprout",
+        "lead": "NPEC root phenotyping.",
+        "copy": "A U-Net segments plant roots in petri dishes, measures each root, and a PID-controlled robot moves a pipette to every root tip.",
+        "image": "work/loops/npec.jpg",
+        "video": "work/loops/npec.mp4",
+        "alt": "Roots segmented in a petri dish, then the simulated robot"
+      },
+      {
+        "sector": 2,
+        "icon": "camera",
+        "lead": "Proof of move agent.",
+        "copy": "Checks whether a review photo really proves the move happened.",
+        "image": "work/loops/proof-move.jpg",
+        "video": "work/loops/proof-move.mp4",
+        "alt": "The proof of move agent's confusion matrix"
+      },
+      {
+        "sector": 3,
+        "icon": "messages-square",
+        "lead": "Chatbots and SMEs.",
+        "copy": "Mixed-methods research on what drives satisfaction with the chatbots SMEs use.",
+        "image": "work/chatbot.jpg",
+        "alt": "The research poster on consumer satisfaction with chatbots",
+        "link": {"label": "view the poster", "href": "https://www.canva.com/design/DAGU2V2CBi0/Fzs_y22nyxQSQWxFpUPQvA/view"}
+      },
+      {
+        "sector": 2,
+        "icon": "map-pin",
+        "lead": "Region resolver.",
+        "copy": "Improved auto-matching by resolving the region on leads that used to fail, the way a person would.",
         "image": "work/loops/region.jpg",
         "video": "work/loops/region.mp4",
-        "lead": "Region resolver.",
-        "copy": "TriGlobal: improved auto-matching by resolving the region on leads that used to fail, the way a person would.",
-        "width": 278,
         "alt": "Leads recovered and agreement with human corrections"
       },
       {
-        "frame": "centre",
+        "sector": 4,
+        "icon": "globe",
+        "lead": "Website design.",
+        "copy": "Designed, built and deployed: irisonthemove.nl, petaron.ai and orliclinic.com.",
         "image": "work/loops/iris.jpg",
         "video": "work/loops/iris.mp4",
-        "lead": "Iris on the Move.",
-        "copy": "Designed, built and deployed irisonthemove.nl.",
-        "width": 278,
         "alt": "The irisonthemove.nl website",
-        "link": {
-          "label": "visit",
-          "href": "https://irisonthemove.nl"
-        }
-      },
-      {
-        "frame": "centre",
-        "image": "work/loops/orli.jpg",
-        "video": "work/loops/orli.mp4",
-        "lead": "Orli Clinic.",
-        "copy": "Product and build: patient self-booking for clinics. A booking widget, a staff panel and an AI agent that answers and books from the clinic's own calendar.",
-        "width": 278,
-        "alt": "Orli, patient self-booking for clinics",
-        "link": {
-          "label": "visit",
-          "href": "https://orliclinic.com"
-        }
+        "links": [{"label": "irisonthemove.nl", "href": "https://irisonthemove.nl"}, {"label": "petaron.ai", "href": "https://petaron.ai"}, {"label": "orliclinic.com", "href": "https://orliclinic.com"}]
       }
-    ],
-    "copyBeside": true,
-    "frame": "rect"
+    ]
   },
   "paddock": {
     "id": "now",

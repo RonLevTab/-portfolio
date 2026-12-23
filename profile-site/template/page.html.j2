@@ -107,6 +107,7 @@
     <div class="layer__shade" data-pin-shade></div>
   </div>
 
+  {% if p.season %}
   <!-- 2 · the season block -->
   <div class="layer" style="z-index:10" data-pin>
     <div class="layer__inner" data-pin-inner>
@@ -148,7 +149,58 @@
     </div>
     <div class="layer__shade" data-pin-shade></div>
   </div>
+  {% endif %}
 
+  {% if p.track %}
+  <!-- 2 · the lap: every project a checkpoint on one circuit, driven by the scroll -->
+  <div class="layer layer--last">
+    <section class="trk" id="{{ p.track.id or 'projects' }}" data-track aria-labelledby="trk-h" style="--steps: {{ p.track.checkpoints | length }}; --tail: {{ 1 if p.track.outro else 0.5 }}">
+      <div data-dissolve="light" data-over></div>
+      <div class="trk__pin">
+        <h2 id="trk-h" data-heading="{{ p.track.heading }}" data-stop="white"></h2>
+        <div class="trk__map" data-track-map>
+          <div class="stage" data-track-stage>
+            <div class="map" aria-hidden="true"><canvas data-track-dots></canvas><svg data-track-mapsvg viewBox="0 0 2560 1440"></svg></div>
+            <canvas class="trace" aria-hidden="true" data-track-trace></canvas>
+            <ol class="trk__cps" aria-label="Projects on the lap" data-track-cps></ol>
+          </div>
+        </div>
+        <div class="trk__cards">
+          <div class="trk__card trk__card--intro is-on" data-card="-1">
+            <p class="trk__eyebrow">{% for s in p.track.sectors %}{% if not loop.first %}<span aria-hidden="true">·</span>{% endif %}<span>{{ s }}</span>{% endfor %}</p>
+            <p class="trk__copy">{{ p.track.intro }}</p>
+            <p class="trk__hint" aria-hidden="true">scroll <svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></p>
+          </div>
+          {% for c in p.track.checkpoints %}
+          <article class="trk__card" data-card="{{ loop.index0 }}" inert>
+            <p class="trk__eyebrow"><b>{{ p.track.sectors[c.sector] }}</b></p>
+            <div class="trk__frame"{% if c.aspect %} style="aspect-ratio: {{ c.aspect }}"{% endif %}>
+              {% if c.video %}<video src="{{ a(c.video) }}" poster="{{ a(c.image) }}" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="{{ c.alt }}"></video>
+              {% else %}<img src="{{ a(c.image) }}" width="1420" height="1016" alt="{{ c.alt }}" loading="lazy">{% endif %}
+              {% if c.video and c.sound %}<button class="trk__sound" type="button" aria-label="Turn the sound on" aria-pressed="false" data-sound>
+                <svg class="trk__sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+                <svg class="trk__sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+              </button>{% endif %}
+            </div>
+            <p class="trk__copy"><b>{{ c.lead }}</b> {{ c["copy"] }}</p>
+            {% if c.link or c.links %}<p class="trk__links">{% for l in (c.links or [c.link]) %}<a class="tl-link" href="{{ l.href }}" target="_blank" rel="noopener">{{ l.label }}<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a>{% endfor %}</p>{% endif %}
+          </article>
+          {% endfor %}
+          {% if p.track.outro %}
+          <div class="trk__card trk__card--outro" data-card="{{ p.track.checkpoints | length }}" inert>
+            <p class="trk__eyebrow"><b>{{ p.track.outro.eyebrow }}</b></p>
+            <p class="trk__title">{{ p.track.outro.title }}<span class="stop stop--white">.</span></p>
+            <p class="trk__copy">{{ p.track.outro.line }}</p>
+            <p class="trk__links">{% for l in p.track.outro.links %}<a class="tl-link" href="{{ l.href }}"{% if l.href.startswith("http") %} target="_blank" rel="noopener"{% endif %}>{{ l.label }}<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a>{% endfor %}</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+  {% endif %}
+
+  {% if p.timeline %}
   <!-- 3 · the timeline -->
   <div class="layer layer--last">
     <section class="timeline" id="{{ p.timeline.id or 'timeline' }}" data-timeline aria-labelledby="tl-h">
@@ -160,6 +212,7 @@
       </div>
     </section>
   </div>
+  {% endif %}
 </div>
 
 <!-- 4 · the paddock block -->
@@ -216,7 +269,7 @@
     </svg>
     <span class="cta__label">{{ p.footer.cta.label }} {{ arrow() }}</span>
   </a>
-  <ul class="foot__social" data-foot-row>{% for s in p.socials %}<li><a class="link" href="{{ s.href }}">{{ s.label }}</a></li>{% endfor %}</ul>
+  <ul class="foot__social" data-foot-row>{% for s in p.socials if not (s.href.startswith("mailto:") and p.footer.cta.href.startswith("mailto:")) %}<li><a class="link" href="{{ s.href }}">{{ s.label }}</a></li>{% endfor %}</ul>
 </section>
 </main>
 

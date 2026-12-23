@@ -78,7 +78,7 @@ def build(name: str) -> Path:
 class _Profile(dict):
     """Dot access for the template, with missing optional keys reading as None."""
 
-    OPTIONAL = {"deck", "note", "tokens", "href", "wordmark", "cover", "fallback", "id", "footerLogoW", "figure", "body", "subject", "position", "idAbove", "map", "single", "helmet", "line", "reach"}
+    OPTIONAL = {"deck", "note", "tokens", "href", "wordmark", "cover", "fallback", "id", "footerLogoW", "figure", "body", "subject", "position", "idAbove", "map", "single", "helmet", "line", "reach", "season", "timeline", "track", "link", "links", "video", "aspect", "sound", "outro"}
 
     def __getattr__(self, key):
         if key in self:

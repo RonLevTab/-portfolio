@@ -159,7 +159,7 @@ html.is-locked { position: relative; overflow: hidden; height: 100%; }
 .layer__shade { position: absolute; inset: 0; background: var(--surface-black); opacity: 0; pointer-events: none; }
 
 /* ---------- chequered dissolve ---------- */
-.dissolve { position: absolute; left: 0; right: 0; top: 0; height: 34svh; pointer-events: none; z-index: 10; }
+.dissolve { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 34svh; pointer-events: none; z-index: 10; }
 .dissolve--over { z-index: 30; }
 @media (max-width: 639px) { .dissolve, .dissolve--over { z-index: 0; } }
 
@@ -371,6 +371,72 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .splate__line { position: relative; align-self: center; padding: 0 var(--plate-stats-left, 1.1111cqw); text-transform: uppercase; line-height: 1.15; font-size: var(--plate-body, max(0.9722cqw, var(--type-min, 0px))); }
 .splate__line .tx { column-gap: 0.25em; }
 
+/* ---------- track: every project a checkpoint on one lap, driven by the scroll ----------
+   The section is tall; its pin holds the screen while the scroll runs the lap. Wide: the
+   heading and the circuit on the left, the project at the current checkpoint on the right.
+   Narrow: heading, circuit, then the project, one under the other. The circuit is the
+   season's, drawn on its 1440 x 800 stage (map, dots, lap canvas), fitted into .trk__map. */
+.trk { container-type: inline-size; position: relative; isolation: isolate; background: var(--surface-black); color: var(--foreground-on-dark);
+  height: calc(100svh + (var(--steps) + var(--tail, 0.5)) * var(--step-h)); --step-h: 70svh; --gutter: max(2.2222cqw, 24px); }
+.trk__pin { position: sticky; top: 0; z-index: 1; height: 100svh; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 48cqw); grid-template-rows: auto minmax(0, 1fr); column-gap: 4cqw; padding: calc(var(--gutter) * 1.25) var(--gutter); }
+.trk h2 { position: relative; z-index: 2; grid-column: 1; grid-row: 1; display: flex; flex-direction: column; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.95; color: var(--accent); font-size: max(3.8194cqw, 40px); }
+.trk h2 .hl { justify-content: flex-start; }
+.trk__map { grid-column: 1; grid-row: 2; position: relative; min-height: 0; overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse closest-side, #000 62%, transparent); mask-image: radial-gradient(ellipse closest-side, #000 62%, transparent); }
+/* the checkpoints: real buttons over the drawing, one per project; a press drives to it.
+   They sit in the stage's own units and are scaled back by --inv, so they keep their size. */
+.trk__cps li { position: absolute; transform: translate(-50%, -50%) scale(var(--inv, 1)); }
+.trk__cp { position: relative; display: grid; place-items: center; width: 1.875rem; height: 1.875rem; background: var(--surface-black); color: var(--foreground-on-dark-muted); box-shadow: inset 0 0 0 1.5px var(--foreground-on-dark-faint);
+  transition: background-color var(--duration-normal) var(--ease-entrance), box-shadow var(--duration-normal) var(--ease-entrance), transform var(--duration-normal) var(--ease-entrance); }
+.trk__cp::before { content: ""; position: absolute; inset: -0.75rem; }
+.trk__cp:hover, .trk__cp:focus-visible { transform: scale(1.3); outline: none; }
+.trk__cp svg { width: 55%; height: 55%; }
+.trk__cp:hover { color: var(--foreground-on-dark); }
+.trk__cp:focus-visible { color: var(--foreground-on-dark); box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 3px var(--surface-black), 0 0 0 4px var(--accent); }
+.trk__cp.is-passed { color: var(--foreground-on-dark); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.trk__cp.is-current { background: var(--accent); color: var(--surface-black); box-shadow: 0 0 0 0.3rem var(--accent-muted), 0 0 1.25rem var(--accent); transform: scale(1.2); }
+/* the cards share one cell, so the column is as tall as the tallest; one shows at a time */
+.trk__cards { position: relative; z-index: 2; grid-column: 2; grid-row: 1 / -1; align-self: center; display: grid; grid-template-columns: minmax(0, 1fr); }
+.trk__card { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 1rem; min-width: 0; min-height: 0; opacity: 0; transform: translateY(0.75rem); pointer-events: none;
+  transition: opacity 180ms ease-out, transform 180ms ease-out; }
+.trk__card.is-on { opacity: 1; transform: none; pointer-events: auto; transition: opacity 450ms var(--ease-entrance) 160ms, transform 450ms var(--ease-entrance) 160ms; }
+.trk__card--intro { justify-content: center; }
+/* the finish: once the lap crosses the line, the last word, then the page scrolls on */
+.trk__card--outro { justify-content: center; }
+.trk__title { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.95; color: var(--accent); font-size: max(3.8194cqw, 40px); }
+.trk__eyebrow { display: flex; flex-wrap: wrap; gap: 0.35em 0.6em; font-size: var(--type-eyebrow); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--foreground-on-dark-muted); }
+.trk__eyebrow b { color: var(--accent); font-weight: 700; }
+.trk__eyebrow span { white-space: nowrap; }
+.trk__frame { position: relative; flex: 0 1 auto; min-height: 0; max-height: 62svh; aspect-ratio: 1420 / 1016; overflow: hidden; background: var(--surface-black); box-shadow: 0 0 0 1px var(--timeline-outline); }
+.trk__frame img, .trk__frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* a film with sound: muted until the speaker is pressed */
+.trk__sound { position: absolute; right: 0.75rem; bottom: 0.75rem; z-index: 1; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: var(--foreground-on-dark); background: rgb(9 10 11 / 0.72); box-shadow: inset 0 0 0 1px var(--accent-muted);
+  transition: color var(--duration-fast) var(--ease-entrance), box-shadow var(--duration-fast) var(--ease-entrance); }
+.trk__sound svg { width: 1.125rem; height: 1.125rem; }
+.trk__sound:hover, .trk__sound:focus-visible { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); outline: none; }
+.trk__sound[aria-pressed="true"] { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.trk__sound-on, .trk__sound[aria-pressed="true"] .trk__sound-off { display: none; }
+.trk__sound[aria-pressed="true"] .trk__sound-on { display: block; }
+.trk__copy { text-transform: uppercase; line-height: 1.1; font-size: max(1.25cqw, 17px); }
+.trk__copy b { font-weight: 700; }
+.trk__links { display: flex; flex-wrap: wrap; column-gap: 1.25rem; margin-top: -0.4rem; }
+.trk__hint { display: flex; align-items: center; gap: 0.5em; font-size: var(--type-eyebrow); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.trk__hint .arrow { width: 0.9em; transform: rotate(90deg); }
+@media (max-width: 1023px) {
+  .trk { --step-h: 60svh; }
+  .trk__pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); row-gap: 0.875rem; padding: 1.25rem var(--gutter) 1.5rem; }
+  .trk h2 { flex-direction: row; flex-wrap: wrap; column-gap: 0.28em; font-size: max(6.6667cqw, 40px); }
+  .trk__map { grid-row: 2; height: 26svh; }
+  .trk__cards { grid-column: 1; grid-row: 3; align-self: stretch; justify-self: center; width: 100%; max-width: 36rem; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .trk__card { gap: 0.75rem; }
+  .trk__card--intro, .trk__card--outro { justify-content: flex-start; padding-top: 0.5rem; }
+  .trk__copy { font-size: 16px; }
+  .trk__cp { width: 1.5rem; height: 1.5rem; }
+  .trk__cp svg { width: 60%; height: 60%; }
+}
+
+@media (prefers-reduced-motion: reduce) { .trk__card, .trk__cp { transition: none; } }
+
 /* ---------- timeline ---------- */
 .timeline { container-type: inline-size; position: relative; isolation: isolate; width: 100%; background: var(--surface-black); color: var(--foreground-on-dark); padding-bottom: var(--bottom-pad);
   --gutter: max(2.2222cqw, var(--gutter-min, 0px)); --bottom-pad: 10.4167cqw; --bottom-pad-narrow: 5cqw; --top-pad: 11.7361cqw; --rail-top: 0px; }
@@ -471,7 +537,10 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 .paddock__intro { position: absolute; z-index: 20; left: var(--intro-left, 2.2222cqw); bottom: var(--intro-bottom, calc(var(--band-h) + 2.2222cqw)); width: max(23.4722cqw, var(--intro-min-w, 0px)); display: flex; flex-direction: column; align-items: flex-start; gap: var(--intro-gap, 2.7778cqw); }
 .paddock__report { text-transform: uppercase; line-height: 1.1; font-size: max(1.25cqw, var(--copy-min-size, 0px)); }
 .paddock__report .tx { column-gap: 0.22em; }
-@media (max-width: 639px) { .paddock__report { color: var(--foreground-on-dark); } }
+@media (max-width: 639px) { .paddock__report { color: var(--foreground-on-dark); text-align: center; }
+  .paddock__report .tx { justify-content: center; }
+  /* phones: the closing line and its button sit centred under the portrait */
+  .paddock__intro { left: 24px; right: 24px; width: auto; max-width: 420px; margin-inline: auto; align-items: center; } }
 .chamfer { position: relative; display: block; height: var(--cta-h); width: calc(var(--cta-h) * 4.34); color: var(--accent); }
 .chamfer svg.chamfer__frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .chamfer .cta__label { white-space: nowrap; position: absolute; top: 0; bottom: 0; left: calc(var(--cta-h) * 24 / 50); display: flex; align-items: center; gap: calc(var(--cta-h) * 32 / 50); font-size: calc(var(--cta-h) * 20 / 50); }
@@ -516,7 +585,8 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 /* ---------- footer ---------- */
 .foot { container-type: inline-size; position: relative; isolation: isolate; min-height: var(--foot-h, 100lvh); width: 100%; overflow: hidden; background: var(--accent); --G: var(--foot-gutter, 2.2222cqw); --cta-h: 3.4722cqw; }
 @media (max-width: 1023px) { .foot { --type-min: 13px; --foot-bottom-min: 5cqw; --head-min: 6.6667cqw; --head-w-min: 44cqw; --foot-head-min: 6.6667cqw; } }
-@media (min-width: 640px) and (max-width: 1023px) { .foot { --foot-h: 104cqw; --fig-scale: 0.87; --fig-shift: 3%; --logo-w: 106px; --logo-h: 24px; --nav-size: 36px; --nav-gap: 12px; --nav-row: 34px; --cta-left: 50%; --cta-shift: -50%; --foot-copy-min: 200px; --cta-h: 50px; } }
+@media (min-width: 640px) and (max-width: 1023px) { .foot { --foot-h: 104cqw; --fig-scale: 0.87; --fig-shift: 3%; --logo-w: 106px; --logo-h: 24px; --nav-size: 36px; --nav-gap: 12px; --nav-row: 34px; --cta-left: 50%; --cta-shift: -50%; --foot-copy-min: 200px; --cta-h: 50px;
+  --copy-bottom: calc(max(2.2222cqw, var(--foot-bottom-min, 0px)) + var(--cta-h) + 20px); --social-bottom: var(--copy-bottom); } }
 @media (max-width: 639px) { .foot { --foot-gutter: 24px; --foot-h: 680px; --nav-mid: 282px; --cta-bottom: 73px; --social-bottom: 151px; --social-left: 24px; --social-right: auto; --social-min-w: auto; --logo-w: 106px; --logo-h: 24px; --nav-size: 30px; --nav-gap: 18px; --nav-row: auto; --nav-w: calc(100cqw - 48px); --cta-left: 24px; --cta-w: calc(100cqw - 48px); --foot-head-left: 24px; --foot-head-right: auto; --foot-head-top: 78px; --cta-h: 50px; --foot-copy-min: 212px; --foot-head-min: 40px; --head-w-min: 240px; } }
 .foot__panel { position: absolute; inset: 1.1111cqw; overflow: hidden; background: var(--surface-black); color: var(--foreground-on-dark); }
 .foot__figure { position: absolute; inset: 0; z-index: 10; transform-origin: bottom; scale: var(--fig-scale, 1); translate: var(--fig-shift, 0); pointer-events: none; }
@@ -543,10 +613,10 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
 @media (min-width: 1024px) { .foot__note { display: flex; } }
 .foot__statement { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 0.95; font-size: 3.3333cqw; color: var(--foreground-on-dark); text-wrap: balance; }
 .foot__line { max-width: 30cqw; font-size: max(1.1111cqw, var(--type-min, 0px)); line-height: 1.4; color: var(--foreground-on-dark-muted); text-wrap: balance; }
-.foot__copy { left: var(--G); bottom: max(2.2222cqw, var(--foot-bottom-min, 0px)); width: max(max(15.2778cqw, var(--type-min, 0px)), var(--foot-copy-min, 0px)); font-size: max(0.9722cqw, var(--type-min, 0px)); text-transform: uppercase; line-height: 1.1; color: var(--foreground-on-dark-faint); }
+.foot__copy { left: var(--G); bottom: var(--copy-bottom, max(2.2222cqw, var(--foot-bottom-min, 0px))); width: max(max(15.2778cqw, var(--type-min, 0px)), var(--foot-copy-min, 0px)); font-size: max(0.9722cqw, var(--type-min, 0px)); text-transform: uppercase; line-height: 1.1; color: var(--foreground-on-dark-faint); }
 .foot__cta { left: var(--cta-left, 40.4861cqw); bottom: var(--cta-bottom, max(2.2222cqw, var(--foot-bottom-min, 0px))); translate: var(--cta-shift, 0) 0; }
-.foot__social { right: var(--social-right, var(--G)); left: var(--social-left, auto); bottom: var(--social-bottom, max(2.2222cqw, var(--foot-bottom-min, 0px))); width: var(--social-min-w, max(14.3056cqw, var(--type-min, 0px))); display: flex; justify-content: space-between; gap: 1.5rem; font-size: max(0.9722cqw, var(--type-min, 0px)); text-transform: uppercase; color: var(--foreground-on-dark); }
-@media (max-width: 639px) { .foot__social { width: auto; } }
+.foot__social { right: var(--social-right, var(--G)); left: var(--social-left, auto); bottom: var(--social-bottom, max(2.2222cqw, var(--foot-bottom-min, 0px))); width: auto; min-width: var(--social-min-w, max(14.3056cqw, var(--type-min, 0px))); display: flex; justify-content: space-between; gap: max(2.2222cqw, 1.5rem); font-size: max(0.9722cqw, var(--type-min, 0px)); text-transform: uppercase; color: var(--foreground-on-dark); }
+@media (max-width: 639px) { .foot__social { width: auto; left: 24px; right: 24px; justify-content: center; } }
 
 @media (prefers-reduced-motion: reduce) { .tl-fill { transition: none; } }
 
@@ -672,7 +742,7 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
               <span class="cta__label">get in touch</span>
               <svg class="cta__arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35355H13M8 10.3536L13 5.35355L8 0.353553"/></svg>
             </a>
-            <ul class="socials"><li><a class="link" href="https://www.linkedin.com/in/ron-lev-t-a3820528a/">linkedin</a></li><li><a class="link" href="mailto:ronlevtab@gmail.com">email</a></li></ul>
+            <ul class="socials"><li><a class="link" href="https://www.linkedin.com/in/ron-lev-t-a3820528a/">linkedin</a></li><li><a class="link" href="https://github.com/RonLevTab">github</a></li><li><a class="link" href="https://x.com/RonLevTab">x</a></li><li><a class="link" href="mailto:ronlevtab@gmail.com">email</a></li></ul>
           </div>
         </div>
       </section>
@@ -680,55 +750,195 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
     <div class="layer__shade" data-pin-shade></div>
   </div>
 
-  <!-- 2 · the season block -->
-  <div class="layer" style="z-index:10" data-pin>
-    <div class="layer__inner" data-pin-inner>
-      <section class="season" id="work" data-season aria-labelledby="season-h">
-        <div class="season__frame" data-stage-frame aria-hidden="true">
-          <div class="stage" data-stage>
-            <div class="map"><canvas data-dots></canvas><svg data-map viewBox="0 0 2560 1440"></svg></div>
-            <canvas class="trace" data-trace></canvas>
-          </div>
-        </div>
-        <div data-dissolve="light"></div>
-        <div class="season__copy">
-          <div>
-            <h2 id="season-h" data-heading="the work|so far" data-stop="white"></h2>
-            <div class="season__rule" data-season-rule></div>
-            <p class="season__intro" data-split="words" data-text="A full cycle: from Python and data analysis to AI agents, and back to the basics with every new project."></p>
-          </div>
-          <div class="splate" data-splate>
-            <svg class="splate__frame" viewBox="0 0 277 78" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0.5 0.5H276.5V69L268 77.5H0.5Z" style="fill:var(--surface-black);stroke:var(--accent)" vector-effect="non-scaling-stroke"/>
-              <path d="M83 0.5V77.5" style="stroke:var(--accent)" vector-effect="non-scaling-stroke"/>
-            </svg>
-            <div class="splate__badge">
-              <svg class="splate__globe" viewBox="0 0 37 23" fill="none" style="stroke:var(--accent)" aria-hidden="true">
-                <ellipse cx="18.5" cy="11.5" rx="18" ry="11"/><path d="M0.5 11.5H36.5"/><ellipse data-meridian cx="18.5" cy="11.5" rx="18" ry="11"/>
-              </svg>
-              <p class="splate__word"><span data-split="letters" data-text="AI"></span><span style="color:var(--accent)" data-split="letters" data-text="/ live"></span></p>
-            </div>
-            
-            <p class="splate__line" data-split="words" data-text="AI that ships."></p>
-            
-          </div>
-        </div>
-      </section>
-    </div>
-    <div class="layer__shade" data-pin-shade></div>
-  </div>
+  
 
-  <!-- 3 · the timeline -->
+  
+  <!-- 2 · the lap: every project a checkpoint on one circuit, driven by the scroll -->
   <div class="layer layer--last">
-    <section class="timeline" id="projects" data-timeline aria-labelledby="tl-h">
+    <section class="trk" id="projects" data-track aria-labelledby="trk-h" style="--steps: 13; --tail: 1">
       <div data-dissolve="light" data-over></div>
-      <div class="tl-wrap">
-        <h2 id="tl-h" data-heading="selected|projects" data-stop="white"></h2>
-        <div class="rail" data-rail aria-hidden="true"></div>
-        <div class="tl-rows" data-rows></div>
+      <div class="trk__pin">
+        <h2 id="trk-h" data-heading="selected|projects" data-stop="white"></h2>
+        <div class="trk__map" data-track-map>
+          <div class="stage" data-track-stage>
+            <div class="map" aria-hidden="true"><canvas data-track-dots></canvas><svg data-track-mapsvg viewBox="0 0 2560 1440"></svg></div>
+            <canvas class="trace" aria-hidden="true" data-track-trace></canvas>
+            <ol class="trk__cps" aria-label="Projects on the lap" data-track-cps></ol>
+          </div>
+        </div>
+        <div class="trk__cards">
+          <div class="trk__card trk__card--intro is-on" data-card="-1">
+            <p class="trk__eyebrow"><span>building</span><span aria-hidden="true">·</span><span>savant contest</span><span aria-hidden="true">·</span><span>triglobal</span><span aria-hidden="true">·</span><span>university</span><span aria-hidden="true">·</span><span>website design</span></p>
+            <p class="trk__copy">One lap through my work. Scroll to drive it.</p>
+            <p class="trk__hint" aria-hidden="true">scroll <svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></p>
+          </div>
+          
+          <article class="trk__card" data-card="0" inert>
+            <p class="trk__eyebrow"><b>building</b></p>
+            <div class="trk__frame">
+              <video src="./assets/work/loops/petaron.mp4" poster="./assets/work/loops/petaron.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="The Petaron review page tracing a value back to the email"></video>
+              
+              
+            </div>
+            <p class="trk__copy"><b>Petaron.ai.</b> Co-founder. It started as a university project and became a business: an AI agent that turns freight orders from email and PDF into TMS orders.</p>
+            <p class="trk__links"><a class="tl-link" href="https://petaron.ai" target="_blank" rel="noopener">petaron.ai<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a></p>
+          </article>
+          
+          <article class="trk__card" data-card="1" inert>
+            <p class="trk__eyebrow"><b>building</b></p>
+            <div class="trk__frame">
+              <video src="./assets/work/loops/orli.mp4" poster="./assets/work/loops/orli.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="Orli, patient self-booking for clinics"></video>
+              
+              
+            </div>
+            <p class="trk__copy"><b>Orli Clinic.</b> Product and build: booking for clinics on Optima, run by AI agents. On the website a chat answers only from the clinic's own facts and books inside the conversation; on the phone an agent picks up when no one can, books into the calendar and confirms by text.</p>
+            <p class="trk__links"><a class="tl-link" href="https://orliclinic.com" target="_blank" rel="noopener">visit<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a></p>
+          </article>
+          
+          <article class="trk__card" data-card="2" inert>
+            <p class="trk__eyebrow"><b>savant contest</b></p>
+            <div class="trk__frame" style="aspect-ratio: 16 / 9">
+              <video src="./assets/work/savant/qperator.mp4" poster="./assets/work/savant/qperator.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="The SUB-Qperator film: one Savant request reads a freight desk's whole mailbox, then fills in each order"></video>
+              
+              <button class="trk__sound" type="button" aria-label="Turn the sound on" aria-pressed="false" data-sound>
+                <svg class="trk__sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+                <svg class="trk__sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+              </button>
+            </div>
+            <p class="trk__copy"><b>SUB-Qperator.</b> One Savant request reads a freight desk's whole mailbox, 1.76M tokens. Each order then follows the customer's habits and cites every value.</p>
+            <p class="trk__links"><a class="tl-link" href="https://github.com/RonLevTab/sub-qperator" target="_blank" rel="noopener">github<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a><a class="tl-link" href="https://x.com/RonLevTab/status/2132658953733431443" target="_blank" rel="noopener">on x<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a></p>
+          </article>
+          
+          <article class="trk__card" data-card="3" inert>
+            <p class="trk__eyebrow"><b>triglobal</b></p>
+            <div class="trk__frame">
+              <video src="./assets/work/loops/volume.mp4" poster="./assets/work/loops/volume.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="Furniture detected, segmented and measured in an office photo"></video>
+              
+              
+            </div>
+            <p class="trk__copy"><b>Volume from one photo.</b> Chained vision models find, segment and measure the furniture in a room photo, so a move can be quoted from a picture.</p>
+            
+          </article>
+          
+          <article class="trk__card" data-card="4" inert>
+            <p class="trk__eyebrow"><b>savant contest</b></p>
+            <div class="trk__frame" style="aspect-ratio: 16 / 9">
+              <video src="./assets/work/savant/tablejudge.mp4" poster="./assets/work/savant/tablejudge.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="The Table Judge film: the judge listens to a Dungeons & Dragons table and rules with the sentence that decides it"></video>
+              
+              <button class="trk__sound" type="button" aria-label="Turn the sound on" aria-pressed="false" data-sound>
+                <svg class="trk__sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+                <svg class="trk__sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+              </button>
+            </div>
+            <p class="trk__copy"><b>Table Judge.</b> A tabletop-game judge that knows who's talking: Savant reads the whole rulebook and everything said at the table in one request, 3.5M tokens in testing.</p>
+            <p class="trk__links"><a class="tl-link" href="https://github.com/RonLevTab/table-judge" target="_blank" rel="noopener">github<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a><a class="tl-link" href="https://x.com/RonLevTab/status/2132654643482116278" target="_blank" rel="noopener">on x<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a></p>
+          </article>
+          
+          <article class="trk__card" data-card="5" inert>
+            <p class="trk__eyebrow"><b>triglobal</b></p>
+            <div class="trk__frame">
+              <video src="./assets/work/loops/quote-compare.mp4" poster="./assets/work/loops/quote-compare.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="A real quote comparison report"></video>
+              
+              
+            </div>
+            <p class="trk__copy"><b>Quote comparison agent.</b> Lays moving quotes side by side, including what each one leaves out.</p>
+            
+          </article>
+          
+          <article class="trk__card" data-card="6" inert>
+            <p class="trk__eyebrow"><b>savant contest</b></p>
+            <div class="trk__frame" style="aspect-ratio: 16 / 9">
+              <video src="./assets/work/savant/crosscode.mp4" poster="./assets/work/savant/crosscode.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="The CrossCode film: a pull request fails where the code no longer matches the repo's written rules"></video>
+              
+              <button class="trk__sound" type="button" aria-label="Turn the sound on" aria-pressed="false" data-sound>
+                <svg class="trk__sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+                <svg class="trk__sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+              </button>
+            </div>
+            <p class="trk__copy"><b>CrossCode.</b> Flags where a repo's CLAUDE.md says one thing and the code does another, with the whole repo in one Savant request, tested at 2.6M tokens.</p>
+            <p class="trk__links"><a class="tl-link" href="https://github.com/RonLevTab/crosscode" target="_blank" rel="noopener">github<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a><a class="tl-link" href="https://x.com/RonLevTab/status/2132637816614191529" target="_blank" rel="noopener">on x<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a></p>
+          </article>
+          
+          <article class="trk__card" data-card="7" inert>
+            <p class="trk__eyebrow"><b>triglobal</b></p>
+            <div class="trk__frame">
+              <video src="./assets/work/loops/portal-remark.mp4" poster="./assets/work/loops/portal-remark.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="A portal remark drafted by the agent"></video>
+              
+              
+            </div>
+            <p class="trk__copy"><b>Portal remark agent.</b> Writes the change log when a partner's regions, destinations or price change.</p>
+            
+          </article>
+          
+          <article class="trk__card" data-card="8" inert>
+            <p class="trk__eyebrow"><b>university</b></p>
+            <div class="trk__frame">
+              <video src="./assets/work/loops/npec.mp4" poster="./assets/work/loops/npec.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="Roots segmented in a petri dish, then the simulated robot"></video>
+              
+              
+            </div>
+            <p class="trk__copy"><b>NPEC root phenotyping.</b> A U-Net segments plant roots in petri dishes, measures each root, and a PID-controlled robot moves a pipette to every root tip.</p>
+            
+          </article>
+          
+          <article class="trk__card" data-card="9" inert>
+            <p class="trk__eyebrow"><b>triglobal</b></p>
+            <div class="trk__frame">
+              <video src="./assets/work/loops/proof-move.mp4" poster="./assets/work/loops/proof-move.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="The proof of move agent's confusion matrix"></video>
+              
+              
+            </div>
+            <p class="trk__copy"><b>Proof of move agent.</b> Checks whether a review photo really proves the move happened.</p>
+            
+          </article>
+          
+          <article class="trk__card" data-card="10" inert>
+            <p class="trk__eyebrow"><b>university</b></p>
+            <div class="trk__frame">
+              <img src="./assets/work/chatbot.jpg" width="1420" height="1016" alt="The research poster on consumer satisfaction with chatbots" loading="lazy">
+              
+            </div>
+            <p class="trk__copy"><b>Chatbots and SMEs.</b> Mixed-methods research on what drives satisfaction with the chatbots SMEs use.</p>
+            <p class="trk__links"><a class="tl-link" href="https://www.canva.com/design/DAGU2V2CBi0/Fzs_y22nyxQSQWxFpUPQvA/view" target="_blank" rel="noopener">view the poster<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a></p>
+          </article>
+          
+          <article class="trk__card" data-card="11" inert>
+            <p class="trk__eyebrow"><b>triglobal</b></p>
+            <div class="trk__frame">
+              <video src="./assets/work/loops/region.mp4" poster="./assets/work/loops/region.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="Leads recovered and agreement with human corrections"></video>
+              
+              
+            </div>
+            <p class="trk__copy"><b>Region resolver.</b> Improved auto-matching by resolving the region on leads that used to fail, the way a person would.</p>
+            
+          </article>
+          
+          <article class="trk__card" data-card="12" inert>
+            <p class="trk__eyebrow"><b>website design</b></p>
+            <div class="trk__frame">
+              <video src="./assets/work/loops/iris.mp4" poster="./assets/work/loops/iris.jpg" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="The irisonthemove.nl website"></video>
+              
+              
+            </div>
+            <p class="trk__copy"><b>Website design.</b> Designed, built and deployed: irisonthemove.nl, petaron.ai and orliclinic.com.</p>
+            <p class="trk__links"><a class="tl-link" href="https://irisonthemove.nl" target="_blank" rel="noopener">irisonthemove.nl<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a><a class="tl-link" href="https://petaron.ai" target="_blank" rel="noopener">petaron.ai<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a><a class="tl-link" href="https://orliclinic.com" target="_blank" rel="noopener">orliclinic.com<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a></p>
+          </article>
+          
+          
+          <div class="trk__card trk__card--outro" data-card="13" inert>
+            <p class="trk__eyebrow"><b>finish</b></p>
+            <p class="trk__title">lap complete<span class="stop stop--white">.</span></p>
+            <p class="trk__copy">The next lap is open. If you have work that should run on its own, let's build it.</p>
+            <p class="trk__links"><a class="tl-link" href="#contact">get in touch<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a><a class="tl-link" href="https://github.com/RonLevTab" target="_blank" rel="noopener">github<svg class="arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35" stroke="currentColor"/></svg></a></p>
+          </div>
+          
+        </div>
       </div>
     </section>
   </div>
+  
+
+  
 </div>
 
 <!-- 4 · the paddock block -->
@@ -777,7 +987,7 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
     </svg>
     <span class="cta__label">email me <svg class="cta__arrow" viewBox="0 0 13.7071 10.7071" fill="none" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 0.35"/></svg></span>
   </a>
-  <ul class="foot__social" data-foot-row><li><a class="link" href="https://www.linkedin.com/in/ron-lev-t-a3820528a/">linkedin</a></li><li><a class="link" href="mailto:ronlevtab@gmail.com">email</a></li></ul>
+  <ul class="foot__social" data-foot-row><li><a class="link" href="https://www.linkedin.com/in/ron-lev-t-a3820528a/">linkedin</a></li><li><a class="link" href="https://github.com/RonLevTab">github</a></li><li><a class="link" href="https://x.com/RonLevTab">x</a></li></ul>
 </section>
 </main>
 
@@ -813,11 +1023,19 @@ a:hover .cta__arrow, a:focus-visible .cta__arrow { transform: translateX(0.25rem
       <span class="reach__label">linkedin</span>
       <a class="reach__btn" href="https://www.linkedin.com/in/ron-lev-t-a3820528a/" target="_blank" rel="noopener">message me on linkedin</a>
     </div>
+    <div class="reach__row">
+      <span class="reach__label">github</span>
+      <a class="reach__btn" href="https://github.com/RonLevTab" target="_blank" rel="noopener">see my code</a>
+    </div>
+    <div class="reach__row">
+      <span class="reach__label">x</span>
+      <a class="reach__btn" href="https://x.com/RonLevTab" target="_blank" rel="noopener">follow on x</a>
+    </div>
     
   </div>
 </dialog>
 <script type="module" onerror="window.__kimiFail && window.__kimiFail()">
-const PROFILE = {"title": "Ron Lev Tabuchov · Data Science & AI", "description": "Ron Lev Tabuchov: co-founder of Petaron.ai and BSc Data Science & AI student at Breda University of Applied Sciences.", "assetBase": "./assets", "brand": {"label": "Ron Lev Tabuchov", "href": "#top", "logo": "ron-mark.svg", "logoWidth": 24, "logoHeight": 24, "wordmark": "Ron Lev Tabuchov", "footerMask": "ron-mark-wide.svg", "footerLabel": "Ron Lev Tabuchov"}, "veil": {"mask": "veil-mask.png", "name": "ron lev tabuchov", "label": "Loading Ron Lev Tabuchov"}, "nav": [{"label": "projects", "href": "#projects"}, {"label": "now", "href": "#now"}, {"label": "contact", "href": "#contact"}, {"label": "petaron.ai", "href": "https://petaron.ai"}], "navCta": {"label": "Email", "href": "mailto:ronlevtab@gmail.com"}, "reach": {"heading": "get in touch", "line": "Send me a line, I read every one.", "email": "ronlevtab@gmail.com", "links": [{"label": "linkedin", "cta": "message me on linkedin", "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"}]}, "socials": [{"label": "linkedin", "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"}, {"label": "email", "href": "mailto:ronlevtab@gmail.com"}], "hero": {"scene": false, "subject": {"src": "portrait-cutout.png", "width": 675, "height": 963, "alt": "Ron Lev Tabuchov"}, "id": "data_science_ai", "name": "ron lev tabuchov", "meta": [{"icon": "flag-nl.svg", "width": 18, "height": 12, "alt": "Netherlands", "label": "Breda, Netherlands"}, {"icon": "icon-rookie.svg", "width": 16, "height": 16, "alt": "", "label": "BSc data science & AI_2027"}, {"icon": "ron-mark.svg", "width": 14, "height": 14, "alt": "", "label": "Co-founder, Petaron.ai"}], "next": {"eyebrow": "now building", "title": "petaron.ai", "lines": ["ai order entry agent"], "date": {"datetime": "2025", "label": "2025 to present"}, "image": "work/petaron.jpg", "imageWidth": 1440, "imageHeight": 900, "imageAlt": "The petaron.ai home page", "cover": true}, "stats": {"eyebrow": "Track record", "items": [{"label": "Projects", "value": "9"}, {"label": "Awards", "value": "3"}, {"label": "BSc year", "value": "4"}]}, "trailer": {"label": "see the pitch", "sub": "agentic order entry", "href": "assets/pitch/index.html", "deck": true, "icon": "play-button.svg"}, "cta": {"label": "get in touch", "href": "mailto:ronlevtab@gmail.com"}, "idAbove": true, "glitch": true}, "season": {"id": "work", "heading": "the work|so far", "intro": "A full cycle: from Python and data analysis to AI agents, and back to the basics with every new project.", "badge": ["AI", "/ live"], "map": {"type": "network", "closed": true, "nodes": [{"x": 468, "y": 400, "label": "python", "side": "left"}, {"x": 530, "y": 292, "label": "data analysis", "side": "left"}, {"x": 593, "y": 183, "label": "dashboarding", "side": "left"}, {"x": 718, "y": 183, "label": "data storytelling", "side": "top"}, {"x": 843, "y": 183, "label": "nlp research", "side": "right"}, {"x": 906, "y": 292, "label": "machine learning", "side": "right"}, {"x": 968, "y": 400, "label": "neural networks", "side": "right"}, {"x": 906, "y": 508, "label": "computer vision", "side": "right"}, {"x": 843, "y": 617, "label": "robotics ai", "side": "right"}, {"x": 718, "y": 617, "label": "reinforcement learning", "side": "bottom"}, {"x": 593, "y": 617, "label": "claude code", "side": "left"}, {"x": 530, "y": 508, "label": "ai agents", "side": "left", "hub": true}], "dots": "field"}, "line": "AI that ships."}, "timeline": {"id": "projects", "heading": "selected|projects", "entries": [{"frame": "centre", "image": "work/loops/petaron.jpg", "video": "work/loops/petaron.mp4", "lead": "Petaron.ai.", "copy": "Co-founder. It started as a university project and became a business: an AI agent that turns freight orders from email and PDF into TMS orders.", "width": 278, "alt": "The Petaron review page tracing a value back to the email", "link": {"label": "petaron.ai", "href": "https://petaron.ai"}}, {"frame": "centre", "image": "work/loops/npec.jpg", "video": "work/loops/npec.mp4", "lead": "NPEC root phenotyping.", "copy": "A U-Net segments plant roots in petri dishes, measures each root, and a PID-controlled robot moves a pipette to every root tip.", "width": 278, "alt": "Roots segmented in a petri dish, then the simulated robot"}, {"frame": "centre", "image": "work/chatbot.jpg", "lead": "Chatbots and SMEs.", "copy": "Mixed-methods research on what drives satisfaction with the chatbots SMEs use.", "width": 278, "alt": "The research poster on consumer satisfaction with chatbots", "link": {"label": "view the poster", "href": "https://www.canva.com/design/DAGU2V2CBi0/Fzs_y22nyxQSQWxFpUPQvA/view"}}, {"frame": "centre", "image": "work/loops/volume.jpg", "video": "work/loops/volume.mp4", "lead": "Volume from one photo.", "copy": "TriGlobal: chained vision models find, segment and measure the furniture in a room photo, so a move can be quoted from a picture.", "width": 278, "alt": "Furniture detected, segmented and measured in an office photo"}, {"frame": "centre", "image": "work/loops/quote-review.jpg", "video": "work/loops/quote-review.mp4", "lead": "Quote review agent.", "copy": "TriGlobal: checks every moving quote a customer uploads, live in production.", "width": 278, "alt": "499 quotes reviewed by the agent"}, {"frame": "centre", "image": "work/loops/quote-compare.jpg", "video": "work/loops/quote-compare.mp4", "lead": "Quote comparison agent.", "copy": "TriGlobal: lays moving quotes side by side, including what each one leaves out.", "width": 278, "alt": "A real quote comparison report"}, {"frame": "centre", "image": "work/loops/proof-move.jpg", "video": "work/loops/proof-move.mp4", "lead": "Proof of move agent.", "copy": "TriGlobal: checks whether a review photo really proves the move happened.", "width": 278, "alt": "The proof of move agent's confusion matrix"}, {"frame": "centre", "image": "work/loops/portal-remark.jpg", "video": "work/loops/portal-remark.mp4", "lead": "Portal remark agent.", "copy": "TriGlobal: writes the change log when a partner's regions, destinations or price change.", "width": 278, "alt": "A portal remark drafted by the agent"}, {"frame": "centre", "image": "work/loops/region.jpg", "video": "work/loops/region.mp4", "lead": "Region resolver.", "copy": "TriGlobal: improved auto-matching by resolving the region on leads that used to fail, the way a person would.", "width": 278, "alt": "Leads recovered and agreement with human corrections"}, {"frame": "centre", "image": "work/loops/iris.jpg", "video": "work/loops/iris.mp4", "lead": "Iris on the Move.", "copy": "Designed, built and deployed irisonthemove.nl.", "width": 278, "alt": "The irisonthemove.nl website", "link": {"label": "visit", "href": "https://irisonthemove.nl"}}, {"frame": "centre", "image": "work/loops/orli.jpg", "video": "work/loops/orli.mp4", "lead": "Orli Clinic.", "copy": "Product and build: patient self-booking for clinics. A booking widget, a staff panel and an AI agent that answers and books from the clinic's own calendar.", "width": 278, "alt": "Orli, patient self-booking for clinics", "link": {"label": "visit", "href": "https://orliclinic.com"}}], "copyBeside": true, "frame": "rect"}, "paddock": {"id": "now", "heading": "right|now", "report": "Co-founding Petaron.ai, an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.", "cta": {"label": "visit petaron.ai", "href": "https://petaron.ai"}, "portrait": {"src": "portrait-cutout.png", "width": 675, "height": 963, "aspect": 0.7009, "alt": "Ron Lev Tabuchov"}, "meet": ["petaron.ai", "co-founder", "2025 to present"], "stats": [{"icon": "icon-flag.svg", "label": "co-founded", "value": "2025"}, {"icon": "icon-bars.svg", "label": "projects", "value": "9"}, {"icon": "icon-trophy.svg", "label": "awards", "value": "3"}, {"icon": "icon-gauge.svg", "label": "graduating", "value": "2027"}], "rounds": [{"round": "apr 2024", "name": "top 6 idea", "date": "buas", "x": 347, "w": 100, "mark": "won"}, {"round": "feb 2026", "name": "agentic ai", "date": "awarded", "x": 511, "w": 100, "mark": "won"}, {"round": "jul 2026", "name": "triglobal", "date": "ai intern", "x": 675, "w": 100, "mark": "done"}, {"round": "now", "name": "petaron.ai", "date": "co-founder", "x": 839, "w": 114, "mark": "live"}, {"round": "jul 2027", "name": "bsc graduation", "date": "buas", "x": 1017, "w": 76, "mark": "ring"}]}, "footer": {"id": "contact", "heading": "let's build|together", "note": {"statement": "I turn repetitive work into agents that run on their own.", "line": "Have a role, a project or an idea in data and AI? Send me a line, I read every one."}, "copyright": "© 2026 Ron Lev Tabuchov. All rights reserved.", "cta": {"label": "email me", "href": "mailto:ronlevtab@gmail.com"}}};
+const PROFILE = {"title": "Ron Lev Tabuchov · Data Science & AI", "description": "Ron Lev Tabuchov: co-founder of Petaron.ai and BSc Data Science & AI student at Breda University of Applied Sciences.", "assetBase": "./assets", "brand": {"label": "Ron Lev Tabuchov", "href": "#top", "logo": "ron-mark.svg", "logoWidth": 24, "logoHeight": 24, "wordmark": "Ron Lev Tabuchov", "footerMask": "ron-mark-wide.svg", "footerLabel": "Ron Lev Tabuchov"}, "veil": {"mask": "veil-mask.png", "name": "ron lev tabuchov", "label": "Loading Ron Lev Tabuchov"}, "nav": [{"label": "projects", "href": "#projects"}, {"label": "now", "href": "#now"}, {"label": "contact", "href": "#contact"}, {"label": "petaron.ai", "href": "https://petaron.ai"}], "navCta": {"label": "Email", "href": "mailto:ronlevtab@gmail.com"}, "reach": {"heading": "get in touch", "line": "Send me a line, I read every one.", "email": "ronlevtab@gmail.com", "links": [{"label": "linkedin", "cta": "message me on linkedin", "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"}, {"label": "github", "cta": "see my code", "href": "https://github.com/RonLevTab"}, {"label": "x", "cta": "follow on x", "href": "https://x.com/RonLevTab"}]}, "socials": [{"label": "linkedin", "href": "https://www.linkedin.com/in/ron-lev-t-a3820528a/"}, {"label": "github", "href": "https://github.com/RonLevTab"}, {"label": "x", "href": "https://x.com/RonLevTab"}, {"label": "email", "href": "mailto:ronlevtab@gmail.com"}], "hero": {"scene": false, "subject": {"src": "portrait-cutout.png", "width": 675, "height": 963, "alt": "Ron Lev Tabuchov"}, "id": "data_science_ai", "name": "ron lev tabuchov", "meta": [{"icon": "flag-nl.svg", "width": 18, "height": 12, "alt": "Netherlands", "label": "Breda, Netherlands"}, {"icon": "icon-rookie.svg", "width": 16, "height": 16, "alt": "", "label": "BSc data science & AI_2027"}, {"icon": "ron-mark.svg", "width": 14, "height": 14, "alt": "", "label": "Co-founder, Petaron.ai"}], "next": {"eyebrow": "now building", "title": "petaron.ai", "lines": ["ai order entry agent"], "date": {"datetime": "2025", "label": "2025 to present"}, "image": "work/petaron.jpg", "imageWidth": 1440, "imageHeight": 900, "imageAlt": "The petaron.ai home page", "cover": true}, "stats": {"eyebrow": "Track record", "items": [{"label": "Projects", "value": "9"}, {"label": "Awards", "value": "3"}, {"label": "BSc year", "value": "4"}]}, "trailer": {"label": "see the pitch", "sub": "agentic order entry", "href": "assets/pitch/index.html", "deck": true, "icon": "play-button.svg"}, "cta": {"label": "get in touch", "href": "mailto:ronlevtab@gmail.com"}, "idAbove": true, "glitch": true}, "track": {"id": "projects", "heading": "selected|projects", "intro": "One lap through my work. Scroll to drive it.", "sectors": ["building", "savant contest", "triglobal", "university", "website design"], "outro": {"eyebrow": "finish", "title": "lap complete", "line": "The next lap is open. If you have work that should run on its own, let's build it.", "links": [{"label": "get in touch", "href": "#contact"}, {"label": "github", "href": "https://github.com/RonLevTab"}]}, "checkpoints": [{"sector": 0, "icon": "truck", "lead": "Petaron.ai.", "copy": "Co-founder. It started as a university project and became a business: an AI agent that turns freight orders from email and PDF into TMS orders.", "image": "work/loops/petaron.jpg", "video": "work/loops/petaron.mp4", "alt": "The Petaron review page tracing a value back to the email", "link": {"label": "petaron.ai", "href": "https://petaron.ai"}}, {"sector": 0, "icon": "calendar-check", "lead": "Orli Clinic.", "copy": "Product and build: booking for clinics on Optima, run by AI agents. On the website a chat answers only from the clinic's own facts and books inside the conversation; on the phone an agent picks up when no one can, books into the calendar and confirms by text.", "image": "work/loops/orli.jpg", "video": "work/loops/orli.mp4", "alt": "Orli, patient self-booking for clinics", "link": {"label": "visit", "href": "https://orliclinic.com"}}, {"sector": 1, "icon": "mail", "lead": "SUB-Qperator.", "copy": "One Savant request reads a freight desk's whole mailbox, 1.76M tokens. Each order then follows the customer's habits and cites every value.", "image": "work/savant/qperator.jpg", "video": "work/savant/qperator.mp4", "sound": true, "aspect": "16 / 9", "alt": "The SUB-Qperator film: one Savant request reads a freight desk's whole mailbox, then fills in each order", "links": [{"label": "github", "href": "https://github.com/RonLevTab/sub-qperator"}, {"label": "on x", "href": "https://x.com/RonLevTab/status/2132658953733431443"}]}, {"sector": 2, "icon": "box", "lead": "Volume from one photo.", "copy": "Chained vision models find, segment and measure the furniture in a room photo, so a move can be quoted from a picture.", "image": "work/loops/volume.jpg", "video": "work/loops/volume.mp4", "alt": "Furniture detected, segmented and measured in an office photo"}, {"sector": 1, "icon": "gavel", "lead": "Table Judge.", "copy": "A tabletop-game judge that knows who's talking: Savant reads the whole rulebook and everything said at the table in one request, 3.5M tokens in testing.", "image": "work/savant/tablejudge.jpg", "video": "work/savant/tablejudge.mp4", "sound": true, "aspect": "16 / 9", "alt": "The Table Judge film: the judge listens to a Dungeons & Dragons table and rules with the sentence that decides it", "links": [{"label": "github", "href": "https://github.com/RonLevTab/table-judge"}, {"label": "on x", "href": "https://x.com/RonLevTab/status/2132654643482116278"}]}, {"sector": 2, "icon": "scale", "lead": "Quote comparison agent.", "copy": "Lays moving quotes side by side, including what each one leaves out.", "image": "work/loops/quote-compare.jpg", "video": "work/loops/quote-compare.mp4", "alt": "A real quote comparison report"}, {"sector": 1, "icon": "git-compare", "lead": "CrossCode.", "copy": "Flags where a repo's CLAUDE.md says one thing and the code does another, with the whole repo in one Savant request, tested at 2.6M tokens.", "image": "work/savant/crosscode.jpg", "video": "work/savant/crosscode.mp4", "sound": true, "aspect": "16 / 9", "alt": "The CrossCode film: a pull request fails where the code no longer matches the repo's written rules", "links": [{"label": "github", "href": "https://github.com/RonLevTab/crosscode"}, {"label": "on x", "href": "https://x.com/RonLevTab/status/2132637816614191529"}]}, {"sector": 2, "icon": "file-pen-line", "lead": "Portal remark agent.", "copy": "Writes the change log when a partner's regions, destinations or price change.", "image": "work/loops/portal-remark.jpg", "video": "work/loops/portal-remark.mp4", "alt": "A portal remark drafted by the agent"}, {"sector": 3, "icon": "sprout", "lead": "NPEC root phenotyping.", "copy": "A U-Net segments plant roots in petri dishes, measures each root, and a PID-controlled robot moves a pipette to every root tip.", "image": "work/loops/npec.jpg", "video": "work/loops/npec.mp4", "alt": "Roots segmented in a petri dish, then the simulated robot"}, {"sector": 2, "icon": "camera", "lead": "Proof of move agent.", "copy": "Checks whether a review photo really proves the move happened.", "image": "work/loops/proof-move.jpg", "video": "work/loops/proof-move.mp4", "alt": "The proof of move agent's confusion matrix"}, {"sector": 3, "icon": "messages-square", "lead": "Chatbots and SMEs.", "copy": "Mixed-methods research on what drives satisfaction with the chatbots SMEs use.", "image": "work/chatbot.jpg", "alt": "The research poster on consumer satisfaction with chatbots", "link": {"label": "view the poster", "href": "https://www.canva.com/design/DAGU2V2CBi0/Fzs_y22nyxQSQWxFpUPQvA/view"}}, {"sector": 2, "icon": "map-pin", "lead": "Region resolver.", "copy": "Improved auto-matching by resolving the region on leads that used to fail, the way a person would.", "image": "work/loops/region.jpg", "video": "work/loops/region.mp4", "alt": "Leads recovered and agreement with human corrections"}, {"sector": 4, "icon": "globe", "lead": "Website design.", "copy": "Designed, built and deployed: irisonthemove.nl, petaron.ai and orliclinic.com.", "image": "work/loops/iris.jpg", "video": "work/loops/iris.mp4", "alt": "The irisonthemove.nl website", "links": [{"label": "irisonthemove.nl", "href": "https://irisonthemove.nl"}, {"label": "petaron.ai", "href": "https://petaron.ai"}, {"label": "orliclinic.com", "href": "https://orliclinic.com"}]}]}, "paddock": {"id": "now", "heading": "right|now", "report": "Co-founding Petaron.ai, an AI agent that turns freight orders from email and PDF into TMS-ready drafts for human approval.", "cta": {"label": "visit petaron.ai", "href": "https://petaron.ai"}, "portrait": {"src": "portrait-cutout.png", "width": 675, "height": 963, "aspect": 0.7009, "alt": "Ron Lev Tabuchov"}, "meet": ["petaron.ai", "co-founder", "2025 to present"], "stats": [{"icon": "icon-flag.svg", "label": "co-founded", "value": "2025"}, {"icon": "icon-bars.svg", "label": "projects", "value": "9"}, {"icon": "icon-trophy.svg", "label": "awards", "value": "3"}, {"icon": "icon-gauge.svg", "label": "graduating", "value": "2027"}], "rounds": [{"round": "apr 2024", "name": "top 6 idea", "date": "buas", "x": 347, "w": 100, "mark": "won"}, {"round": "feb 2026", "name": "agentic ai", "date": "awarded", "x": 511, "w": 100, "mark": "won"}, {"round": "jul 2026", "name": "triglobal", "date": "ai intern", "x": 675, "w": 100, "mark": "done"}, {"round": "now", "name": "petaron.ai", "date": "co-founder", "x": 839, "w": 114, "mark": "live"}, {"round": "jul 2027", "name": "bsc graduation", "date": "buas", "x": 1017, "w": 76, "mark": "ring"}]}, "footer": {"id": "contact", "heading": "let's build|together", "note": {"statement": "I turn repetitive work into agents that run on their own.", "line": "Have a role, a project or an idea in data and AI? Send me a line, I read every one."}, "copyright": "© 2026 Ron Lev Tabuchov. All rights reserved.", "cta": {"label": "email me", "href": "mailto:ronlevtab@gmail.com"}}};
 import {
   ACESFilmicToneMapping, Box3, BufferGeometry, Color, FrontSide, Group, LinearMipmapLinearFilter, Matrix4, Mesh,
   MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShaderMaterial,
@@ -4258,18 +4476,20 @@ function buildMap(svg, route) {
 }
 
 /** The lap: one 6-second pass, paced by the path's own curvature. */
-function lapTrace(canvas, lapMaskPath, route, lapLength) {
+function lapTrace(canvas, lapMaskPath, route, lapLength, minRatio = 1) {
   const CIRCUIT = route.path;
   const MARKERS = route.markers;
-  const ratio = Math.min(devicePixelRatio || 1, COARSE ? 1 : 2);
+  // minRatio: a canvas the track zooms into is drawn finer than the screen needs at rest
+  const ratio = COARSE ? 1 : Math.min(Math.max(devicePixelRatio || 1, minRatio), 2);
   canvas.width = 1440 * ratio;
   canvas.height = 800 * ratio;
   const context = canvas.getContext("2d");
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   const palette = { accent: ACCENT_RGB, white: WHITE_RGB, bright: BRIGHT_RGB };
 
-  const LINE_WIDTH = 5.9;
-  const GLOW_WIDTH = 15;
+  // let: the track (setScale) thickens the line where its stage is drawn small
+  let LINE_WIDTH = 5.9;
+  let GLOW_WIDTH = 15;
   const HEAD_UNITS = 210;
   const MARKER_POP_UNITS = 90;
   const CORNER_BRAKE = 9;
@@ -4369,20 +4589,27 @@ function lapTrace(canvas, lapMaskPath, route, lapLength) {
 
   let heat = 1;
   let lap = 0;
+  let fixed = null; // a distance set directly (the track's scroll), in place of the timed lap
   const render = () => {
-    const distance = distanceAtTime(lap);
+    const distance = fixed ?? distanceAtTime(lap);
     const points = trailUpTo(distance);
-    lapMaskPath.setAttribute("stroke-dashoffset", `${60 + (1 - distance / TOTAL) * lapLength}`);
+    // the track's head (a distance set directly) leads: the lit ribbon stops just behind its glow
+    const lead = fixed !== null;
+    const litTo = lead ? Math.max(0, distance - LINE_WIDTH) : distance;
+    lapMaskPath.setAttribute("stroke-dashoffset", `${60 + (1 - litTo / TOTAL) * lapLength}`);
     context.clearRect(0, 0, 1440, 800);
     if (points.length > 1) {
       drawTrail(points, 1, 0.6, true, heat);
       const [tx, ty] = points[points.length - 1];
+      // on the track the head keeps its glow while it holds, a little larger, on the tip
+      const glow = lead ? Math.max(heat, 0.75) : heat;
+      const reach = LINE_WIDTH * (lead ? 3.4 : 2.6);
       context.save(); context.globalCompositeOperation = "lighter";
-      const spark = context.createRadialGradient(tx, ty, 0, tx, ty, LINE_WIDTH * 2.6);
-      spark.addColorStop(0, rgba(palette.white, 0.85 * heat));
-      spark.addColorStop(0.35, rgba(palette.bright, 0.4 * heat));
+      const spark = context.createRadialGradient(tx, ty, 0, tx, ty, reach);
+      spark.addColorStop(0, rgba(palette.white, 0.85 * glow));
+      spark.addColorStop(0.35, rgba(palette.bright, 0.4 * glow));
       spark.addColorStop(1, rgba(palette.accent, 0));
-      context.fillStyle = spark; context.beginPath(); context.arc(tx, ty, LINE_WIDTH * 2.6, 0, Math.PI * 2); context.fill();
+      context.fillStyle = spark; context.beginPath(); context.arc(tx, ty, reach, 0, Math.PI * 2); context.fill();
       context.restore();
     }
     // Punch the finish out of everything just drawn, so the glow stops at the flag like the ribbon.
@@ -4408,8 +4635,11 @@ function lapTrace(canvas, lapMaskPath, route, lapLength) {
   };
   render();
   return {
+    total: TOTAL,
     setLap(v) { lap = v; render(); },
     setHeat(v) { heat = v; render(); },
+    setDistance(v) { fixed = v; render(); },
+    setScale(k) { LINE_WIDTH = 5.9 * k; GLOW_WIDTH = 15 * k; render(); },
   };
 }
 
@@ -4432,9 +4662,9 @@ function fieldDots() {
 }
 
 /** The halftone: 8,004 dots baked once, the lit ones squared up into a chequer. */
-function halftone(canvas, section) {
-  // season.map.dots "field": the same lattice, but an abstract field that thins out to the edges
-  const D = PROFILE.season.map?.dots === "field" ? fieldDots() : DOTS;
+function halftone(canvas, section, field = PROFILE.season?.map?.dots === "field", minRatio = 1) {
+  // season.map.dots "field" (and the track): the same lattice, but an abstract field that thins out to the edges
+  const D = field ? fieldDots() : DOTS;
   const MAX_RATIO = COARSE ? 1 : 2;
   const MIN_LEVEL = 0.02;
   const WAVE_ANGLE = (-20 * Math.PI) / 180;
@@ -4524,7 +4754,7 @@ function halftone(canvas, section) {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
-    const ratio = Math.min(devicePixelRatio || 1, MAX_RATIO);
+    const ratio = Math.min(Math.max(devicePixelRatio || 1, minRatio), MAX_RATIO);
     const w = Math.round(width * ratio);
     const h = Math.round(height * ratio);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -4783,9 +5013,237 @@ function season() {
 }
 
 /* ============================================================
+   2 — The lap: every project a checkpoint on one circuit
+   ============================================================ */
+const attr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+// A checkpoint's pictogram (track.checkpoints[].icon): Lucide icons (ISC licence), 24 x 24, stroked.
+const TRACK_ICONS = {
+  "messages-square": '<path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/>',
+  sprout: '<path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/>',
+  box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  "file-search": '<path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3"/><path d="m9 18-1.5-1.5"/><circle cx="5" cy="14" r="3"/>',
+  scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  camera: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
+  "file-pen-line": '<path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 18h1"/>',
+  "map-pin": '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  "calendar-check": '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+  mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  gavel: '<path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381"/><path d="m16 16 6-6"/><path d="m21.5 10.5-8-8"/><path d="m8 8 6-6"/><path d="m8.5 7.5 8 8"/>',
+  "git-compare": '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/>',
+  truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+};
+const trackIcon = (name) => (TRACK_ICONS[name] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRACK_ICONS[name]}</svg>` : "");
+
+function track() {
+  const T = PROFILE.track;
+  const N = T.checkpoints.length;
+  const section = q("[data-track]");
+  const pin = q(".trk__pin", section);
+  const region = q("[data-track-map]", section);
+  const stage = q("[data-track-stage]", section);
+  const cpsEl = q("[data-track-cps]", section);
+
+  // The lap runs the season's circuit (stage units, a point every 3 units) from its start line.
+  const path = CIRCUIT_PATH;
+  const cum = [0];
+  for (let i = 1; i < path.length; i += 1) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  const TOTAL = cum[cum.length - 1];
+  const pointAt = (dd) => {
+    let lo = 0, hi = cum.length - 1;
+    while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= dd) lo = mid; else hi = mid; }
+    const r = (dd - cum[lo]) / (cum[hi] - cum[lo] || 1);
+    return [path[lo][0] + (path[hi][0] - path[lo][0]) * r, path[lo][1] + (path[hi][1] - path[lo][1]) * r];
+  };
+
+  // The checkpoints, evenly along the lap; the last one leaves a short run to the flag.
+  const dist = T.checkpoints.map((_, i) => (TOTAL * (i + 1)) / (N + 1));
+  const markers = dist.map((dd) => { const [x, y] = pointAt(dd); return { x, y, d: dd }; });
+  // the finish line pops like a checkpoint when the lap crosses it
+  if (T.outro) { const [fx, fy] = pointAt(TOTAL); markers.push({ x: fx, y: fy, d: TOTAL - 0.5 }); }
+
+  // Drawn as the season draws it: the ribbon and its lit copy under the lap mask, the flag, the
+  // turn marks, the grid and rings, and the dot map; the lap canvas pops each checkpoint it passes.
+  const route = { path, markers, network: null };
+  const map = buildMap(q("[data-track-mapsvg]", section), route);
+  qa("#grid rect", map.svg).forEach((el) => el.remove()); // the frame's corner marks: this frame is fitted, not full bleed
+  // The lit ribbon ends exactly at the head: its mask runs the lap's own polyline (in map
+  // units) with a flat end, where the season's timed lap used a separate centreline and a round
+  // cap, which ran visibly ahead of a head that stops at each checkpoint.
+  map.lap.setAttribute("d", `M${path.map(([x, y]) => artboardToMap(x, y).map((v) => v.toFixed(2)).join(" ")).join("L")}`);
+  const lapLength = map.lap.getTotalLength();
+  map.lap.setAttribute("stroke-linecap", "butt");
+  map.lap.setAttribute("stroke-dasharray", `${lapLength + 60}`);
+  map.lap.setAttribute("stroke-dashoffset", `${lapLength + 60}`);
+  const trace = lapTrace(q("[data-track-trace]", section), map.lap, route, lapLength, 2);
+  const dots = halftone(q("[data-track-dots]", section), pin, false, 2);
+  dots.arm();
+
+  // The checkpoint buttons, in stage units over the drawing.
+  cpsEl.innerHTML = T.checkpoints.map((c, i) => `<li style="left:${markers[i].x.toFixed(1)}px;top:${markers[i].y.toFixed(1)}px"><button class="trk__cp" type="button" aria-label="${attr(c.lead.replace(/\.$/, ""))}">${trackIcon(c.icon)}</button></li>`).join("");
+  const cpButtons = qa(".trk__cp", cpsEl);
+
+  // The camera: zoomed in on the head from the start line on, following it, so only the stretch
+  // around the current project shows. After the flag it pulls back to the whole circuit
+  // (contained in the map region, with room for the checkpoints).
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of path) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const FOLLOW_SPAN = 340; // stage units across the region's shorter side while following
+  const cam = { w: 0, h: 0, full: 1, follow: 1, zoom: 1, at: pointAt(0) };
+  let lastK = 0;
+  const place = () => {
+    const { w, h, zoom } = cam;
+    if (!w || !h) return;
+    const s = cam.full + (cam.follow - cam.full) * zoom;
+    const cx = (x0 + x1) / 2 + (cam.at[0] - (x0 + x1) / 2) * zoom;
+    const cy = (y0 + y1) / 2 + (cam.at[1] - (y0 + y1) / 2) * zoom;
+    stage.style.transform = `translate(${(w / 2 - cx * s).toFixed(2)}px, ${(h / 2 - cy * s).toFixed(2)}px) scale(${s.toFixed(5)})`;
+    stage.style.setProperty("--inv", (1 / s).toFixed(4));
+    // drawn small, the lap's head keeps at least 2.6 screen px
+    const k = Math.round(Math.max(1, 2.6 / (5.9 * s)) * 20) / 20;
+    if (k !== lastK) { lastK = k; trace.setScale(k); }
+  };
+  const fit = () => {
+    cam.w = region.clientWidth;
+    cam.h = region.clientHeight;
+    if (!cam.w || !cam.h) return;
+    const mx = cam.w < 640 ? 24 : 40;
+    const my = 22;
+    // 0.84: the whole circuit sits inside the clear middle of the region's fading edge
+    cam.full = 0.84 * Math.min((cam.w - 2 * mx) / (x1 - x0), (cam.h - 2 * my) / (y1 - y0));
+    cam.follow = Math.max(cam.full, Math.min(cam.w, cam.h) / FOLLOW_SPAN);
+    place();
+  };
+  new ResizeObserver(fit).observe(region);
+  document.fonts?.ready.then(fit);
+
+  // The grid's crawl, the hub's ping and the dot map, paused off screen.
+  let clock = 0;
+  let prev = 0;
+  inViewLoop(section, 0, (time) => {
+    const dt = prev ? Math.min(100, time - prev) : 0;
+    prev = time;
+    if (!REDUCED) clock += dt;
+    map.grid.setAttribute("stroke-dashoffset", `${((clock % 7000) / 7000) * 20.5}`);
+    const v = easeOutQuad((clock % 4200) / 4200);
+    map.ping.setAttribute("r", `${HUB.r + v * 86}`);
+    map.ping.setAttribute("opacity", `${0.4 * (1 - v) ** 2}`);
+    dots.frame();
+  });
+  setInterval(() => { prev = 0; }, 1000);
+
+  // The cards: the one at the current checkpoint shows; its loop plays while the block is on screen.
+  if (REDUCED) qa("video", section).forEach((v) => {
+    const img = mk("img");
+    img.src = v.poster; img.alt = v.getAttribute("aria-label") || ""; img.width = 1420; img.height = 1016;
+    v.replaceWith(img);
+  });
+  if (REDUCED) qa("[data-sound]", section).forEach((b) => b.remove());
+  // A film with sound plays muted until its speaker is pressed; leaving the project mutes it again.
+  const sounds = qa("[data-sound]", section).map((button) => {
+    const video = q("video", button.closest(".trk__frame"));
+    const set = (on) => {
+      video.muted = !on;
+      button.setAttribute("aria-pressed", String(on));
+      button.setAttribute("aria-label", on ? "Turn the sound off" : "Turn the sound on");
+    };
+    button.addEventListener("click", () => {
+      set(video.muted);
+      if (!video.muted && video.paused) video.play().catch(() => {});
+    });
+    return set;
+  });
+  const cards = new Map(qa("[data-card]", section).map((c) => [Number(c.dataset.card), c]));
+  let current = -1;
+  let inView = false;
+  const playCurrent = () => {
+    for (const [i, c] of cards) {
+      const v = q("video", c);
+      if (!v) continue;
+      if (i === current && inView) v.play().catch(() => {});
+      else v.pause();
+    }
+  };
+  const show = (k) => {
+    current = k;
+    sounds.forEach((set) => set(false));
+    for (const [i, c] of cards) {
+      c.classList.toggle("is-on", i === k);
+      c.inert = i !== k;
+    }
+    const nextCard = cards.get(k + 1);
+    const next = nextCard && q("video", nextCard);
+    if (next) next.preload = "auto";
+    const done = k === -2 ? N : k; // -2: between the last project and the finish, every one passed
+    cpButtons.forEach((b, i) => {
+      b.classList.toggle("is-passed", i < done);
+      b.classList.toggle("is-current", i === k);
+      if (i === k) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
+    playCurrent();
+  };
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; playCurrent(); }).observe(section);
+
+  // The scroll runs the lap: each project gets one step; the first part of a step drives to its
+  // checkpoint, the rest holds there. Half a step at the end runs on to the flag.
+  const TRAVEL = 0.45;
+  // After the last project the lap runs on to the flag. With a finish card (track.outro) that run
+  // is a whole step: the first half drives to the line, then the card holds over the whole circuit.
+  const OUTRO = Boolean(T.outro);
+  const TAIL = OUTRO ? 1 : 0.5; // matches --tail in .trk's height
+  const UNITS = N + TAIL;
+  const at = (p) => {
+    const t = clamp01(p) * UNITS;
+    if (t >= N) {
+      const u = clamp01((t - N) / (OUTRO ? 0.5 : TAIL));
+      // the last project clears as the lap leaves it; the finish card arrives at the line
+      return { dd: dist[N - 1] + (TOTAL - dist[N - 1]) * easeInOutSine(u), on: !OUTRO ? N - 1 : u >= 0.9 ? N : u > 0.15 ? -2 : N - 1 };
+    }
+    const k = Math.floor(t);
+    const m = clamp01((t - k) / TRAVEL);
+    const from = k ? dist[k - 1] : 0;
+    return { dd: from + (dist[k] - from) * easeInOutSine(m), on: m >= 0.9 ? k : k - 1 };
+  };
+  // the head runs hot while it moves and cools while it holds at a checkpoint
+  const heat = new Spring(1).on((v) => trace.setHeat(v));
+  let cooling = 0;
+  let lastD = -1;
+  // zoomed in all the way round, back out to the whole circuit on the run to the flag
+  const zoomAt = (p) => 1 - easeInOutSine(clamp01((clamp01(p) * UNITS - N) / (OUTRO ? 0.6 : TAIL)));
+  const drive = (p) => {
+    const { dd, on } = at(p);
+    cam.zoom = zoomAt(p);
+    cam.at = pointAt(dd);
+    place();
+    if (Math.abs(dd - lastD) > 0.05) {
+      lastD = dd;
+      trace.setDistance(dd);
+      if (heat.target !== 1) heat.to(1, C.TYPE);
+      clearTimeout(cooling);
+      cooling = setTimeout(() => heat.to(0.3, C.LABEL), 200);
+    }
+    if (on !== current) show(on);
+  };
+  scrub(section, "top top", "bottom bottom", drive, C.TRIGGER);
+
+  // A checkpoint press drives the page to that project's hold.
+  const goTo = (i) => {
+    const top = section.getBoundingClientRect().top + scrollY;
+    const y = top + ((i + (1 + TRAVEL) / 2) / UNITS) * (section.offsetHeight - innerHeight);
+    if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+    else scrollTo({ top: y, behavior: REDUCED ? "auto" : "smooth" });
+  };
+  cpButtons.forEach((b, i) => b.addEventListener("click", () => goTo(i)));
+
+  const h2 = heading(q("h2", section));
+  gate(q("h2", section), { mode: "forward" }, (on) => (on ? h2.play() : h2.reset()));
+}
+
+/* ============================================================
    3 — From karts to F1
    ============================================================ */
-const ENTRIES = PROFILE.timeline.entries;
+const ENTRIES = PROFILE.timeline?.entries || [];
 const PARALLAX = { plate: { side: 60, centre: 20 }, copy: 110 };
 
 function timeline() {
@@ -4797,7 +5255,7 @@ function timeline() {
   // A plate shows a silent loop (its image is the poster), an image, or a typeset plate.
   const media = (e) => {
     const fit = `style="object-position:${e.position || "50% 50%"}"`;
-    if (e.video && !REDUCED) return `<div class="tl-slot"><video src="${asset(e.video)}" poster="${asset(e.image)}" width="1420" height="1016" muted loop playsinline preload="none" aria-label="${e.alt}" ${fit}></video></div>`;
+    if (e.video && !REDUCED) return `<div class="tl-slot"><video src="${asset(e.video)}" poster="${asset(e.image)}" width="1420" height="1016" muted loop playsinline disableremoteplayback x-webkit-airplay="deny" preload="none" aria-label="${e.alt}" ${fit}></video></div>`;
     if (e.image) return `<div class="tl-slot"><img src="${asset(e.image)}" width="1420" height="1016" alt="${e.alt}" ${fit}></div>`;
     return `<div class="tl-type" role="img" aria-label="${e.alt}"><span>${e.plate}</span>${e.plateSub ? `<small>${e.plateSub}</small>` : ""}</div>`;
   };
@@ -5142,8 +5600,9 @@ const ready = veil(() => {
   sceneHandle?.beginRise();
 });
 sceneHandle = heroScene(ready);
-season();
-timeline();
+if (PROFILE.season) season();
+if (PROFILE.track) track();
+if (PROFILE.timeline) timeline();
 paddock();
 footer();
 
